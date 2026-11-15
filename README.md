@@ -6,22 +6,26 @@ Interspeech 2026, Sydney.
 
 ---
 
-## Files
+## Layout
 
-| File | What it is |
+Run every command below from this folder (`Implementation/`).
+
+| Folder | What is in it |
 |---|---|
-| `VAM_ECAPA_Kaggle.ipynb` | **Run this** (recommended). Same pipeline, better platform |
-| `VAM_ECAPA_Colab.ipynb` | Colab variant, if you prefer Colab |
-| `HOW_TO_RUN_KAGGLE.md` | Step-by-step Kaggle guide |
-| `HOW_TO_RUN.md` | Step-by-step Colab guide |
-| `vam_ecapa_impl.py` | The model code. Must be importable by the notebook |
-| `test_shapes.py` | 17 shape/sanity checks — run before training |
-| `test_overfit.py` | Proves the model can actually learn |
-| `build_notebook.py` | Regenerates **both** notebooks from one source |
+| `src/` | `vam_ecapa_impl.py`, the model code |
+| `notebooks/` | `VAM_ECAPA_Grid_Kaggle.ipynb` (the master notebook for the teacher's experiment), `VAM_ECAPA_Presentation.ipynb` (read first), `runs/` (one preset notebook per person per run), `first_run/` (the original single-run notebooks: Kaggle, Colab and their `_READY` versions) |
+| `scripts/` | `demo.py`, `get_demo_audio.py`, `aggregate_grid.py`, `aggregate_stage2.py`. `build/` regenerates the notebooks. `kaggle_helpers/` holds old paste-in cells |
+| `tests/` | `test_shapes.py` (35 checks), `test_overfit.py`, `test_demo_setup.py`, `smoke_test_grid.py` (end to end, on CPU, no data) |
+| `results/` | `first_run/`: our first model's numbers and figures (the 441 MB checkpoint goes here too, git-ignored). `grid/` and `stage2/`: where the team's result files go |
+| `docs/` | `plan/` (the team plan, the AI-use protocol), `report/` (RESULTS.md), `howto/` (run guides, reusable prompt), `guide.html` |
 
 ## How to run
 
-Follow **`HOW_TO_RUN_KAGGLE.md`** (or `HOW_TO_RUN.md` for Colab).
+**The team experiment** (train on 1, 2, 3 s, with and without the archive): each person
+opens their own notebook in `notebooks/runs/<name>/`. Read `docs/plan/GRID_PLAN.md` first.
+
+**Our first model** (one run): follow `docs/howto/HOW_TO_RUN_KAGGLE.md` (or
+`docs/howto/HOW_TO_RUN.md` for Colab), with the notebooks in `notebooks/first_run/`.
 
 **Kaggle is recommended**, for two concrete reasons:
 
@@ -31,15 +35,18 @@ Follow **`HOW_TO_RUN_KAGGLE.md`** (or `HOW_TO_RUN.md` for Colab).
 - **Sessions run headless for 9–12 h** via *Save & Run All*, so you can close
   the laptop during the ~2 h of training. Colab needs the tab open and alive.
 
-Both notebooks are generated from `build_notebook.py`, so the model, training
-and evaluation code is **identical**. Only three cells differ: the checkpoint
-directory, the data source, and how `vam_ecapa_impl.py` is imported.
+The two first-run notebooks are generated from `scripts/build/build_notebook.py`, so
+the model, training and evaluation code is **identical**. Only three cells differ: the
+checkpoint directory, the data source, and how `vam_ecapa_impl.py` is imported.
 
-Rebuild after editing the generator:
+The grid notebook is built from the Kaggle one, and the per-person notebooks from the
+grid one, so rebuild in this order after changing anything:
 
 ```bash
-python build_notebook.py           # both
-python build_notebook.py kaggle    # just one
+python scripts/build/build_notebook.py          # first_run/ (both)
+python scripts/build/build_notebook.py kaggle   # just one
+python scripts/build/build_grid_notebook.py     # the master grid notebook
+python scripts/build/build_run_notebooks.py     # the nine per-person notebooks
 ```
 
 ---
@@ -132,8 +139,8 @@ The notebook follows a deliberate order — cheap checks before expensive ones.
 
 | Step | Checks | Status |
 |---|---|---|
-| 1. Shapes | 17 assertions: module outputs, 192-d embedding, gradient reaches the archive | **passing** (`test_shapes.py`) |
-| 2. Can it learn? | overfit 6 synthetic speakers | **passing** — loss 4.65 → 0.0000, acc 1.00 (`test_overfit.py`) |
+| 1. Shapes | 35 checks: module outputs, 192-d embedding, gradient reaches the archive, the paper's behaviour unchanged, the gate | **passing** (`tests/test_shapes.py`) |
+| 2. Can it learn? | overfit 6 synthetic speakers | **passing** — loss 4.90 → 0.0000, acc 1.00 (`tests/test_overfit.py`) |
 | 3. Sanity | EER on full audio must beat 50% (chance) | run in notebook |
 | 4. The claim | EER rises as duration shrinks | run in notebook |
 | 5. Ablation | bypass the archive, check it degrades | run in notebook |
@@ -141,8 +148,9 @@ The notebook follows a deliberate order — cheap checks before expensive ones.
 Run the first two locally before touching Colab:
 
 ```bash
-python test_shapes.py
-python test_overfit.py
+python tests/test_shapes.py
+python tests/test_overfit.py
+python tests/smoke_test_grid.py     # the whole grid notebook and aggregators, ~minutes, CPU
 ```
 
 Step 1 catches wiring errors for free. Step 2 catches a model that is
