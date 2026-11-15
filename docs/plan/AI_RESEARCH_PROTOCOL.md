@@ -203,7 +203,8 @@ paper). The fix each time was to go back to the source, not to ask the AI again.
 
 ## 6. How to keep the record from now on
 
-One line per significant AI interaction. A spreadsheet or this table is enough.
+One line per significant AI interaction. Each person keeps their own file in
+[`ai_log/`](ai_log/), so nobody edits the same file, using this table.
 
 | Date | Who | What we asked (prompt) | What the AI answered | What we checked | Outcome | Decision |
 |---|---|---|---|---|---|---|

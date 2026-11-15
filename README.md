@@ -17,7 +17,7 @@ Run every command below from this folder (`Implementation/`).
 | `scripts/` | `demo.py`, `get_demo_audio.py`, `aggregate_grid.py`, `aggregate_stage2.py`. `build/` regenerates the notebooks. `kaggle_helpers/` holds old paste-in cells |
 | `tests/` | `test_shapes.py` (35 checks), `test_overfit.py`, `test_demo_setup.py`, `smoke_test_grid.py` (end to end, on CPU, no data) |
 | `results/` | `first_run/`: our first model's numbers and figures (the 441 MB checkpoint goes here too, git-ignored). `grid/` and `stage2/`: where the team's result files go |
-| `docs/` | `plan/` (the team plan, the AI-use protocol), `report/` (RESULTS.md), `howto/` (run guides, reusable prompt), `guide.html` |
+| `docs/` | `plan/` (the team plan, how we work on GitHub, the AI-use protocol, each person's AI log), `report/` (RESULTS.md and the four report sections), `howto/` (run guides, reusable prompt), `guide.html` |
 
 ## How to run
 

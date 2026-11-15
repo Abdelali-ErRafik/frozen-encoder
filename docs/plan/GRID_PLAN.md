@@ -1,6 +1,7 @@
 # Plan for four people: the grid, then our contribution
 
-Written for the four team members. Read sections 1 to 4, then follow section 5.
+Written for the four team members. Read sections 1 to 4, then follow section 5. How we
+share the work on GitHub is in [`TEAM_WORKFLOW.md`](TEAM_WORKFLOW.md).
 
 ---
 
@@ -93,7 +94,7 @@ structure matters more than who holds which box.
 | **Presented** | choosing the paper | the problem: one second breaks the system | the architecture and the Vector Archive | the experiments, "worse on longer audio", "where we would take it next" |
 | **Grid run(s)** | run 5 (3 s, with) | run 1 (1 s, with), then run 2 (1 s, without) | runs 3 and 4 (2 s, with and without) | run 6 (3 s, without) |
 | **Stage-2 run** | `mixed_vam` (plain archive) | `mixed_novam` (no archive) | none (longest grid load) | `mixed_gate` (the gated archive) |
-| **Owns** | collecting the six files, running the aggregators, GitHub, the AI-protocol record | the **problem** section: the 1 s results and the problem-to-solution framing | the **method** section: explaining the gate and the dial against the paper's equations | the **results** and **contribution** sections |
+| **Owns** | collecting the six files, running the aggregators, GitHub, the AI-protocol record, the **intro and conclusion** | the **problem** section: the 1 s results and the problem-to-solution framing | the **method** section: explaining the gate and the dial against the paper's equations | the **results** and **contribution** sections |
 | **GPU time (estimate)** | about 4 h | about 3.7 h | about 3.2 h | about 3.8 h |
 
 **Why it is split this way.**
@@ -168,8 +169,9 @@ About ten minutes of clicking, then wait.
    says `WARNING: close to chance`, stop and send the whole log.
 7. To walk away: **Save Version, Save & Run All (Commit)**, then close the laptop.
 8. At the end, download **`results_<run name>.json`** from the Output panel (under
-   1 MB) and send it to Abdelali. Anyone with a second run opens the next notebook and
-repeats steps 1 to 8.
+   1 MB) and upload it to `results/grid/` (or `results/stage2/`) on GitHub as a pull
+   request, or send it to Abdelali ([`TEAM_WORKFLOW.md`](TEAM_WORKFLOW.md), section 4).
+   Anyone with a second run opens the next notebook and repeats steps 1 to 8.
 
 If anything fails, paste the **whole** log. Every real bug in this project was found
 from a complete log.

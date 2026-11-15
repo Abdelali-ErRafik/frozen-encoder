@@ -106,13 +106,15 @@ def make(master, person, label, tr, use, gate):
     intro = cells[0]
     assert intro["cell_type"] == "markdown"
     train, arch = describe(tr, use, gate)
+    folder = "stage2" if label == "stage2" else "grid"
     banner = [
         f"> **This copy is preset for {name}: {label}.** Train on **{train}** clips, "
         f"Vector Archive **{arch}**.",
         "> Do not edit anything. Set the GPU to **T4**, Internet **On**, attach the dataset",
         "> `bacnguyenne/librispeech-train-clean-100`, then **Run All**.",
         f"> When it finishes, download **`results_{run_name(tr, use, gate)}.json`** from "
-        "the Output panel and send it to Abdelali.",
+        f"the Output panel and upload it to `Implementation/results/{folder}/` on GitHub "
+        "(steps: docs/plan/TEAM_WORKFLOW.md, section 4). If that is hard, send it to Abdelali.",
     ]
     if label == "stage2":
         banner.append("> **Stage 2: start this only after the go / no-go check** "
@@ -125,8 +127,10 @@ def readme():
     rows = []
     for person, label, tr, use, gate in ASSIGNMENTS:
         train, arch = describe(tr, use, gate)
+        folder = "stage2" if label == "stage2" else "grid"
         rows.append(f"| {PEOPLE[person]} | `{person}/{file_name(label, tr, use, gate)}` | "
-                    f"{train} | {arch} | `results_{run_name(tr, use, gate)}.json` |")
+                    f"{train} | {arch} | `results_{run_name(tr, use, gate)}.json` "
+                    f"to `results/{folder}/` |")
     return "\n".join([
         "# One notebook per person per run",
         "",
@@ -135,7 +139,7 @@ def readme():
         "settings already filled in. **Do not edit anything in it.** The files are generated",
         "by `scripts/build/build_run_notebooks.py`; do not edit them by hand either.",
         "",
-        "| Person | Notebook | Trains on | Vector Archive | File to send back |",
+        "| Person | Notebook | Trains on | Vector Archive | Result file, and where to upload it |",
         "|---|---|---|---|---|",
         *rows,
         "",
@@ -149,7 +153,8 @@ def readme():
         "`bacnguyenne/librispeech-train-clean-100`. **Run All**. Compare the two fingerprints "
         "the notebook prints with your teammates'. Full steps and the rules that keep the "
         "runs comparable are in [`GRID_PLAN.md`](../../docs/plan/GRID_PLAN.md), sections 4 "
-        "and 5.",
+        "and 5. How we share the work on GitHub, and how to upload your result, is in "
+        "[`TEAM_WORKFLOW.md`](../../docs/plan/TEAM_WORKFLOW.md).",
         "",
     ])
 
