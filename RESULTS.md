@@ -62,21 +62,32 @@ transformer, pooling, and ECAPA head untouched.
 | 3 s | 2.92 % | **2.17 %** | +0.75 (worse) |
 | 1 s | **10.33 %** | 11.67 % | −1.33 (better) |
 
-**This is the most informative result in the reproduction.** The archive is
-not uniformly helpful — it *costs* 0.75 points at 3 s and *gains* 1.33 points
-at 1 s. That sign flip is precisely what the paper's argument predicts:
+> **Caveat, added after re-reading the paper.** This switches the archive off at test
+> time in a model that was trained with it. That is not the same as training a model
+> without the archive, which is what the paper's Table 3 (rows 3 and 4) does, and the
+> 3 s gap here is inside the noise of 1,200 trials (see the limitations below). Our model
+> was also trained on 3 s clips, while the paper trains VAM-ECAPA on 1 s clips. The
+> retrained grid in `GRID_PLAN.md` replaces this comparison.
+
+**This is the most interesting result in the reproduction, but read it as a
+preview.** The archive is not uniformly helpful — it *costs* 0.75 points at 3 s
+and *gains* 1.33 points at 1 s. That sign flip is in the direction the paper's
+argument predicts:
 
 - With 3 s of audio the utterance already carries enough speaker evidence.
-  The archive adds parameters and a mapping step that only introduce noise.
+  The archive adds parameters and a mapping step that may only introduce noise
+  (the authors' explanation, which we did not test).
 - With 1 s the utterance is impoverished, and the archive's learned
   vectors supply context the audio itself does not contain.
 
-The mechanism therefore behaves as a **short-segment compensator**, not as a
-general-purpose improvement. An ablation showing uniform gains would in fact
-have been weaker evidence for the paper's specific claim.
+If the pattern survives a retrained comparison, it would fit a **short-segment
+compensator** rather than a general-purpose improvement. It is not established
+yet: the 3 s gap is inside the noise, and the paper's own same-recipe comparison
+(its Table 3, rows 3 and 4) puts the archive's cost at 3 s at only 0.102 points.
 
-> **Caveat.** The paper retrains without each component (their Table 4); here
-> the archive is disabled only at inference. Our number therefore measures
+> **Caveat.** The paper does not say how it built its Table 4 variants (the
+> numbers suggest retraining); here the archive is disabled only at inference.
+> Our number therefore measures
 > "how much does the trained model rely on the archive at test time", not
 > "how well would an archive-free model train". These are related but not
 > identical questions, and ours is the cheaper one.
@@ -155,7 +166,8 @@ days of GPU time against the ~2 hours available on a free T4. LibriSpeech
 **Consequence.** Absolute EER figures are not comparable to the paper's in
 either direction. The reproducible claim — and the one this work tests — is
 the **relationship between segment duration and verification error**, together
-with the archive's duration-dependent contribution.
+with a first sign (from a test-time ablation) of the archive's duration-dependent
+contribution.
 
 ---
 

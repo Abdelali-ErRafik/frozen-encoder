@@ -60,8 +60,14 @@ o_abl = tv_abl(torch.randn(B, T, D))
 check("ablated output shape", o_abl.shape == (B, T, D), f"{tuple(o_abl.shape)}")
 n_full = sum(p.numel() for p in tv.parameters())
 n_abl = sum(p.numel() for p in tv_abl.parameters())
-check("ablation still builds the archive param (bypassed, not removed)",
-      n_full == n_abl, f"{n_full} vs {n_abl}")
+check("a model trained WITHOUT the archive has no archive weights",
+      tv_abl.vam is None and n_full - n_abl > 2_000_000,
+      f"{n_full} vs {n_abl} params")
+# a model built WITH the archive can still bypass it at inference
+tv.use_archive = False
+o_bypass = tv(torch.randn(B, T, D)); tv.use_archive = True
+check("inference-time bypass still works on a full model",
+      o_bypass.shape == (B, T, D))
 
 print("\n[6] ECAPA-TDNN head")
 enc = ECAPA_TDNN(D, emb_dim=192)
@@ -101,6 +107,83 @@ eer_rand, _ = compute_eer(s_rand, y_rand)
 check("random scores -> EER ~0.5", 0.4 < eer_rand < 0.6, f"{eer_rand:.4f}")
 dcf = compute_min_dcf(s, y_)
 check("minDCF finite", np.isfinite(dcf), f"{dcf:.4f}")
+
+print("\n[10] The paper's behaviour is unchanged by the archive-strength hook")
+import torch.nn.functional as F
+
+
+def vam_forward_before_the_hook(m, x):
+    """A verbatim copy of VectorArchiveMapping.forward as it was before
+    retrieve() was split out. The new code must reproduce it exactly, so that
+    every checkpoint trained earlier still evaluates the same."""
+    residual = x
+    x = m.norm(x)
+    q = m.q_proj(x)
+    k = m.k_proj(m.library).sum(dim=0)
+    v = m.v_proj(m.library).sum(dim=0)
+    attn = F.softmax(torch.matmul(q, k.transpose(0, 1)) / m.tau, dim=-1)
+    return torch.matmul(attn, v) + residual
+
+
+vam10 = VectorArchiveMapping(D).eval()
+x10 = torch.randn(B, T, D)
+with torch.no_grad():
+    check("VectorArchiveMapping output identical to the old code",
+          torch.equal(vam10(x10), vam_forward_before_the_hook(vam10, x10)))
+
+tv10 = TVAMSP(D).eval()
+with torch.no_grad():
+    o1 = tv10.transformer(x10)
+    o2 = vam_forward_before_the_hook(tv10.vam, o1)
+    ref = o2 + tv10.broadcast(tv10.asp(o2)).unsqueeze(1)
+    check("TVAMSP at the default strength identical to the old code",
+          torch.equal(tv10(x10), ref))
+
+    tv10.archive_scale = 0.0
+    scaled0 = tv10(x10)
+    tv10.archive_scale = 1.0
+    tv10.use_archive = False
+    check("strength 0.0 is exactly 'archive off'",
+          torch.equal(scaled0, tv10(x10)))
+    tv10.use_archive = True
+
+    tv10.archive_scale = 0.5
+    half = tv10(x10)
+    tv10.archive_scale = 1.0
+    full = tv10(x10)
+    check("strength 0.5 differs from 1.0 (the dial does something)",
+          not torch.allclose(half, full))
+
+print("\n[11] The learned gate (our addition)")
+tvg = TVAMSP(D, gate=True)
+n_gate = sum(p.numel() for p in tvg.gate_net.parameters())
+check("gate adds exactly 2*dim + 1 parameters", n_gate == 2 * D + 1, f"{n_gate}")
+try:
+    TVAMSP(D, use_archive=False, gate=True)
+    rejected = False
+except ValueError:
+    rejected = True
+check("a gate without an archive raises ValueError", rejected)
+
+for secs, frames in (("3 s", 149), ("1 s", 49)):
+    out_g = tvg(torch.randn(B, frames, D))
+    gv = tvg.last_gate
+    check(f"{secs}: output shape", out_g.shape == (B, frames, D))
+    check(f"{secs}: one gate value per clip, strictly inside (0, 1)",
+          gv.shape == (B, 1) and bool((gv > 0).all() and (gv < 1).all()),
+          f"{gv.flatten().tolist()}")
+
+tvg.zero_grad()
+(tvg(torch.randn(B, T, D)) ** 2).mean().backward()
+check("gate weights receive gradient", tvg.gate_net.weight.grad.abs().sum() > 0)
+check("archive still receives gradient through the gate",
+      tvg.vam.library.grad is not None and tvg.vam.library.grad.abs().sum() > 0)
+
+plain = TVAMSP(D)
+check("a model without a gate has no gate weights", plain.gate_net is None)
+sd_plain = set(plain.state_dict())
+check("old checkpoints still fit (no new keys when gate is off)",
+      not any("gate" in k for k in sd_plain))
 
 print("\n" + ("ALL TESTS PASSED" if ok else "SOME TESTS FAILED"))
 sys.exit(0 if ok else 1)

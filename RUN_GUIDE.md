@@ -164,6 +164,6 @@ speakers, ~100 hours, one stage. **The absolute EER is worse than the paper's
 8.33%, and that is expected.** What this reproduces is the **trend**, which is
 the paper's actual claim.
 
-**3. The ablation is a cheaper variant.** The paper retrains without each
-component (Table 4); here the archive is bypassed at inference. Say which one
-you ran.
+**3. The ablation is a cheaper variant.** The paper does not say whether it
+retrained for Table 4 (the numbers suggest it did); here the archive is bypassed
+at inference. Say which one you ran.

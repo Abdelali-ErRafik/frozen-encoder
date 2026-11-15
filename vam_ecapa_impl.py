@@ -108,9 +108,13 @@ class VectorArchiveMapping(nn.Module):
         self.v_proj = nn.Linear(dim, dim)
         self.norm = nn.LayerNorm(dim)
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        """x: (B, T, D)  ->  (B, T, D), enriched."""
-        residual = x
+    def retrieve(self, x: torch.Tensor) -> torch.Tensor:
+        """What the archive ADDS to x: Eq. 4 without the residual term.
+
+        Split out of forward() so the size of the addition can be scaled
+        (turned down at test time, or by a learned gate) without touching
+        the mechanism itself.
+        """
         x = self.norm(x)
 
         q = self.q_proj(x)                                  # (B, T, D)
@@ -120,10 +124,12 @@ class VectorArchiveMapping(nn.Module):
         # attention of each frame against the archive
         attn = torch.matmul(q, k.transpose(0, 1)) / self.tau   # (B, T, l2)
         attn = F.softmax(attn, dim=-1)
-        retrieved = torch.matmul(attn, v)                      # (B, T, D)
+        return torch.matmul(attn, v)                           # (B, T, D)
 
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """x: (B, T, D)  ->  (B, T, D), enriched."""
         # residual: the archive only adds, it never deletes
-        return retrieved + residual
+        return self.retrieve(x) + x
 
 
 class AttentiveStatsPooling(nn.Module):
@@ -175,15 +181,39 @@ class TVAMSP(nn.Module):
     """
 
     def __init__(self, dim: int, n_heads: int = 8, n_archives: int = 4,
-                 archive_len: int = 149, use_archive: bool = True):
+                 archive_len: int = 149, use_archive: bool = True,
+                 gate: bool = False):
         super().__init__()
+        if gate and not use_archive:
+            raise ValueError("a gate scales the archive, so it needs use_archive=True")
         self.use_archive = use_archive   # False => ablation (paper's Table 4)
+
+        # How strongly the archive is applied: O2 = O1 + scale * (what it adds).
+        #   1.0           the paper (Eq. 4). The default; results are unchanged.
+        #   0.0 .. 1.5    a dial, set by hand at test time (never trained)
+        #   learned gate  `gate=True`: the scale is computed per clip, see below
+        self.archive_scale = 1.0
+        self.last_gate = None            # the gate values of the latest forward pass
 
         self.transformer = nn.TransformerEncoderLayer(
             d_model=dim, nhead=n_heads, dim_feedforward=dim * 2,
             dropout=0.1, batch_first=True, norm_first=True,
         )
-        self.vam = VectorArchiveMapping(dim, n_archives, archive_len)
+        # A model TRAINED without the archive must not carry one: building it
+        # anyway would leave ~2.2M unused parameters in the count and in the
+        # checkpoint, and the "without" system would not really be without.
+        # (A model built WITH the archive can still bypass it at test time.)
+        self.vam = (VectorArchiveMapping(dim, n_archives, archive_len)
+                    if use_archive else None)
+        # OUR ADDITION (not in the paper): a learned gate. It looks at the
+        # clip's own statistics (mean and spread of the frame features) and
+        # outputs one number in (0, 1) that scales what the archive adds.
+        # Only 2*dim + 1 parameters. Starts near 0.5 (weights ~0, bias 0).
+        self.gate_net = nn.Linear(dim * 2, 1) if gate else None
+        if self.gate_net is not None:
+            nn.init.normal_(self.gate_net.weight, std=0.01)
+            nn.init.zeros_(self.gate_net.bias)
+
         self.asp = AttentiveStatsPooling(dim)
         self.broadcast = nn.Linear(dim * 2, dim)
 
@@ -193,7 +223,24 @@ class TVAMSP(nn.Module):
         o1 = self.transformer(x)
 
         # step 2 — the Vector Archive (skipped in the ablation)
-        o2 = self.vam(o1) if self.use_archive else o1
+        if self.use_archive and self.vam is None:
+            raise RuntimeError("This TVAMSP was built with use_archive=False, "
+                               "so it has no archive to switch on.")
+        if not self.use_archive:
+            o2 = o1
+        else:
+            added = self.vam.retrieve(o1)                       # (B, T, D)
+            if self.gate_net is not None:
+                # statistics in fp32, for the same overflow reason as in ASP
+                o1f = o1.float()
+                stats = torch.cat([o1f.mean(dim=1),
+                                   o1f.std(dim=1, unbiased=False)], dim=-1)
+                g = torch.sigmoid(self.gate_net(stats).float())     # (B, 1)
+                self.last_gate = g.detach()
+                o2 = o1 + g.unsqueeze(1).to(added.dtype) * added
+            else:
+                # archive_scale == 1.0 is exactly the paper's Eq. 4
+                o2 = o1 + self.archive_scale * added
 
         # step 3 — pool to an utterance summary, then broadcast it back per frame
         summary = self.broadcast(self.asp(o2))          # (B, D)
@@ -290,12 +337,13 @@ class VAMECAPA(nn.Module):
 
     def __init__(self, n_archives: int = 4, archive_len: int = 149,
                  emb_dim: int = 192, use_archive: bool = True,
+                 gate: bool = False,
                  wavlm_name: str = "microsoft/wavlm-base-plus"):
         super().__init__()
         self.frontend = WavLMFrontend(wavlm_name)
         d = self.frontend.out_dim
-        self.tvamsp = TVAMSP(d, n_archives=n_archives,
-                             archive_len=archive_len, use_archive=use_archive)
+        self.tvamsp = TVAMSP(d, n_archives=n_archives, archive_len=archive_len,
+                             use_archive=use_archive, gate=gate)
         self.encoder = ECAPA_TDNN(d, emb_dim=emb_dim)
 
     def forward(self, wav: torch.Tensor) -> torch.Tensor:

@@ -572,7 +572,7 @@ plt.tight_layout(); plt.savefig(f"{CKPT_DIR}/eer_by_duration.png", dpi=150)
 plt.show()
 
 print(f"\\n1 s is {eers[-1]/eers[0]:.1f}x worse than 3 s "
-      f"(the paper reports ~7.7x on VoxCeleb1-O)")""")
+      f"(paper, VoxCeleb1-O: baseline 7.7x, VAM-ECAPA 2.6x)")""")
 
 # ----------------------------------------------------------------- ablation
 md("""## 6. Ablation — does the Vector Archive actually matter?
@@ -581,8 +581,9 @@ The paper's Table 4 removes each component to show the archive is the engine.
 Here we bypass the archive at inference and re-measure. A genuine contribution
 should get **worse** without it.
 
-> Strictly, the paper retrains for its ablation. Bypassing at inference is a
-> cheaper approximation — note that honestly if you report it.""")
+> The paper does not say whether it retrained for its ablation (its numbers
+> suggest it did). Bypassing at inference is a cheaper experiment, not the
+> same one — say which you ran.""")
 
 code("""model.tvamsp.use_archive = False
 abl = {}

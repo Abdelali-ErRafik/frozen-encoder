@@ -150,9 +150,9 @@ structurally fine but cannot learn — which no amount of GPU time would fix.
 
 ### One caveat on the ablation
 
-The paper **retrains** without each component (Table 4). The notebook bypasses
-the archive **at inference** instead, which is much cheaper but not the same
-experiment. If you report it, say which one you did.
+The paper does not say whether it retrained for its Table 4 variants (the numbers
+suggest it did). The notebook bypasses the archive **at inference** instead, which
+is much cheaper but not the same experiment. If you report it, say which one you did.
 
 ---
 

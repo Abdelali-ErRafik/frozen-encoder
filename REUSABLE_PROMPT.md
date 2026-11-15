@@ -116,8 +116,9 @@ Required:
   obvious alternative, the equations, then the code, with comments that explain
   the WHY and not the what.
 - Include the ablation and interpret it. If the result is mixed or surprising,
-  say so and explain what it means; a mixed result that matches the paper's
-  reasoning is stronger evidence than a uniform win.
+  say so and explain what it could mean. A mixed result that fits the paper's
+  reasoning is a hint, not proof: say what would confirm it (a retrained
+  control, a significance test).
 - A section listing what the work does NOT establish: significance not tested,
   single seed, domain mismatch, whatever is true. I would rather concede it
   than be caught by it.
@@ -169,9 +170,9 @@ results/                      checkpoint, results.json, figures
 ```
 
 Result: the paper's claim reproduced (EER 2.92% → 3.50% → 10.33% as audio
-shortened from 3s to 1s), plus an ablation showing the mechanism helps at 1s
-and slightly hurts at 3s — which supports the paper's specific explanation
-better than a uniform improvement would have.
+shortened from 3s to 1s), plus a test-time ablation that points the same way as
+the paper's explanation (helps at 1s, slightly hurts at 3s). That ablation is a
+preview: the 3s gap is inside the noise and a retrained comparison is still needed.
 
 ## Three adjustments worth making
 

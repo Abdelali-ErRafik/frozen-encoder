@@ -232,8 +232,9 @@ LibriSpeech is also clean read audiobook speech, while VoxCeleb is noisy
 in-the-wild interviews — a different difficulty altogether. The numbers are
 not comparable in either direction.
 
-**3. The ablation is a cheaper variant.** The paper *retrains* without each
-component (Table 4). Here the archive is bypassed *at inference*. It costs
+**3. The ablation is a cheaper variant.** The paper does not say whether it
+retrained for Table 4 (the numbers suggest it did). Here the archive is bypassed
+*at inference*. It costs
 minutes instead of hours, but it is a different experiment — so say which one
 you ran.
 

@@ -718,8 +718,8 @@ footer a { color: var(--accent); }
       <tbody>
         <tr><td>WavLM-Base+</td><td class="n">94.4 M</td><td>frozen</td></tr>
         <tr><td>Layer-mixing weights</td><td class="n">13</td><td>yes</td></tr>
-        <tr class="hi"><td>TVAMSP <em>(the contribution)</em></td><td class="n">9.9 M</td><td>yes</td></tr>
-        <tr><td>ECAPA-TDNN head</td><td class="n">6.0 M</td><td>yes</td></tr>
+        <tr class="hi"><td>TVAMSP <em>(the contribution)</em></td><td class="n">8.3 M</td><td>yes</td></tr>
+        <tr><td>ECAPA-TDNN head</td><td class="n">7.6 M</td><td>yes</td></tr>
         <tr><td><strong>Total</strong></td><td class="n"><strong>110.3 M</strong></td><td><strong>15.9 M trainable</strong></td></tr>
       </tbody>
     </table>
@@ -740,10 +740,11 @@ footer a { color: var(--accent); }
   <div class="caution note">
     <span class="tag">Important, and worth saying first</span>
     <p>
-      <strong>The authors did not release their code.</strong> So this is not a
-      comparison of two programs. We implemented the method from the paper's
-      written equations and description. What follows compares our implementation
-      against <em>what the paper specifies</em>.
+      <strong>The authors did release code</strong>, at
+      github.com/slp-lab-research/vam_ecapa (a footnote on page 1), but we did not
+      use it. We implemented the method from the paper's written equations and
+      description, so this is not a comparison of two programs. What follows
+      compares our implementation against <em>what the paper specifies</em>.
     </p>
   </div>
 
@@ -781,7 +782,7 @@ footer a { color: var(--accent); }
         <tr class="hi"><td>Audio type</td><td>YouTube interviews, noisy</td><td>studio audiobooks, clean</td></tr>
         <tr><td>Training stages</td><td>3</td><td>1</td></tr>
         <tr><td>Test set</td><td>VoxCeleb1-O, 37,611 trials</td><td>LibriSpeech, 1,200 trials</td></tr>
-        <tr><td>Ablation method</td><td>retrain without the part</td><td>switch it off at test time</td></tr>
+        <tr><td>Ablation method</td><td>not stated (the numbers suggest retraining)</td><td>switch it off at test time</td></tr>
       </tbody>
     </table>
   </div>
@@ -810,15 +811,17 @@ footer a { color: var(--accent); }
   <h4>Why the ablation differs</h4>
 
   <p>
-    The paper retrains the entire model without the archive. We trained once
-    <em>with</em> it and then switched it off at test time.
+    The paper does not say how it built its ablation variants, but the numbers
+    suggest it retrained them. We trained once <em>with</em> the archive and then
+    switched it off at test time.
   </p>
 
   <p>
-    These answer slightly different questions. Theirs: <em>how well would a model
-    without an archive learn?</em> Ours: <em>how much does our trained model rely
-    on the archive?</em> Ours is the cheaper experiment — it costs minutes rather
-    than another full training run — and it is honest to say so.
+    These answer slightly different questions. A retrained comparison asks:
+    <em>how well would a model without an archive learn?</em> Ours asks: <em>how
+    much does our trained model rely on the archive?</em> Ours is the cheaper
+    experiment — it costs minutes rather than another full training run — and it
+    is honest to say so.
   </p>
 
   <div class="note">
@@ -868,7 +871,7 @@ footer a { color: var(--accent); }
     cliff. That is precisely why the paper exists.
   </p>
 
-  <h3>The ablation — our most interesting finding</h3>
+  <h3>The ablation — our most interesting number</h3>
 
   <div class="tbl">
     <table>
@@ -889,20 +892,23 @@ footer a { color: var(--accent); }
   </p>
 
   <p>
-    This looks like a mixed result. It is not — it is the best evidence we
-    produced. The paper's claim is not "the archive improves everything." It is
+    This is the most interesting number we have, but read it as a preview, not
+    as proof. The paper's claim is not "the archive improves everything." It is
     "the archive compensates for <em>missing</em> information." A mechanism that
-    does exactly that should:
+    does that would be expected to:
   </p>
 
   <ul>
-    <li><strong>do nothing useful at 3 seconds</strong>, where the recording is already rich — and may add a little noise</li>
+    <li><strong>do little at 3 seconds</strong>, where the recording is already rich — and may add a little noise</li>
     <li><strong>help at 1 second</strong>, where information is genuinely absent</li>
   </ul>
 
   <p>
-    Which is what we measured. A uniform improvement would actually have been
-    <em>weaker</em> support for the paper's explanation of why the archive works.
+    That is the direction we measured. Three things keep it from being proof:
+    the 3-second gap is inside the noise of a 1,200-trial test; switching the
+    archive off at test time is not the same as training without it; and our
+    model was trained on 3-second clips while the paper trains on 1-second ones.
+    The retrained grid in <code>GRID_PLAN.md</code> is the proper test.
   </p>
 
   <h3>Comparing with the published numbers</h3>
@@ -972,9 +978,10 @@ footer a { color: var(--accent); }
 
   <ol>
     <li>
-      <strong>The paper is implementable from its text alone.</strong> No code was
-      released. We built it from the written equations and it trains stably and
-      works. That is a genuine finding — papers are not always reproducible.
+      <strong>The paper is implementable from its text.</strong> The authors did
+      release code, but we did not use it: we built the model from the written
+      equations, and it trains stably and works. That suggests the paper describes
+      its method completely enough to rebuild.
     </li>
     <li>
       <strong>The claim holds on a different dataset.</strong> The paper tested on
@@ -983,9 +990,10 @@ footer a { color: var(--accent); }
       data is stronger than one shown only once.
     </li>
     <li>
-      <strong>The archive's benefit is duration-dependent.</strong> Our ablation
-      shows it helping at 1 s and slightly hurting at 3 s — direct support for the
-      paper's specific explanation of the mechanism, not just its headline result.
+      <strong>A first sign that the archive's benefit depends on duration.</strong>
+      Our test-time ablation shows it helping at 1 s and slightly hurting at 3 s,
+      the direction the paper's explanation predicts. This is a preview, not
+      support: see the limits below.
     </li>
   </ol>
 
@@ -1012,7 +1020,7 @@ footer a { color: var(--accent); }
       <tbody>
         <tr class="hi"><td>Run 3 seeds</td><td>Whether the ablation gaps are real or noise</td><td>~6 h GPU</td></tr>
         <tr><td>More trials (10,000)</td><td>Tighter error bars on every number</td><td>~30 min</td></tr>
-        <tr><td>Retrain without the archive</td><td>Matches the paper's own ablation method</td><td>~2 h GPU</td></tr>
+        <tr><td>Retrain without the archive</td><td>A like-for-like test (the grid in GRID_PLAN.md does this)</td><td>~2 h GPU</td></tr>
         <tr><td>Add noise to test audio</td><td>Whether the archive helps in realistic conditions</td><td>~1 h</td></tr>
         <tr><td>VoxCeleb1 instead</td><td>Results in the same domain as the paper</td><td>access + ~8 h</td></tr>
       </tbody>
@@ -1030,11 +1038,12 @@ footer a { color: var(--accent); }
   <div class="note">
     <p>
       We implemented VAM-ECAPA from the paper's equations, trained it on
-      LibriSpeech in 2 hours 15 minutes on a free GPU, and reproduced the paper's
+      LibriSpeech in 2 hours 12 minutes on a free GPU, and reproduced the paper's
       central claim: verification error rises sharply as recordings shorten —
-      2.92% at 3 seconds, 10.33% at 1 second. Our ablation shows the Vector
-      Archive helps at 1 second and slightly hurts at 3, which supports the
-      paper's explanation of the mechanism as a short-segment compensator. We used
+      2.92% at 3 seconds, 10.33% at 1 second. A first test-time ablation points
+      the same way as the paper's explanation: the Vector Archive helps at 1
+      second and slightly hurts at 3. That is a preview, not proof; a retrained
+      comparison is still to be done. We used
       a smaller, cleaner dataset than the paper because VoxCeleb is access-gated
       and too large for our compute, so our absolute error rates are not
       comparable to the published ones — only the trend is.
@@ -1044,7 +1053,7 @@ footer a { color: var(--accent); }
 
 <footer>
   <p>
-    <strong>Reference.</strong> Kang, J., Cho, S. &amp; Kim, H. (2026).
+    <strong>Reference.</strong> Kang, H., Cho, M. &amp; Kim, C. (2026).
     <em>Beyond Short Segments: Expanding Speaker Embeddings with Vector
     Archives.</em> Interspeech 2026.
   </p>
