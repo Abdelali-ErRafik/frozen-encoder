@@ -1,9 +1,11 @@
 """Figures for docs/report/PHASE_A_REVIEW.md.
 
 Every number is read from the executed notebooks the team returned (notebooks/runs/<name>/result*),
-and from results/first_run/results.json. Nothing is typed in by hand except run 1, whose notebook
-was saved in the middle of training: its three EER values are read off its own plot
-(notebooks/runs/abdellah/result/vam/eer_train1s_vam.png) and marked as such.
+and from results/first_run/results.json. Notebooks are identified by the run name they print
+themselves ("RUN train2s_novam ..."), NOT by file name, because files have been misnamed.
+Nothing is typed in by hand except run 1, whose notebook was saved in the middle of training: its
+three EER values are read off its own plot (notebooks/runs/abdellah/result/vam/eer_train1s_vam.png)
+and marked as such.
 
     python docs/report/figures/phase_a/make_figures.py        (from the Implementation folder)
 
@@ -91,28 +93,39 @@ def epoch_loss(text):
             for m in re.finditer(r"^epoch\s+(\d+)\s+loss\s+([\d.]+)\s+acc\s+([\d.]+)", text, re.M)}
 
 
-def first(pattern):
-    return next(RUNS_DIR.glob(pattern))
+def run_name(text):
+    m = re.search(r"^RUN (\S+)\s+\(", text, re.M)
+    return m.group(1) if m else None
 
 
-NB = {
-    "run2": first("abdellah/result/novam/*.ipynb"),
-    "run3": first("ahmed/results/*.ipynb"),
-    "run5": first("abdelali/result/*.ipynb"),
-    "run6": first("mohamed/result/*.ipynb"),
-}
-T = {k: nb_text(v) for k, v in NB.items()}
+# the name each notebook prints at the end of a finished run -> our short key
+WANT = {"train1s_novam": "run2", "train2s_vam": "run3", "train2s_novam": "run4", "train3s_vam": "run5",
+        "train3s_novam": "run6", "mixed_novam": "s2_novam", "mixed_vam": "s2_vam", "mixed_gate": "s2_gate"}
+NB, T = {}, {}
+for _p in sorted(RUNS_DIR.glob("*/result*/**/*.ipynb")):
+    _txt = nb_text(_p)
+    _n = run_name(_txt)
+    if _n in WANT:
+        assert WANT[_n] not in NB, f"two notebooks claim {_n}: {NB[WANT[_n]]} and {_p}"
+        NB[WANT[_n]], T[WANT[_n]] = _p, _txt
+assert set(NB) == set(WANT.values()), f"missing finished runs: {set(WANT.values()) - set(NB)}"
+
 FINAL = {k: final_table(T[k]) for k in T}
 EER = {k: {L: v[0] for L, v in FINAL[k].items()} for k in FINAL}
+MINDCF = {k: {L: v[1] for L, v in FINAL[k].items()} for k in FINAL}
+MINS = {k: int(re.search(r"\((\d+) min of training\)", T[k]).group(1)) for k in T}
 EER["run1"] = {3: 3.15, 2: 3.86, 1: 7.74}                # read off eer_train1s_vam.png (see docstring)
-DIAL = {k: dial_table(T[k]) for k in ("run3", "run5")}
+DIAL = {k: dial_table(T[k]) for k in ("run3", "run5", "s2_vam")}
 LOSS5 = epoch_loss(T["run5"])
 FIRST = json.loads((IMPL / "results" / "first_run" / "results.json").read_text(encoding="utf-8"))["history"]
 assert len(LOSS5) == 12 and len(FIRST) == 12
+GATE = {int(m.group(1)): tuple(float(m.group(i)) for i in (2, 3, 4))
+        for m in re.finditer(r"test (\d) s\s+gate\s+mean ([\d.]+)\s+\(min ([\d.]+), max ([\d.]+)\)", T["s2_gate"])}
+assert set(GATE) == {1, 2, 3}, GATE
 
 # run -> (training clip seconds, archive on?)
-META = {"run1": (1, True), "run2": (1, False), "run3": (2, True), "run5": (3, True), "run6": (3, False)}
-NAME = {"run1": "run 1", "run2": "run 2", "run3": "run 3", "run5": "run 5", "run6": "run 6"}
+META = {"run1": (1, True), "run2": (1, False), "run3": (2, True), "run4": (2, False), "run5": (3, True), "run6": (3, False)}
+NAME = {k: k.replace("run", "run ") for k in META}
 PAPER_RATIO_BASE, PAPER_RATIO_VAM = 18.437 / 2.393, 8.334 / 3.185          # paper Table 1
 
 
@@ -197,16 +210,14 @@ def fig1():
     fig = plt.figure(figsize=(9.4, 5.2))
     ax = fig.add_axes([0.075, 0.13, 0.905, 0.66])
     xs = {3: 0, 2: 1, 1: 2}
-    order = ["run6", "run5", "run3", "run2", "run1"]
-    handles = []
-    for k in ["run1", "run2", "run3", "run5", "run6"]:
+    for k in ["run1", "run2", "run3", "run4", "run5", "run6"]:
         tr, on = META[k]
         col = HUE[tr]
         pts = [(xs[L], EER[k][L]) for L in (3, 2, 1)]
         ax.plot(*zip(*pts), color=col, lw=2.0, ls="-" if on else DASH, solid_capstyle="round",
                 solid_joinstyle="round", zorder=3, **marker_kw(col, on))
-    for k, lab in (("run5", "11.51"), ("run1", "7.74")):
-        ax.text(2.08, EER[k][1], lab, color=INK2, fontsize=9.5, va="center", ha="left")
+    for k in ("run5", "run1"):
+        ax.text(2.08, EER[k][1], f"{EER[k][1]:.2f}", color=INK2, fontsize=9.5, va="center", ha="left")
     ax.set_xlim(-0.25, 2.45)
     ax.set_ylim(0, 12.5)
     ax.set_xticks([0, 1, 2])
@@ -219,15 +230,16 @@ def fig1():
         Line2D([], [], color=C_1S, lw=2, ls="-", **marker_kw(C_1S, True, ring=False)),
         Line2D([], [], color=C_1S, lw=2, ls=DASH, **marker_kw(C_1S, False)),
         Line2D([], [], color=C_2S, lw=2, ls="-", **marker_kw(C_2S, True, ring=False)),
+        Line2D([], [], color=C_2S, lw=2, ls=DASH, **marker_kw(C_2S, False)),
         Line2D([], [], color=C_3S, lw=2, ls="-", **marker_kw(C_3S, True, ring=False)),
         Line2D([], [], color=C_3S, lw=2, ls=DASH, **marker_kw(C_3S, False)),
     ]
     labs = ["trained on 1 s clips, archive   (run 1)", "trained on 1 s clips, no archive   (run 2)",
-            "trained on 2 s clips, archive   (run 3)", "trained on 3 s clips, archive   (run 5)",
+            "trained on 2 s clips, archive   (run 3)", "trained on 2 s clips, no archive   (run 4)",
+            "trained on 3 s clips, archive   (run 5)",
             "trained on 3 s clips, no archive   (run 6)"]
     ax.legend(leg, labs, loc="upper left", fontsize=9.5, labelcolor=INK2, handlelength=2.6, labelspacing=0.55,
               bbox_to_anchor=(0.0, 1.0))
-    ax.text(2.42, 0.55, "run 4 (2 s clips, no archive)\nwas not returned", color=MUTED, fontsize=9, ha="right", va="bottom")
     title(fig, "Error rises as the test clip gets shorter, for every model",
           "Hue = training clip length. Solid line, filled dot = archive on. Dashed line, hollow dot = archive off.")
     foot(fig, "8,000 trials, 40 unseen speakers, one seed. Run 1 is read off its plot (its notebook was saved mid-training).")
@@ -236,15 +248,16 @@ def fig1():
 
 # =================================================================================== figure 2 =====
 def fig2():
-    fig = plt.figure(figsize=(9.6, 4.9))
-    axes = [fig.add_axes([0.085, 0.16, 0.395, 0.60]), fig.add_axes([0.575, 0.16, 0.395, 0.60])]
+    fig = plt.figure(figsize=(12.6, 4.9))
+    axes = [fig.add_axes([0.062 + i * 0.322, 0.16, 0.27, 0.60]) for i in range(3)]
     pairs = [("run1", "run2", 1, "Trained on 1 s clips", "run 1 minus run 2"),
+             ("run3", "run4", 2, "Trained on 2 s clips", "run 3 minus run 4"),
              ("run5", "run6", 3, "Trained on 3 s clips", "run 5 minus run 6")]
     xs = {3: 0, 2: 1, 1: 2}
     diffs = {}
-    for ax, (a, b, tr, head, sub) in zip(axes, pairs):
+    for ax, (a_, b_, tr, head, sub) in zip(axes, pairs):
         for L in (3, 2, 1):
-            diffs[(a, L)] = EER[a][L] - EER[b][L]
+            diffs[(a_, L)] = EER[a_][L] - EER[b_][L]
         ax.set_xlim(-0.6, 2.6)
         ax.set_ylim(-0.6, 0.6)
         ax.set_xticks([0, 1, 2])
@@ -260,28 +273,30 @@ def fig2():
         ax.text(-0.57, -0.57, "↓ archive helps", color=MUTED, fontsize=9, va="bottom", ha="left")
     axes[0].set_ylabel("EER change from adding the archive (points)", fontsize=10, labelpad=8)
     fig.canvas.draw()
-    for ax, (a, b, tr, *_rest) in zip(axes, pairs):
+    for ax, (a_, b_, tr, *_rest) in zip(axes, pairs):
         for L in (3, 2, 1):
-            v = diffs[(a, L)]
+            v = diffs[(a_, L)]
             x = xs[L]
             rbar(ax, x - 0.11, 0, x + 0.11, v, HUE[tr], ("tl", "tr") if v > 0 else ("bl", "br"))
             ax.annotate(minus(v), (x, v), xytext=(0, 7 if v > 0 else -7), textcoords="offset points",
                         ha="center", va="bottom" if v > 0 else "top", fontsize=10, color=INK2, fontweight="semibold")
     title(fig, "The archive helped the 1 s-trained model and hurt the 3 s-trained one, by small amounts",
           "Same recipe, same trials; only the archive differs. Every difference is between 0.06 and 0.31 points.")
-    foot(fig, "No confidence intervals yet (the results_*.json files are missing). Differences this small may be noise.")
+    foot(fig, "No confidence intervals yet (the results_*.json files are missing). Differences this small may be noise. "
+              "Run 1's EERs are read off its plot.")
     save(fig, "fig2_archive_effect_pairs.png")
     return diffs
 
 
 # =================================================================================== figure 3 =====
 def fig3():
-    fig = plt.figure(figsize=(9.6, 4.3))
-    ax = fig.add_axes([0.20, 0.26, 0.76, 0.46])
-    rows = [("This project\n(LibriSpeech)", EER["run6"][1], EER["run2"][1], EER["run1"][1], 0.0),
-            ("The paper\n(VoxCeleb, Table 3)", 18.437, 10.346, 8.342, 1.0)]
+    fig = plt.figure(figsize=(9.8, 5.3))
+    ax = fig.add_axes([0.20, 0.21, 0.76, 0.54])
+    rows = [("This project,\n1 s recipe", EER["run6"][1], EER["run2"][1], EER["run1"][1], 0.0),
+            ("This project,\n2 s recipe", EER["run6"][1], EER["run4"][1], EER["run3"][1], 1.0),
+            ("The paper\n(VoxCeleb, Table 3)", 18.437, 10.346, 8.342, 2.0)]
     ax.set_xlim(0, 100)
-    ax.set_ylim(-0.62, 1.62)
+    ax.set_ylim(-0.62, 2.62)
     ax.set_yticks([r[4] for r in rows])
     ax.set_yticklabels([r[0] for r in rows], fontsize=10, color=INK2, linespacing=1.3)
     ax.set_xticks([0, 25, 50, 75, 100])
@@ -295,7 +310,7 @@ def fig3():
     for _name, a, b, c, y in rows:
         tot = a - c
         sh_r, sh_a = 100 * (a - b) / tot, 100 * (b - c) / tot
-        out[_name.split("\n")[0]] = (a - b, b - c, sh_r, sh_a)
+        out[_name.replace("\n", " ")] = (a - b, b - c, sh_r, sh_a)
         h = 0.12
         rbar(ax, 0, y - h, sh_r, y + h, MUTED, (), pad=(0, 0, -1.6, 0))
         rbar(ax, sh_r, y - h, 100, y + h, ACCENT, ("tr", "br"), pad=(1.6, 0, 0, 0))
@@ -310,28 +325,37 @@ def fig3():
         ax.text(0, y - 0.30, f"EER at 1 s test:  {a:.2f}  →  {b:.2f}  →  {c:.2f}      "
                 f"(−{a - b:.2f} from retraining, −{b - c:.2f} from the archive)",
                 color=MUTED, fontsize=9, ha="left", va="center")
-    ax.legend([Patch(color=MUTED), Patch(color=ACCENT)], ["retraining on 1 s clips", "adding the archive on top"],
-              loc="upper center", bbox_to_anchor=(0.45, 1.27), ncol=2, fontsize=10, labelcolor=INK2, handlelength=1.2)
-    title(fig, "Most of the 1 s gain comes from retraining on 1 s clips, not from the archive",
+    ax.legend([Patch(color=MUTED), Patch(color=ACCENT)], ["retraining on shorter clips", "adding the archive on top"],
+              loc="upper center", bbox_to_anchor=(0.45, 1.20), ncol=2, fontsize=10, labelcolor=INK2, handlelength=1.2)
+    title(fig, "Most of the 1 s gain comes from retraining on shorter clips, not from the archive",
           None)
-    foot(fig, "Paper row 1 also used extra training stages and our run 6 did not, so the two 'before' values are not the same recipe. Our 8% has no confidence interval yet.")
+    foot(fig, "Paper row 1 also used extra training stages and our run 6 did not, so the two 'before' values are not the same recipe.\n"
+              "Our shares have no confidence intervals yet, and run 1's EER is read off its plot.")
     save(fig, "fig3_where_the_gain_comes_from.png")
     return out
 
 
 # =================================================================================== figure 4 =====
 def fig4():
-    fig = plt.figure(figsize=(10.4, 4.9))
-    axes = [fig.add_axes([0.075, 0.16, 0.405, 0.58]), fig.add_axes([0.575, 0.16, 0.405, 0.58])]
-    panels = [("run5", "Model trained on 3 s clips, archive (run 5)"), ("run3", "Model trained on 2 s clips, archive (run 3)")]
+    fig = plt.figure(figsize=(13.6, 4.9))
+    axes = [fig.add_axes([0.055 + i * 0.322, 0.16, 0.27, 0.58]) for i in range(3)]
+    panels = [("run5", "Trained on 3 s clips, archive (run 5)"), ("run3", "Trained on 2 s clips, archive (run 3)"),
+              ("s2_vam", "Trained on mixed 1–3 s, archive (Stage 2)")]
     strengths = sorted(DIAL["run5"])
     deltas = {}
     for ax, (k, head) in zip(axes, panels):
+        lab_y = {}
         for L in (1, 2, 3):
             d = [DIAL[k][s][L] - DIAL[k][1.0][L] for s in strengths]
             deltas[(k, L)] = d
             ax.plot(strengths, d, color=HUE[L], lw=2.0, solid_capstyle="round", zorder=3, **marker_kw(HUE[L], True))
-            ax.text(-0.045, d[0], f"{L} s", color=INK2, fontsize=9.5, ha="right", va="center", fontweight="semibold")
+            lab_y[L] = d[0]
+        placed, last = {}, None
+        for L in sorted(lab_y, key=lab_y.get):                  # keep the three end labels apart (min 0.09 points)
+            y = lab_y[L] if last is None else max(lab_y[L], last + 0.09)
+            placed[L], last = y, y
+        for L, y in placed.items():
+            ax.text(-0.045, y, f"{L} s", color=INK2, fontsize=9.5, ha="right", va="center", fontweight="semibold")
         ax.axhline(0, color=AXIS, lw=1.4, zorder=2)
         ax.axvline(1.0, color=AXIS, lw=1.0, zorder=1)
         ax.set_xlim(-0.25, 1.58)
@@ -349,9 +373,9 @@ def fig4():
     leg = [Line2D([], [], color=HUE[L], lw=2, **marker_kw(HUE[L], True, ring=False)) for L in (1, 2, 3)]
     fig.legend(leg, ["tested on 1 s clips", "tested on 2 s clips", "tested on 3 s clips"], loc="upper left",
                bbox_to_anchor=(0.005, 0.868), ncol=3, fontsize=9.5, labelcolor=INK2, handlelength=1.8, columnspacing=2.2)
-    title(fig, "The test-time archive dial points in opposite directions for the two models",
+    title(fig, "The test-time archive dial gives a different answer for each model",
           "Same trained weights, only the archive's strength at test time changes. Below 0 = better than the paper's setting.", y=0.965)
-    foot(fig, "A test-time change only, not a retrained model. Run 1's dial is missing (its notebook stops before the dial cell).")
+    foot(fig, "A test-time change only, not a retrained model. Run 1's dial is missing (its notebook stops before the dial cell). Same scale in all three panels.")
     save(fig, "fig4_archive_dial.png")
     return deltas
 
@@ -398,11 +422,11 @@ def fig5():
 def fig6():
     fig = plt.figure(figsize=(9.4, 4.9))
     ax = fig.add_axes([0.075, 0.2, 0.9, 0.58])
-    ks = ["run1", "run2", "run3", "run5", "run6"]
+    ks = ["run1", "run2", "run3", "run4", "run5", "run6"]
     ratios = {k: EER[k][1] / EER[k][3] for k in ks}
-    ax.set_xlim(-0.6, 6.2)
+    ax.set_xlim(-0.6, 7.2)
     ax.set_ylim(0, 8.6)
-    ax.set_xticks(range(5))
+    ax.set_xticks(range(6))
     ax.set_xticklabels([f"{NAME[k]}\n{META[k][0]} s clips\n{'archive' if META[k][1] else 'no archive'}" for k in ks],
                        fontsize=9.5, color=INK2, linespacing=1.35)
     ax.set_yticks(range(0, 9, 2))
@@ -410,7 +434,7 @@ def fig6():
     style_axes(ax)
     for val, lab in ((PAPER_RATIO_BASE, f"paper, baseline: {PAPER_RATIO_BASE:.1f}×"), (PAPER_RATIO_VAM, f"paper, VAM-ECAPA: {PAPER_RATIO_VAM:.1f}×")):
         ax.axhline(val, color=MUTED, lw=1.2, zorder=2)
-        ax.text(4.62, val + 0.2, lab, color=INK2, fontsize=9.5, ha="left", va="bottom",
+        ax.text(5.62, val + 0.2, lab, color=INK2, fontsize=9.5, ha="left", va="bottom",
                 bbox=dict(facecolor=SURFACE, edgecolor="none", pad=1.5), zorder=4)
     fig.canvas.draw()
     for i, k in enumerate(ks):
@@ -423,6 +447,62 @@ def fig6():
     foot(fig, "Hue = training clip length. The paper's two ratios come from its Table 1 (VoxCeleb1-O).")
     save(fig, "fig6_short_audio_penalty.png")
     return ratios
+
+
+# =================================================================================== figure 7 =====
+C_GATE = "#e87ba4"                                         # "our gated archive" (categorical slot 5)
+
+
+def fig7():
+    """Stage 2: the three mixed-length models, compared the way GRID_PLAN section 6 fixes it."""
+    fig = plt.figure(figsize=(11.6, 4.9))
+    axl = fig.add_axes([0.065, 0.16, 0.50, 0.58])
+    axr = fig.add_axes([0.675, 0.16, 0.30, 0.58])
+    xs = {3: 0, 2: 1, 1: 2}
+    d_paper = {L: EER["s2_vam"][L] - EER["s2_novam"][L] for L in (3, 2, 1)}
+    d_gate = {L: EER["s2_gate"][L] - EER["s2_novam"][L] for L in (3, 2, 1)}
+    for ax in (axl, axr):
+        ax.set_xlim(-0.6, 2.6)
+        ax.set_xticks([0, 1, 2])
+        ax.set_xticklabels(["3 s", "2 s", "1 s"], fontsize=10.5, color=INK2)
+        ax.set_xlabel("test clip length", fontsize=10, labelpad=8)
+        style_axes(ax)
+    axl.set_ylim(-0.2, 0.8)
+    axl.set_yticks([0, 0.2, 0.4, 0.6])
+    axl.set_yticklabels(["0"] + [minus(v, 1) for v in (0.2, 0.4, 0.6)])
+    axl.axhline(0, color=AXIS, lw=1.4, zorder=2)
+    axl.set_ylabel("EER minus the no-archive model (points)", fontsize=10, labelpad=8)
+    axl.set_title("Both archive models are worse than no archive", loc="left", fontsize=11.5, fontweight="semibold", color=INK, pad=10)
+    axl.text(-0.57, 0.78, "↑ worse than no archive", color=MUTED, fontsize=9, va="top", ha="left")
+    axl.text(-0.57, -0.18, "↓ better than no archive", color=MUTED, fontsize=9, va="bottom", ha="left")
+    axr.set_ylim(0, 1.0)
+    axr.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
+    axr.set_yticklabels(["0", "0.25", "0.5", "0.75", "1"])
+    axr.axhline(0.5, color=MUTED, lw=1.0, zorder=2)
+    axr.text(2.58, 0.52, "where the gate started (about 0.5)", color=MUTED, fontsize=8.5, ha="right", va="bottom",
+             bbox=dict(facecolor=SURFACE, edgecolor="none", pad=1.2), zorder=4)
+    axr.set_ylabel("average gate value  (1 = archive fully on)", fontsize=10, labelpad=8)
+    axr.set_title("The gate shut the archive almost completely", loc="left", fontsize=11.5, fontweight="semibold", color=INK, pad=10)
+    fig.canvas.draw()
+    for L in (3, 2, 1):
+        x = xs[L]
+        for off, col, v in ((-0.15, ACCENT, d_paper[L]), (0.15, C_GATE, d_gate[L])):
+            rbar(axl, x + off - 0.12, 0, x + off + 0.12, v, col, ("tl", "tr") if v > 0 else ("bl", "br"))
+            axl.annotate(minus(v), (x + off, v), xytext=(0, 7 if v > 0 else -7), textcoords="offset points",
+                         ha="center", va="bottom" if v > 0 else "top", fontsize=10, color=INK2, fontweight="semibold")
+        g = GATE[L][0]
+        rbar(axr, x - 0.2, 0, x + 0.2, g, HUE[L], ("tl", "tr"))
+        axr.annotate(f"{g:.3f}", (x, g), xytext=(0, 7), textcoords="offset points", ha="center", va="bottom",
+                     fontsize=10, color=INK2, fontweight="semibold")
+    leg = [Patch(color=ACCENT), Patch(color=C_GATE)]
+    fig.legend(leg, ["archive always on (the paper)", "gated archive (ours)"], loc="upper left", bbox_to_anchor=(0.005, 0.868),
+               ncol=2, fontsize=9.5, labelcolor=INK2, handlelength=1.2, columnspacing=2.0)
+    title(fig, "Our gated archive did not beat the model with no archive at any test length",
+          "Stage 2: three models trained on mixed 1, 2 and 3 s clips, same trials. The gate learned to switch the archive off.", y=0.965)
+    foot(fig, "No confidence intervals yet (results_mixed_*.json are missing). Gate value: mean over the 8,000 trials of each test length; "
+              "the range across clips is 0.003 to 0.094.")
+    save(fig, "fig7_stage2_gated_archive.png")
+    return d_paper, d_gate
 
 
 # =================================================================== trial-noise estimate (COMPUTED) ==
@@ -446,9 +526,14 @@ def trial_noise(eer_pct, n_each=4000, reps=1500, seed=7):
 
 
 if __name__ == "__main__":
+    print("notebooks identified by their own RUN line:")
+    for k in sorted(NB):
+        print(f"  {k:9s} <- {NB[k].relative_to(RUNS_DIR).as_posix()}")
     print("parsed EER (3 s / 2 s / 1 s):")
-    for k in ("run1", "run2", "run3", "run5", "run6"):
-        print(f"  {k}: {EER[k][3]:.2f} / {EER[k][2]:.2f} / {EER[k][1]:.2f}")
+    for k in ("run1", "run2", "run3", "run4", "run5", "run6", "s2_novam", "s2_vam", "s2_gate"):
+        print(f"  {k:9s}: {EER[k][3]:.2f} / {EER[k][2]:.2f} / {EER[k][1]:.2f}")
+    print("minDCF (3 s / 2 s / 1 s):", {k: tuple(MINDCF[k][L] for L in (3, 2, 1)) for k in MINDCF})
+    print("training minutes:", MINS)
     fig1()
     d = fig2()
     print("archive effect:", {f"{k[0]}@{k[1]}s": round(v, 2) for k, v in d.items()})
@@ -459,6 +544,9 @@ if __name__ == "__main__":
     print("loss first run:", [round(x, 4) for x in fl])
     print("loss run 5    :", [round(x, 4) for x in r5])
     print("ratios:", {k: round(v, 2) for k, v in fig6().items()})
+    dp, dg = fig7()
+    print("stage 2, minus no-archive: paper", {L: round(v, 2) for L, v in dp.items()}, " gate", {L: round(v, 2) for L, v in dg.items()})
+    print("gate mean/min/max:", GATE)
     print("trial-sampling noise (SD, points, independent trials, lower bound):",
           {e: round(trial_noise(e), 2) for e in (2.5, 8.0, 11.5)})
     sys.exit(0)
