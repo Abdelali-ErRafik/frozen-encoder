@@ -1,0 +1,1056 @@
+{
+  "review_date": "2026-11-19",
+  "note": "Rounded notebook summaries, not replacements for per-trial results JSON; only run6 raw scores are available. Run1 EERs come from its saved chart.",
+  "first_run": {
+    "source": "results/first_run/results.json",
+    "results": {
+      "train_speakers": 211,
+      "test_speakers": 40,
+      "trials": 1200,
+      "epochs": 12,
+      "history": [
+        {
+          "epoch": 0,
+          "loss": 6.025537366189328,
+          "acc": 0.21296002538071065,
+          "mins": 11.04447346131007,
+          "skipped": 0
+        },
+        {
+          "epoch": 1,
+          "loss": 0.9275105052348699,
+          "acc": 0.7789498730964467,
+          "mins": 10.93810171286265,
+          "skipped": 0
+        },
+        {
+          "epoch": 2,
+          "loss": 0.36736668065396555,
+          "acc": 0.9113261421319797,
+          "mins": 10.990070434411367,
+          "skipped": 0
+        },
+        {
+          "epoch": 3,
+          "loss": 0.1821170862260934,
+          "acc": 0.9582804568527918,
+          "mins": 10.996886003017426,
+          "skipped": 0
+        },
+        {
+          "epoch": 4,
+          "loss": 0.0925727352341756,
+          "acc": 0.9784263959390863,
+          "mins": 11.021126051743826,
+          "skipped": 0
+        },
+        {
+          "epoch": 5,
+          "loss": 0.04992420723302359,
+          "acc": 0.9886579949238579,
+          "mins": 10.988521174589794,
+          "skipped": 0
+        },
+        {
+          "epoch": 6,
+          "loss": 0.025959542501059238,
+          "acc": 0.9945272842639594,
+          "mins": 11.166253328323364,
+          "skipped": 0
+        },
+        {
+          "epoch": 7,
+          "loss": 0.020214509490683135,
+          "acc": 0.9950824873096447,
+          "mins": 10.942141433556875,
+          "skipped": 0
+        },
+        {
+          "epoch": 8,
+          "loss": 0.01095098313662744,
+          "acc": 0.9976205583756346,
+          "mins": 11.035315803686778,
+          "skipped": 0
+        },
+        {
+          "epoch": 9,
+          "loss": 0.010006487941274808,
+          "acc": 0.9980964467005076,
+          "mins": 11.040579191843669,
+          "skipped": 0
+        },
+        {
+          "epoch": 10,
+          "loss": 0.002648106198498704,
+          "acc": 0.9995241116751269,
+          "mins": 10.992694461345673,
+          "skipped": 0
+        },
+        {
+          "epoch": 11,
+          "loss": 0.00394641461397335,
+          "acc": 0.999127538071066,
+          "mins": 11.025206283728282,
+          "skipped": 0
+        }
+      ],
+      "eer_by_duration": {
+        "3.0": {
+          "eer": 2.9166666666666647,
+          "minDCF": 0.1466666666666667
+        },
+        "2.0": {
+          "eer": 3.5000000000000018,
+          "minDCF": 0.20333333333333328
+        },
+        "1.0": {
+          "eer": 10.333333333333336,
+          "minDCF": 0.5583333333333333
+        }
+      },
+      "ablation_no_archive": {
+        "3.0": 2.166666666666664,
+        "1.0": 11.666666666666668
+      },
+      "paper_reference": {
+        "3s": 3.19,
+        "2s": 4.18,
+        "1s": 8.33
+      }
+    }
+  },
+  "runs": [
+    {
+      "run_name": "train3s_vam",
+      "stage": "phase_a",
+      "owner": "abdelali",
+      "source": "notebooks/runs/abdelali/result/run5-train3s-vam.ipynb",
+      "source_sha256": "2ffa066b7f84a0f862b53d5134c6424792e13bfe89244602b72dd3fb9abfabca",
+      "config": {
+        "TRAIN_SECONDS": 3.0,
+        "USE_ARCHIVE": true,
+        "GATE": false,
+        "EPOCHS": 12,
+        "SEED": 1234,
+        "N_TRIALS": 8000,
+        "POOL_PER_SPK": 40
+      },
+      "status": "complete",
+      "metric_source": "notebook printed summary",
+      "metrics": {
+        "1": {
+          "eer_percent": 11.51,
+          "minDCF": 0.559
+        },
+        "2": {
+          "eer_percent": 3.76,
+          "minDCF": 0.213
+        },
+        "3": {
+          "eer_percent": 2.65,
+          "minDCF": 0.1457
+        }
+      },
+      "split_hash": "5d7e7a109892",
+      "trials_hash": "d3cf7dfe856e",
+      "epochs_completed": 12,
+      "training_minutes_rounded": 132,
+      "skipped_batches": 0,
+      "epoch_log": [
+        {
+          "epoch": 0,
+          "loss": 6.0255,
+          "accuracy": 0.213
+        },
+        {
+          "epoch": 1,
+          "loss": 0.9275,
+          "accuracy": 0.779
+        },
+        {
+          "epoch": 2,
+          "loss": 0.3674,
+          "accuracy": 0.911
+        },
+        {
+          "epoch": 3,
+          "loss": 0.1705,
+          "accuracy": 0.958
+        },
+        {
+          "epoch": 4,
+          "loss": 0.0947,
+          "accuracy": 0.978
+        },
+        {
+          "epoch": 5,
+          "loss": 0.0484,
+          "accuracy": 0.99
+        },
+        {
+          "epoch": 6,
+          "loss": 0.0278,
+          "accuracy": 0.995
+        },
+        {
+          "epoch": 7,
+          "loss": 0.023,
+          "accuracy": 0.996
+        },
+        {
+          "epoch": 8,
+          "loss": 0.0114,
+          "accuracy": 0.997
+        },
+        {
+          "epoch": 9,
+          "loss": 0.0089,
+          "accuracy": 0.998
+        },
+        {
+          "epoch": 10,
+          "loss": 0.0064,
+          "accuracy": 0.999
+        },
+        {
+          "epoch": 11,
+          "loss": 0.0063,
+          "accuracy": 0.999
+        }
+      ],
+      "dial_eer_percent_rounded": {
+        "0.00": {
+          "1": 12.04,
+          "2": 4.09,
+          "3": 2.74
+        },
+        "0.25": {
+          "1": 11.94,
+          "2": 4.01,
+          "3": 2.75
+        },
+        "0.50": {
+          "1": 11.98,
+          "2": 3.95,
+          "3": 2.72
+        },
+        "0.75": {
+          "1": 11.78,
+          "2": 3.9,
+          "3": 2.71
+        },
+        "1.00": {
+          "1": 11.54,
+          "2": 3.75,
+          "3": 2.69
+        },
+        "1.50": {
+          "1": 11.4,
+          "2": 3.74,
+          "3": 2.52
+        }
+      }
+    },
+    {
+      "run_name": "mixed_vam",
+      "stage": "stage2",
+      "owner": "abdelali",
+      "source": "notebooks/runs/abdelali/result/stage2_mixed_vam.ipynb",
+      "source_sha256": "017e966e029db6e3e20463f78f9d84da159b4e1c5c304f06460617eafc1b6559",
+      "config": {
+        "TRAIN_SECONDS": "mixed",
+        "USE_ARCHIVE": true,
+        "GATE": false,
+        "EPOCHS": 12,
+        "SEED": 1234,
+        "N_TRIALS": 8000,
+        "POOL_PER_SPK": 40
+      },
+      "status": "complete",
+      "metric_source": "notebook printed summary",
+      "metrics": {
+        "1": {
+          "eer_percent": 8.35,
+          "minDCF": 0.4685
+        },
+        "2": {
+          "eer_percent": 3.09,
+          "minDCF": 0.2087
+        },
+        "3": {
+          "eer_percent": 2.45,
+          "minDCF": 0.117
+        }
+      },
+      "split_hash": "5d7e7a109892",
+      "trials_hash": "d3cf7dfe856e",
+      "epochs_completed": 12,
+      "training_minutes_rounded": 100,
+      "skipped_batches": 0,
+      "epoch_log": [
+        {
+          "epoch": 0,
+          "loss": 8.112,
+          "accuracy": 0.057
+        },
+        {
+          "epoch": 1,
+          "loss": 2.5429,
+          "accuracy": 0.523
+        },
+        {
+          "epoch": 2,
+          "loss": 1.2305,
+          "accuracy": 0.755
+        },
+        {
+          "epoch": 3,
+          "loss": 0.8067,
+          "accuracy": 0.839
+        },
+        {
+          "epoch": 4,
+          "loss": 0.5807,
+          "accuracy": 0.887
+        },
+        {
+          "epoch": 5,
+          "loss": 0.458,
+          "accuracy": 0.914
+        },
+        {
+          "epoch": 6,
+          "loss": 0.3871,
+          "accuracy": 0.927
+        },
+        {
+          "epoch": 7,
+          "loss": 0.2769,
+          "accuracy": 0.948
+        },
+        {
+          "epoch": 8,
+          "loss": 0.2217,
+          "accuracy": 0.958
+        },
+        {
+          "epoch": 9,
+          "loss": 0.2045,
+          "accuracy": 0.961
+        },
+        {
+          "epoch": 10,
+          "loss": 0.1788,
+          "accuracy": 0.967
+        },
+        {
+          "epoch": 11,
+          "loss": 0.1583,
+          "accuracy": 0.97
+        }
+      ],
+      "dial_eer_percent_rounded": {
+        "0.00": {
+          "1": 8.55,
+          "2": 3.11,
+          "3": 2.5
+        },
+        "0.25": {
+          "1": 8.47,
+          "2": 2.99,
+          "3": 2.48
+        },
+        "0.50": {
+          "1": 8.4,
+          "2": 2.94,
+          "3": 2.4
+        },
+        "0.75": {
+          "1": 8.4,
+          "2": 3.02,
+          "3": 2.44
+        },
+        "1.00": {
+          "1": 8.41,
+          "2": 3.09,
+          "3": 2.5
+        },
+        "1.50": {
+          "1": 8.35,
+          "2": 3.33,
+          "3": 2.6
+        }
+      }
+    },
+    {
+      "run_name": "train1s_novam",
+      "stage": "phase_a",
+      "owner": "abdellah",
+      "source": "notebooks/runs/abdellah/result/novam/notebook58b996fb20.ipynb",
+      "source_sha256": "f6a132085c21cc192cf8f03325848959cb16f57234f38f9e8d9c57a6e68c1962",
+      "config": {
+        "TRAIN_SECONDS": 1.0,
+        "USE_ARCHIVE": false,
+        "GATE": false,
+        "EPOCHS": 12,
+        "SEED": 1234,
+        "N_TRIALS": 8000,
+        "POOL_PER_SPK": 40
+      },
+      "status": "complete",
+      "metric_source": "notebook printed summary",
+      "metrics": {
+        "1": {
+          "eer_percent": 8.0,
+          "minDCF": 0.422
+        },
+        "2": {
+          "eer_percent": 4.17,
+          "minDCF": 0.2075
+        },
+        "3": {
+          "eer_percent": 3.39,
+          "minDCF": 0.1623
+        }
+      },
+      "split_hash": "5d7e7a109892",
+      "trials_hash": "d3cf7dfe856e",
+      "epochs_completed": 12,
+      "training_minutes_rounded": 80,
+      "skipped_batches": 0,
+      "epoch_log": [
+        {
+          "epoch": 0,
+          "loss": 9.9422,
+          "accuracy": 0.004
+        },
+        {
+          "epoch": 1,
+          "loss": 5.0982,
+          "accuracy": 0.186
+        },
+        {
+          "epoch": 2,
+          "loss": 2.5971,
+          "accuracy": 0.511
+        },
+        {
+          "epoch": 3,
+          "loss": 1.6606,
+          "accuracy": 0.673
+        },
+        {
+          "epoch": 4,
+          "loss": 1.2036,
+          "accuracy": 0.758
+        },
+        {
+          "epoch": 5,
+          "loss": 0.9056,
+          "accuracy": 0.823
+        },
+        {
+          "epoch": 6,
+          "loss": 0.7268,
+          "accuracy": 0.854
+        },
+        {
+          "epoch": 7,
+          "loss": 0.5517,
+          "accuracy": 0.886
+        },
+        {
+          "epoch": 8,
+          "loss": 0.4456,
+          "accuracy": 0.911
+        },
+        {
+          "epoch": 9,
+          "loss": 0.3681,
+          "accuracy": 0.928
+        },
+        {
+          "epoch": 10,
+          "loss": 0.3207,
+          "accuracy": 0.937
+        },
+        {
+          "epoch": 11,
+          "loss": 0.3108,
+          "accuracy": 0.938
+        }
+      ]
+    },
+    {
+      "run_name": "mixed_novam",
+      "stage": "stage2",
+      "owner": "abdellah",
+      "source": "notebooks/runs/abdellah/result/novam/stage2-mixed-novam.ipynb",
+      "source_sha256": "810ed9e2e570535bdbdb38d993cdb5bf457fa00ff4f0bd32cb60c8e841a116bc",
+      "config": {
+        "TRAIN_SECONDS": "mixed",
+        "USE_ARCHIVE": false,
+        "GATE": false,
+        "EPOCHS": 12,
+        "SEED": 1234,
+        "N_TRIALS": 8000,
+        "POOL_PER_SPK": 40
+      },
+      "status": "complete",
+      "metric_source": "notebook printed summary",
+      "metrics": {
+        "1": {
+          "eer_percent": 7.85,
+          "minDCF": 0.4175
+        },
+        "2": {
+          "eer_percent": 3.05,
+          "minDCF": 0.1885
+        },
+        "3": {
+          "eer_percent": 2.15,
+          "minDCF": 0.1307
+        }
+      },
+      "split_hash": "5d7e7a109892",
+      "trials_hash": "d3cf7dfe856e",
+      "epochs_completed": 12,
+      "training_minutes_rounded": 103,
+      "skipped_batches": 0,
+      "epoch_log": [
+        {
+          "epoch": 0,
+          "loss": 8.1428,
+          "accuracy": 0.065
+        },
+        {
+          "epoch": 1,
+          "loss": 2.5159,
+          "accuracy": 0.528
+        },
+        {
+          "epoch": 2,
+          "loss": 1.3079,
+          "accuracy": 0.746
+        },
+        {
+          "epoch": 3,
+          "loss": 0.8018,
+          "accuracy": 0.845
+        },
+        {
+          "epoch": 4,
+          "loss": 0.5298,
+          "accuracy": 0.898
+        },
+        {
+          "epoch": 5,
+          "loss": 0.4929,
+          "accuracy": 0.906
+        },
+        {
+          "epoch": 6,
+          "loss": 0.3291,
+          "accuracy": 0.937
+        },
+        {
+          "epoch": 7,
+          "loss": 0.2643,
+          "accuracy": 0.949
+        },
+        {
+          "epoch": 8,
+          "loss": 0.2418,
+          "accuracy": 0.956
+        },
+        {
+          "epoch": 9,
+          "loss": 0.1812,
+          "accuracy": 0.963
+        },
+        {
+          "epoch": 10,
+          "loss": 0.1926,
+          "accuracy": 0.964
+        },
+        {
+          "epoch": 11,
+          "loss": 0.1671,
+          "accuracy": 0.969
+        }
+      ]
+    },
+    {
+      "run_name": "train1s_vam",
+      "stage": "phase_a",
+      "owner": "abdellah",
+      "source": "notebooks/runs/abdellah/result/vam/notebook8defb122b5.ipynb",
+      "source_sha256": "683f8a6578aa9cdd368b5486a0ac2fa297b5e9500381ce447794e767f70fe7a1",
+      "config": {
+        "TRAIN_SECONDS": 1.0,
+        "USE_ARCHIVE": true,
+        "GATE": false,
+        "EPOCHS": 12,
+        "SEED": 1234,
+        "N_TRIALS": 8000,
+        "POOL_PER_SPK": 40
+      },
+      "status": "partial",
+      "metric_source": "manually read labeled values from saved EER PNG; notebook is incomplete",
+      "metrics": {
+        "1": {
+          "eer_percent": 7.74,
+          "minDCF": null
+        },
+        "2": {
+          "eer_percent": 3.86,
+          "minDCF": null
+        },
+        "3": {
+          "eer_percent": 3.15,
+          "minDCF": null
+        }
+      },
+      "split_hash": "5d7e7a109892",
+      "trials_hash": "d3cf7dfe856e",
+      "epochs_completed": null,
+      "training_minutes_rounded": null,
+      "skipped_batches": null,
+      "epoch_log": [
+        {
+          "epoch": 0,
+          "loss": 9.8601,
+          "accuracy": 0.005
+        },
+        {
+          "epoch": 1,
+          "loss": 4.8579,
+          "accuracy": 0.206
+        },
+        {
+          "epoch": 2,
+          "loss": 2.4475,
+          "accuracy": 0.536
+        },
+        {
+          "epoch": 3,
+          "loss": 1.5887,
+          "accuracy": 0.69
+        },
+        {
+          "epoch": 4,
+          "loss": 1.1659,
+          "accuracy": 0.77
+        },
+        {
+          "epoch": 5,
+          "loss": 0.8862,
+          "accuracy": 0.826
+        },
+        {
+          "epoch": 6,
+          "loss": 0.6881,
+          "accuracy": 0.862
+        },
+        {
+          "epoch": 7,
+          "loss": 0.5383,
+          "accuracy": 0.894
+        },
+        {
+          "epoch": 9,
+          "loss": 0.3525,
+          "accuracy": 0.929
+        }
+      ],
+      "chart_source": "notebooks/runs/abdellah/result/vam/eer_train1s_vam.png"
+    },
+    {
+      "run_name": "train2s_vam",
+      "stage": "phase_a",
+      "owner": "ahmed",
+      "source": "notebooks/runs/ahmed/result/run3-train2s-vam.ipynb",
+      "source_sha256": "33ec98d08447ef9f23940f8dff8ceab5f4b034a02486fbf6423d8188c4c21699",
+      "config": {
+        "TRAIN_SECONDS": 2.0,
+        "USE_ARCHIVE": true,
+        "GATE": false,
+        "EPOCHS": 12,
+        "SEED": 1234,
+        "N_TRIALS": 8000,
+        "POOL_PER_SPK": 40
+      },
+      "status": "complete",
+      "metric_source": "notebook printed summary",
+      "metrics": {
+        "1": {
+          "eer_percent": 9.75,
+          "minDCF": 0.502
+        },
+        "2": {
+          "eer_percent": 3.55,
+          "minDCF": 0.2145
+        },
+        "3": {
+          "eer_percent": 2.58,
+          "minDCF": 0.1377
+        }
+      },
+      "split_hash": "5d7e7a109892",
+      "trials_hash": "d3cf7dfe856e",
+      "epochs_completed": 12,
+      "training_minutes_rounded": 100,
+      "skipped_batches": 0,
+      "epoch_log": [
+        {
+          "epoch": 0,
+          "loss": 7.3857,
+          "accuracy": 0.103
+        },
+        {
+          "epoch": 1,
+          "loss": 1.6106,
+          "accuracy": 0.649
+        },
+        {
+          "epoch": 2,
+          "loss": 0.6557,
+          "accuracy": 0.845
+        },
+        {
+          "epoch": 3,
+          "loss": 0.3728,
+          "accuracy": 0.913
+        },
+        {
+          "epoch": 4,
+          "loss": 0.2495,
+          "accuracy": 0.945
+        },
+        {
+          "epoch": 5,
+          "loss": 0.148,
+          "accuracy": 0.967
+        },
+        {
+          "epoch": 6,
+          "loss": 0.0948,
+          "accuracy": 0.979
+        },
+        {
+          "epoch": 7,
+          "loss": 0.0611,
+          "accuracy": 0.986
+        },
+        {
+          "epoch": 8,
+          "loss": 0.0499,
+          "accuracy": 0.991
+        },
+        {
+          "epoch": 9,
+          "loss": 0.0353,
+          "accuracy": 0.994
+        },
+        {
+          "epoch": 10,
+          "loss": 0.0315,
+          "accuracy": 0.994
+        },
+        {
+          "epoch": 11,
+          "loss": 0.0225,
+          "accuracy": 0.995
+        }
+      ],
+      "dial_eer_percent_rounded": {
+        "0.00": {
+          "1": 9.81,
+          "2": 3.46,
+          "3": 2.09
+        },
+        "0.25": {
+          "1": 9.77,
+          "2": 3.45,
+          "3": 2.22
+        },
+        "0.50": {
+          "1": 9.8,
+          "2": 3.4,
+          "3": 2.29
+        },
+        "0.75": {
+          "1": 9.82,
+          "2": 3.45,
+          "3": 2.38
+        },
+        "1.00": {
+          "1": 9.8,
+          "2": 3.55,
+          "3": 2.54
+        },
+        "1.50": {
+          "1": 10.26,
+          "2": 3.67,
+          "3": 2.72
+        }
+      }
+    },
+    {
+      "run_name": "train2s_novam",
+      "stage": "phase_a",
+      "owner": "ahmed",
+      "source": "notebooks/runs/ahmed/result/run4_train2s_novam.ipynb",
+      "source_sha256": "d661303a9a5e506ed4bf852630833a8dd0e5411ca7eab386576ef07ff0cdafdc",
+      "config": {
+        "TRAIN_SECONDS": 2.0,
+        "USE_ARCHIVE": false,
+        "GATE": false,
+        "EPOCHS": 12,
+        "SEED": 1234,
+        "N_TRIALS": 8000,
+        "POOL_PER_SPK": 40
+      },
+      "status": "no_execution_outputs",
+      "metric_source": null,
+      "metrics": {},
+      "split_hash": null,
+      "trials_hash": null,
+      "epochs_completed": null,
+      "training_minutes_rounded": null,
+      "skipped_batches": null,
+      "epoch_log": []
+    },
+    {
+      "run_name": "train3s_novam",
+      "stage": "phase_a",
+      "owner": "mohamed",
+      "source": "notebooks/runs/mohamed/result/run3-train2s-vam.ipynb",
+      "source_sha256": "cef0ac36585751651ab95e3b8ee7572c473f5786339ecfc205633f08aad31343",
+      "config": {
+        "TRAIN_SECONDS": 3.0,
+        "USE_ARCHIVE": false,
+        "GATE": false,
+        "EPOCHS": 12,
+        "SEED": 1234,
+        "N_TRIALS": 8000,
+        "POOL_PER_SPK": 40
+      },
+      "status": "complete",
+      "metric_source": "notebook printed summary",
+      "metrics": {
+        "1": {
+          "eer_percent": 11.2,
+          "minDCF": 0.4872
+        },
+        "2": {
+          "eer_percent": 3.7,
+          "minDCF": 0.203
+        },
+        "3": {
+          "eer_percent": 2.41,
+          "minDCF": 0.1335
+        }
+      },
+      "split_hash": "5d7e7a109892",
+      "trials_hash": "d3cf7dfe856e",
+      "epochs_completed": 12,
+      "training_minutes_rounded": 127,
+      "skipped_batches": 0,
+      "epoch_log": [
+        {
+          "epoch": 0,
+          "loss": 6.0627,
+          "accuracy": 0.207
+        },
+        {
+          "epoch": 1,
+          "loss": 0.9254,
+          "accuracy": 0.783
+        },
+        {
+          "epoch": 2,
+          "loss": 0.355,
+          "accuracy": 0.913
+        },
+        {
+          "epoch": 3,
+          "loss": 0.1644,
+          "accuracy": 0.963
+        },
+        {
+          "epoch": 4,
+          "loss": 0.0916,
+          "accuracy": 0.98
+        },
+        {
+          "epoch": 5,
+          "loss": 0.0498,
+          "accuracy": 0.989
+        },
+        {
+          "epoch": 6,
+          "loss": 0.0338,
+          "accuracy": 0.992
+        },
+        {
+          "epoch": 7,
+          "loss": 0.0184,
+          "accuracy": 0.996
+        },
+        {
+          "epoch": 8,
+          "loss": 0.0112,
+          "accuracy": 0.998
+        },
+        {
+          "epoch": 9,
+          "loss": 0.0042,
+          "accuracy": 0.999
+        },
+        {
+          "epoch": 10,
+          "loss": 0.0069,
+          "accuracy": 0.999
+        },
+        {
+          "epoch": 11,
+          "loss": 0.0076,
+          "accuracy": 0.999
+        }
+      ],
+      "raw_json_source": "notebooks/runs/mohamed/result/results.zip!results_train3s_novam.json",
+      "raw_json_metrics": {
+        "3": {
+          "eer": 2.4124999999999996,
+          "minDCF": 0.13350000000000004
+        },
+        "2": {
+          "eer": 3.700000000000002,
+          "minDCF": 0.20299999999999999
+        },
+        "1": {
+          "eer": 11.2,
+          "minDCF": 0.48724999999999996
+        }
+      },
+      "raw_scores_recomputed_and_match": true
+    },
+    {
+      "run_name": "mixed_gate",
+      "stage": "stage2",
+      "owner": "mohamed",
+      "source": "notebooks/runs/mohamed/result/stage2-mixed-gate.ipynb",
+      "source_sha256": "6321f822ea4e5d81a5c37ef6259116928d8d1e2ac02c88032a55ac5540eba65a",
+      "config": {
+        "TRAIN_SECONDS": "mixed",
+        "USE_ARCHIVE": true,
+        "GATE": true,
+        "EPOCHS": 12,
+        "SEED": 1234,
+        "N_TRIALS": 8000,
+        "POOL_PER_SPK": 40
+      },
+      "status": "complete",
+      "metric_source": "notebook printed summary",
+      "metrics": {
+        "1": {
+          "eer_percent": 8.05,
+          "minDCF": 0.4122
+        },
+        "2": {
+          "eer_percent": 3.23,
+          "minDCF": 0.206
+        },
+        "3": {
+          "eer_percent": 2.6,
+          "minDCF": 0.1432
+        }
+      },
+      "split_hash": "5d7e7a109892",
+      "trials_hash": "d3cf7dfe856e",
+      "epochs_completed": 12,
+      "training_minutes_rounded": 104,
+      "skipped_batches": 0,
+      "epoch_log": [
+        {
+          "epoch": 0,
+          "loss": 8.3314,
+          "accuracy": 0.053
+        },
+        {
+          "epoch": 1,
+          "loss": 2.4635,
+          "accuracy": 0.53
+        },
+        {
+          "epoch": 2,
+          "loss": 1.2057,
+          "accuracy": 0.758
+        },
+        {
+          "epoch": 3,
+          "loss": 0.8761,
+          "accuracy": 0.832
+        },
+        {
+          "epoch": 4,
+          "loss": 0.5898,
+          "accuracy": 0.888
+        },
+        {
+          "epoch": 5,
+          "loss": 0.4627,
+          "accuracy": 0.911
+        },
+        {
+          "epoch": 6,
+          "loss": 0.369,
+          "accuracy": 0.929
+        },
+        {
+          "epoch": 7,
+          "loss": 0.3054,
+          "accuracy": 0.941
+        },
+        {
+          "epoch": 8,
+          "loss": 0.2283,
+          "accuracy": 0.957
+        },
+        {
+          "epoch": 9,
+          "loss": 0.2057,
+          "accuracy": 0.963
+        },
+        {
+          "epoch": 10,
+          "loss": 0.164,
+          "accuracy": 0.966
+        },
+        {
+          "epoch": 11,
+          "loss": 0.1515,
+          "accuracy": 0.972
+        }
+      ],
+      "gate_stats_rounded": {
+        "1": {
+          "mean": 0.012,
+          "min": 0.003,
+          "max": 0.094
+        },
+        "2": {
+          "mean": 0.014,
+          "min": 0.005,
+          "max": 0.074
+        },
+        "3": {
+          "mean": 0.016,
+          "min": 0.006,
+          "max": 0.082
+        }
+      }
+    }
+  ]
+}

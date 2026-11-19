@@ -1,0 +1,28 @@
+stage,run,owner,status,test_seconds,eer_percent,minDCF,metric_source,source
+phase_a,train3s_vam,abdelali,complete,1,11.51,0.559,notebook printed summary,notebooks/runs/abdelali/result/run5-train3s-vam.ipynb
+phase_a,train3s_vam,abdelali,complete,2,3.76,0.213,notebook printed summary,notebooks/runs/abdelali/result/run5-train3s-vam.ipynb
+phase_a,train3s_vam,abdelali,complete,3,2.65,0.1457,notebook printed summary,notebooks/runs/abdelali/result/run5-train3s-vam.ipynb
+stage2,mixed_vam,abdelali,complete,1,8.35,0.4685,notebook printed summary,notebooks/runs/abdelali/result/stage2_mixed_vam.ipynb
+stage2,mixed_vam,abdelali,complete,2,3.09,0.2087,notebook printed summary,notebooks/runs/abdelali/result/stage2_mixed_vam.ipynb
+stage2,mixed_vam,abdelali,complete,3,2.45,0.117,notebook printed summary,notebooks/runs/abdelali/result/stage2_mixed_vam.ipynb
+phase_a,train1s_novam,abdellah,complete,1,8.0,0.422,notebook printed summary,notebooks/runs/abdellah/result/novam/notebook58b996fb20.ipynb
+phase_a,train1s_novam,abdellah,complete,2,4.17,0.2075,notebook printed summary,notebooks/runs/abdellah/result/novam/notebook58b996fb20.ipynb
+phase_a,train1s_novam,abdellah,complete,3,3.39,0.1623,notebook printed summary,notebooks/runs/abdellah/result/novam/notebook58b996fb20.ipynb
+stage2,mixed_novam,abdellah,complete,1,7.85,0.4175,notebook printed summary,notebooks/runs/abdellah/result/novam/stage2-mixed-novam.ipynb
+stage2,mixed_novam,abdellah,complete,2,3.05,0.1885,notebook printed summary,notebooks/runs/abdellah/result/novam/stage2-mixed-novam.ipynb
+stage2,mixed_novam,abdellah,complete,3,2.15,0.1307,notebook printed summary,notebooks/runs/abdellah/result/novam/stage2-mixed-novam.ipynb
+phase_a,train1s_vam,abdellah,partial,1,7.74,,manually read labeled values from saved EER PNG; notebook is incomplete,notebooks/runs/abdellah/result/vam/notebook8defb122b5.ipynb
+phase_a,train1s_vam,abdellah,partial,2,3.86,,manually read labeled values from saved EER PNG; notebook is incomplete,notebooks/runs/abdellah/result/vam/notebook8defb122b5.ipynb
+phase_a,train1s_vam,abdellah,partial,3,3.15,,manually read labeled values from saved EER PNG; notebook is incomplete,notebooks/runs/abdellah/result/vam/notebook8defb122b5.ipynb
+phase_a,train2s_vam,ahmed,complete,1,9.75,0.502,notebook printed summary,notebooks/runs/ahmed/result/run3-train2s-vam.ipynb
+phase_a,train2s_vam,ahmed,complete,2,3.55,0.2145,notebook printed summary,notebooks/runs/ahmed/result/run3-train2s-vam.ipynb
+phase_a,train2s_vam,ahmed,complete,3,2.58,0.1377,notebook printed summary,notebooks/runs/ahmed/result/run3-train2s-vam.ipynb
+phase_a,train2s_novam,ahmed,no_execution_outputs,1,,,,notebooks/runs/ahmed/result/run4_train2s_novam.ipynb
+phase_a,train2s_novam,ahmed,no_execution_outputs,2,,,,notebooks/runs/ahmed/result/run4_train2s_novam.ipynb
+phase_a,train2s_novam,ahmed,no_execution_outputs,3,,,,notebooks/runs/ahmed/result/run4_train2s_novam.ipynb
+phase_a,train3s_novam,mohamed,complete,1,11.2,0.4872,notebook printed summary,notebooks/runs/mohamed/result/run3-train2s-vam.ipynb
+phase_a,train3s_novam,mohamed,complete,2,3.7,0.203,notebook printed summary,notebooks/runs/mohamed/result/run3-train2s-vam.ipynb
+phase_a,train3s_novam,mohamed,complete,3,2.41,0.1335,notebook printed summary,notebooks/runs/mohamed/result/run3-train2s-vam.ipynb
+stage2,mixed_gate,mohamed,complete,1,8.05,0.4122,notebook printed summary,notebooks/runs/mohamed/result/stage2-mixed-gate.ipynb
+stage2,mixed_gate,mohamed,complete,2,3.23,0.206,notebook printed summary,notebooks/runs/mohamed/result/stage2-mixed-gate.ipynb
+stage2,mixed_gate,mohamed,complete,3,2.6,0.1432,notebook printed summary,notebooks/runs/mohamed/result/stage2-mixed-gate.ipynb
