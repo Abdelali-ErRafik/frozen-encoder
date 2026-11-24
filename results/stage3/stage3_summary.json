@@ -1,0 +1,105 @@
+{
+  "min_gain": 0.5,
+  "luck": {
+    "1": 0.3374999999999986,
+    "2": 0.40000000000000036,
+    "3": 0.22499999999999853
+  },
+  "verdicts": {
+    "mixed_novam_dist": {
+      "verdict": "NOT SUPPORTED",
+      "why": "worse than the control (Stage 2, seed 1234) at 1 s; worse than the control (Stage 2, seed 1234) at 2 s; worse than the control (Stage 2, seed 1234) at 3 s; worse than the control again (seed 4321) at 1 s; worse than the control again (seed 4321) at 2 s; worse than the control again (seed 4321) at 3 s"
+    },
+    "mixed_novam_dist_sp": {
+      "verdict": "INCONCLUSIVE",
+      "why": "no win at 1 s that beats both controls, and no significant loss"
+    }
+  },
+  "differences": {
+    "mixed_novam_dist-mixed_novam@1s": {
+      "diff": 2.262500000000001,
+      "ci95": [
+        1.5497410183361384,
+        3.012808064908777
+      ]
+    },
+    "mixed_novam_dist-mixed_novam@2s": {
+      "diff": 1.5624999999999996,
+      "ci95": [
+        1.0000156064996055,
+        1.9374873570262077
+      ]
+    },
+    "mixed_novam_dist-mixed_novam@3s": {
+      "diff": 1.062500000000003,
+      "ci95": [
+        0.7000497965449941,
+        1.4374900970743885
+      ]
+    },
+    "mixed_novam_dist-mixed_novam_seed4321@1s": {
+      "diff": 2.5999999999999996,
+      "ci95": [
+        1.8750383139960225,
+        3.300380000077757
+      ]
+    },
+    "mixed_novam_dist-mixed_novam_seed4321@2s": {
+      "diff": 1.9625,
+      "ci95": [
+        1.4499985587594766,
+        2.350002573570292
+      ]
+    },
+    "mixed_novam_dist-mixed_novam_seed4321@3s": {
+      "diff": 1.2875000000000016,
+      "ci95": [
+        0.9498596011412931,
+        1.6374959596409795
+      ]
+    },
+    "mixed_novam_dist_sp-mixed_novam@1s": {
+      "diff": -0.21250000000000124,
+      "ci95": [
+        -0.8750560035842262,
+        0.47532861282443367
+      ]
+    },
+    "mixed_novam_dist_sp-mixed_novam@2s": {
+      "diff": -0.6000000000000001,
+      "ci95": [
+        -1.0000000859375258,
+        -0.2000049129346666
+      ]
+    },
+    "mixed_novam_dist_sp-mixed_novam@3s": {
+      "diff": -0.4499999999999973,
+      "ci95": [
+        -0.7124823954932433,
+        -0.07500567230654064
+      ]
+    },
+    "mixed_novam_dist_sp-mixed_novam_seed4321@1s": {
+      "diff": 0.12499999999999734,
+      "ci95": [
+        -0.5500374166428678,
+        0.7250241976853609
+      ]
+    },
+    "mixed_novam_dist_sp-mixed_novam_seed4321@2s": {
+      "diff": -0.19999999999999973,
+      "ci95": [
+        -0.6000054000485977,
+        0.2250001458985947
+      ]
+    },
+    "mixed_novam_dist_sp-mixed_novam_seed4321@3s": {
+      "diff": -0.22499999999999876,
+      "ci95": [
+        -0.5253476856768928,
+        0.10000229755344549
+      ]
+    }
+  },
+  "headline": "**No recipe is SUPPORTED** (consistency only: NOT SUPPORTED, consistency + speed perturbation: INCONCLUSIVE)."
+}

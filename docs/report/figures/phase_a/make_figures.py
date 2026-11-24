@@ -115,6 +115,10 @@ EER = {k: {L: v[0] for L, v in FINAL[k].items()} for k in FINAL}
 MINDCF = {k: {L: v[1] for L, v in FINAL[k].items()} for k in FINAL}
 MINS = {k: int(re.search(r"\((\d+) min of training\)", T[k]).group(1)) for k in T}
 EER["run1"] = {3: 3.15, 2: 3.86, 1: 7.74}                # read off eer_train1s_vam.png (see docstring)
+_R1 = IMPL / "results" / "grid" / "results_train1s_vam.json"
+if _R1.exists():                                         # the real file beats the plot reading
+    EER["run1"] = {int(float(L)): round(v["eer"], 2) for L, v in
+                   json.loads(_R1.read_text(encoding="utf-8"))["eer"].items()}
 DIAL = {k: dial_table(T[k]) for k in ("run3", "run5", "s2_vam")}
 LOSS5 = epoch_loss(T["run5"])
 FIRST = json.loads((IMPL / "results" / "first_run" / "results.json").read_text(encoding="utf-8"))["history"]
@@ -242,7 +246,7 @@ def fig1():
               bbox_to_anchor=(0.0, 1.0))
     title(fig, "Error rises as the test clip gets shorter, for every model",
           "Hue = training clip length. Solid line, filled dot = archive on. Dashed line, hollow dot = archive off.")
-    foot(fig, "8,000 trials, 40 unseen speakers, one seed. Run 1 is read off its plot (its notebook was saved mid-training).")
+    foot(fig, "8,000 trials, 40 unseen speakers, one seed. Run 1's values are typed in from its plot and match its JSON.")
     save(fig, "fig1_eer_by_test_length.png")
 
 
@@ -282,8 +286,8 @@ def fig2():
                         ha="center", va="bottom" if v > 0 else "top", fontsize=10, color=INK2, fontweight="semibold")
     title(fig, "The archive helped the 1 s-trained model and hurt the 3 s-trained one, by small amounts",
           "Same recipe, same trials; only the archive differs. Every difference is between 0.06 and 0.31 points.")
-    foot(fig, "No confidence intervals yet (the results_*.json files are missing). Differences this small may be noise. "
-              "Run 1's EERs are read off its plot.")
+    foot(fig, "Intervals exist only for the 1 s pair (report, section 5); the 2 s and 3 s pairs wait for reruns of runs 3 and 5. "
+              "Run 1's EERs match its JSON.")
     save(fig, "fig2_archive_effect_pairs.png")
     return diffs
 
@@ -330,7 +334,7 @@ def fig3():
     title(fig, "Most of the 1 s gain comes from retraining on shorter clips, not from the archive",
           None)
     foot(fig, "Paper row 1 also used extra training stages and our run 6 did not, so the two 'before' values are not the same recipe.\n"
-              "Our shares have no confidence intervals yet, and run 1's EER is read off its plot.")
+              "Our shares have no confidence intervals yet; run 1's EER matches its JSON.")
     save(fig, "fig3_where_the_gain_comes_from.png")
     return out
 
@@ -375,7 +379,7 @@ def fig4():
                bbox_to_anchor=(0.005, 0.868), ncol=3, fontsize=9.5, labelcolor=INK2, handlelength=1.8, columnspacing=2.2)
     title(fig, "The test-time archive dial gives a different answer for each model",
           "Same trained weights, only the archive's strength at test time changes. Below 0 = better than the paper's setting.", y=0.965)
-    foot(fig, "A test-time change only, not a retrained model. Run 1's dial is missing (its notebook stops before the dial cell). Same scale in all three panels.")
+    foot(fig, "A test-time change only, not a retrained model. Run 1's dial (from its JSON) is in the report text, not drawn. Same scale in all three panels.")
     save(fig, "fig4_archive_dial.png")
     return deltas
 
@@ -472,7 +476,7 @@ def fig7():
     axl.set_yticklabels(["0"] + [minus(v, 1) for v in (0.2, 0.4, 0.6)])
     axl.axhline(0, color=AXIS, lw=1.4, zorder=2)
     axl.set_ylabel("EER minus the no-archive model (points)", fontsize=10, labelpad=8)
-    axl.set_title("Both archive models are worse than no archive", loc="left", fontsize=11.5, fontweight="semibold", color=INK, pad=10)
+    axl.set_title("Neither archive model beats no archive", loc="left", fontsize=11.5, fontweight="semibold", color=INK, pad=10)
     axl.text(-0.57, 0.78, "↑ worse than no archive", color=MUTED, fontsize=9, va="top", ha="left")
     axl.text(-0.57, -0.18, "↓ better than no archive", color=MUTED, fontsize=9, va="bottom", ha="left")
     axr.set_ylim(0, 1.0)
@@ -499,10 +503,63 @@ def fig7():
                ncol=2, fontsize=9.5, labelcolor=INK2, handlelength=1.2, columnspacing=2.0)
     title(fig, "Our gated archive did not beat the model with no archive at any test length",
           "Stage 2: three models trained on mixed 1, 2 and 3 s clips, same trials. The gate learned to switch the archive off.", y=0.965)
-    foot(fig, "No confidence intervals yet (results_mixed_*.json are missing). Gate value: mean over the 8,000 trials of each test length; "
-              "the range across clips is 0.003 to 0.094.")
+    foot(fig, "Gated minus no archive, 95% paired bootstrap: +0.45 [+0.18, +0.84] at 3 s (worse), +0.18 and +0.20 at 2 s and 1 s (intervals include 0).\n"
+              "Gate value: mean over the 8,000 trials of each test length; the range across clips is 0.003 to 0.094.")
     save(fig, "fig7_stage2_gated_archive.png")
     return d_paper, d_gate
+
+
+# =================================================================================== figure 8 =====
+def fig8():
+    """Averaging the scores of models we already trained (no new training). Needs the JSON files."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("fuse_scores", IMPL / "scripts" / "fuse_scores.py")
+    fs = importlib.util.module_from_spec(spec)
+    sys.dont_write_bytecode = True
+    spec.loader.exec_module(fs)
+    runs = fs.load_runs([str(IMPL / "results" / "grid"), str(IMPL / "results" / "stage2")])
+    if "mixed_novam" not in runs:
+        print("skipped fig8: results/stage2/results_mixed_novam.json is missing")
+        return None
+    res = fs.evaluate(runs, n_boot=1000)
+    keys = [("control", "one model (the control)"), ("pair_archive", "average of 2 models"),
+            ("trio", "average of the 3 mixed-length models"), ("all", f"average of all {len(runs)} models")]
+    keys = [(k, lab) for k, lab in keys if k in res]
+    shades = [MUTED, "#b2a9ef", "#8e80e3", ACCENT]
+    xs = {3: 0, 2: 1, 1: 2}
+    off = np.linspace(-0.3, 0.3, len(keys))
+    fig = plt.figure(figsize=(9.8, 5.0))
+    ax = fig.add_axes([0.075, 0.15, 0.905, 0.58])
+    ax.set_xlim(-0.6, 2.6)
+    ax.set_ylim(0, 9.2)
+    ax.set_xticks([0, 1, 2])
+    ax.set_xticklabels(["3 s", "2 s", "1 s"], fontsize=10.5, color=INK2)
+    ax.set_yticks(range(0, 9, 2))
+    ax.set_xlabel("test clip length", fontsize=10, labelpad=8)
+    ax.set_ylabel("EER %   (lower is better)", fontsize=10, labelpad=8)
+    style_axes(ax)
+    fig.canvas.draw()
+    for (k, _lab), col, o in zip(keys, shades, off):
+        for L in (3, 2, 1):
+            v = res[k]["eer"][float(L)]
+            x = xs[L] + o
+            rbar(ax, x - 0.075, 0, x + 0.075, v, col, ("tl", "tr"))
+            ax.annotate(f"{v:.2f}", (x, v), xytext=(0, 5), textcoords="offset points", ha="center",
+                        va="bottom", fontsize=9, color=INK2)
+    fig.legend([Patch(color=c) for c in shades[:len(keys)]], [lab for _k, lab in keys],
+               loc="upper left", bbox_to_anchor=(0.005, 0.862), ncol=len(keys), fontsize=9.5,
+               labelcolor=INK2, handlelength=1.2, columnspacing=1.6)
+    trio = res.get("trio")
+    cut = 100 * (1 - trio["eer"][1.0] / res["control"]["eer"][1.0]) if trio else float("nan")
+    title(fig, "Averaging a few models we already trained cuts the error by about a quarter",
+          f"At 1 s the three mixed-length models give {trio['eer'][1.0]:.2f} % averaged, against "
+          f"{res['control']['eer'][1.0]:.2f} % for the best one (−{cut:.0f} %)." if trio else None)
+    foot(fig, "Equal-weight average of raw cosine scores, same 8,000 trials, no training. Against the control, every "
+              "95% paired-bootstrap interval shown excludes zero.\n"
+              "The members differ in archive and clip length, so part of their diversity is by design. "
+              "Details: results/fusion/FUSION_RESULTS.md.")
+    save(fig, "fig8_averaging_models.png")
+    return res
 
 
 # =================================================================== trial-noise estimate (COMPUTED) ==
@@ -545,6 +602,9 @@ if __name__ == "__main__":
     print("loss run 5    :", [round(x, 4) for x in r5])
     print("ratios:", {k: round(v, 2) for k, v in fig6().items()})
     dp, dg = fig7()
+    r8 = fig8()
+    if r8:
+        print("averaging:", {k: {f"{te:g}": round(v, 2) for te, v in r["eer"].items()} for k, r in r8.items()})
     print("stage 2, minus no-archive: paper", {L: round(v, 2) for L, v in dp.items()}, " gate", {L: round(v, 2) for L, v in dg.items()})
     print("gate mean/min/max:", GATE)
     print("trial-sampling noise (SD, points, independent trials, lower bound):",
