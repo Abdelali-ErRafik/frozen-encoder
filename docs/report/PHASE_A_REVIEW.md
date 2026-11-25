@@ -1,11 +1,11 @@
 # Phase A and Stage 2 review: the runs that came back
 
-**Status: 2026-11-22.** All nine runs have complete results. Seven of the nine result files
-(`results_*.json`) are in the repo and validated: runs 1, 2, 4, 6 and all three Stage 2 models, in `results/grid/` and
-`results/stage2/`. **Runs 3 and 5 were not saved on Kaggle and must be rerun.** Confidence intervals exist for
-Stage 2 and for one Phase A pair (run 1 against run 2). Everything about the 2 s and 3 s archive pairs is still a
-first look, not a finding. Section 14 adds a free test (averaging models), and
-[`STAGE3_PLAN.md`](../plan/STAGE3_PLAN.md) describes the next experiment.
+**Status: 2026-11-25.** All nine Phase A runs have complete results. Seven of the nine result files
+(`results_*.json`) are in the repo and validated; runs 3 and 5 were not saved on Kaggle and must be rerun. **All four
+Stage 3 runs are back** (section 15): no recipe is SUPPORTED. Confidence intervals exist for Stage 2, Stage 3 and one
+Phase A pair (run 1 against run 2). Everything about the 2 s and 3 s archive pairs is still a first look, not a finding.
+Section 14 is a free test (averaging models); [`STAGE3_PLAN.md`](../plan/STAGE3_PLAN.md) holds the plan and the rule
+that section 15 applies.
 
 The plan is [`GRID_PLAN.md`](../plan/GRID_PLAN.md). The charts are made by
 [`figures/phase_a/make_figures.py`](figures/phase_a/make_figures.py), which reads every number from the
@@ -43,7 +43,10 @@ returned notebooks (the one exception is run 1: its EERs are typed in from its p
    models averaged give 5.97 % at 1 s, against 7.85 % for the best one
    (−24 %), and the intervals exclude zero. Much of a single model's error is random variation between
    training runs (section 14). This is what Stage 3 goes after.
-10. **A correction to my last version:** I wrote that the archive's sign does not change with test length
+10. **Stage 3 found no winner.** Against the better control (7.51 % at 1 s): consistency only is clearly worse
+    (10.11 %), speed perturbation only is level (7.44 %), and both together are level at 1 s (7.64 %) and best at 2 s and 3 s
+    (2.45 and 1.70 %) without a significant win. None reaches the 7.0 % the rule asks for (section 15).
+11. **A correction to my last version:** I wrote that the archive's sign does not change with test length
     inside a pair. Run 4 shows an exception (section 5).
 
 ---
@@ -78,6 +81,11 @@ work.**
    (−27 %). Even two seeds of the same recipe, averaged, give 6.20 % at 1 s (section 14), so most of the gain is training
    randomness, not the archive. My reading (INFERENCE): much of one model's error is random variation between training runs, so a
    single-run difference of 0.5 points at 1 s could be luck. That is why Stage 3 includes a control rerun.
+
+7. **Stage 3 found no winner at 1 s.** Long-to-short consistency made the model clearly worse on its own (+2.60 points
+   at 1 s against the better control, interval [+1.88, +3.30]). Speed perturbation alone did not help, and the two
+   together did not reach the 0.5-point gain the rule asks for. What did work is the dull one: averaging two seeds of the
+   same recipe gives 6.20 % at 1 s (section 14). Details and the corrected explanation in section 15.
 
 **What we cannot say.** We have one training run per model, and the intervals cover only which trials were
 drawn, not how lucky the training was. The data is 251 LibriSpeech speakers, not VoxCeleb2, so this does not
@@ -467,11 +475,9 @@ rerun to measure luck.
   aggregator waits for runs 3 and 5.
 - [ ] **Merge the two reviews:** Mohamed's [`STAGE_RESULTS_REVIEW.md`](STAGE_RESULTS_REVIEW.md) overlaps this
   page and is out of date on run 4 and on the intervals. Merge them, or make one point to the other.
-- [ ] **Stage 3 (the next experiment):** Abdelali runs the four notebooks in `notebooks/stage3/abdelali/` (the
-  teammates work on their own contributions), each with **Save & Run All (Commit)**, about 10 GPU hours in total
-  (2 h for the control again and the speed-only run, 3 h for the two with consistency). Start the control again and
-  the package first. Each result goes in `results/stage3/`. Plan and success rule:
-  [`STAGE3_PLAN.md`](../plan/STAGE3_PLAN.md).
+- [x] **Stage 3 (done 2026-11-25):** all four runs are back and `STAGE3_RESULTS.md` is in `results/stage3/`. Verdict: no
+  recipe SUPPORTED (section 15). Open: a second training seed of the package, and a lower consistency weight, if you want a
+  second attempt (section 15).
 - [ ] **Later, not before the intervals:** the README and RESULTS claims from the first run ("the archive hurts at
   3 s", "the effect reverses with duration") should be rewritten with the 8,000-trial numbers.
 
@@ -553,3 +559,85 @@ another training seed on the same exam ([`results/stage3/`](../../results/stage3
   the three models that differ in archive setting (5.97 / 2.22 / 1.78). Most of the gain is training randomness.
 - **What it means (INFERENCE).** A single trained model carries a large random component at 1 s. A recipe that
   reduces it inside one model (Stage 3), or averaging seeds, is where the headroom is.
+
+
+---
+
+## 15. Stage 3: consistency and speed perturbation
+
+![Stage 3: EER by test length for the five models](../../results/stage3/stage3_results.png)
+
+The rule was written before any result ([`STAGE3_PLAN.md`](../plan/STAGE3_PLAN.md), section 5): a recipe is SUPPORTED if it
+is at least 0.5 points better at 1 s than **both** controls, with the interval below zero, and significantly worse nowhere.
+All five models trained on mixed 1-3 s clips with no archive, took the same exam, 12 epochs, 0 skipped batches, T4.
+
+| EER % | 3 s | 2 s | 1 s | training |
+|---|---:|---:|---:|---:|
+| control, seed 1234 (Stage 2) | 2.15 | 3.05 | 7.85 | 103 min |
+| control again, seed 4321 | **1.92** | 2.65 | 7.51 | 101 min |
+| consistency only | 3.21 | 4.61 | 10.11 | 183 min |
+| speed perturbation only | 2.41 | 3.15 | **7.44** | 102 min |
+| consistency + speed perturbation (the package) | **1.70** | **2.45** | 7.64 | 178 min |
+
+Each recipe minus each control (negative is better; `*` = the interval excludes zero), from `aggregate_stage3.py`:
+
+| Recipe | Against | 1 s | 2 s | 3 s |
+|---|---|---|---|---|
+| consistency only | seed 1234 | +2.26* [+1.55, +3.01] | +1.56* [+1.00, +1.94] | +1.06* [+0.70, +1.44] |
+| consistency only | seed 4321 | +2.60* [+1.88, +3.30] | +1.96* [+1.45, +2.35] | +1.29* [+0.95, +1.64] |
+| speed only | seed 1234 | −0.41 [−1.01, +0.28] | +0.10 [−0.35, +0.48] | +0.26 [−0.08, +0.63] |
+| speed only | seed 4321 | −0.08 [−0.76, +0.51] | +0.50* [+0.05, +0.92] | +0.49* [+0.13, +0.83] |
+| package | seed 1234 | −0.21 [−0.88, +0.48] | −0.60* [−1.00, −0.20] | −0.45* [−0.71, −0.08] |
+| package | seed 4321 | +0.12 [−0.55, +0.73] | −0.20 [−0.60, +0.23] | −0.22 [−0.53, +0.10] |
+
+| Recipe | Verdict | Why |
+|---|---|---|
+| consistency only | **NOT SUPPORTED** | significantly worse than both controls at every length |
+| speed perturbation only | **NOT SUPPORTED** | significantly worse than the better control at 2 s (+0.50) and 3 s (+0.49); no gain at 1 s |
+| package | **INCONCLUSIVE** | no 1 s gain against either control; no significant loss |
+
+**What the numbers say**
+- **Consistency alone hurts.** It fits the training set best of all (final accuracy 0.977, and its consistency distance fell
+  from 0.248 to 0.063), yet it is the worst model on the test trials at every length.
+- **Speed perturbation alone does not help at 1 s** (7.44 against 7.51) and costs about 0.5 points at 2 s and 3 s against
+  the better control. Against the first control it is not significantly different anywhere, so part of that cost is the
+  better luck of the seed-4321 control.
+- **The package is the best model at 2 s and 3 s** (2.45 and 1.70) but beats only the first control there, not the second,
+  and does nothing at 1 s, which was the point.
+- **Luck alone moved a single run by 0.2 to 0.4 points** (section 14), so the 1 s differences of 0.1 to 0.4 between the
+  controls and the speed-only and package models are all inside that.
+- **Both recipes with speed perturbation were undertrained.** With 633 classes in 12 epochs their final training accuracy
+  is 0.894 (speed only) and 0.884 (package), against 0.97 for the controls, and their loss was still falling. A longer run
+  is untested, so this is a reason the result may be too pessimistic, not a finding.
+
+**A correction to what I said when the consistency-only result arrived.** I wrote that it "collapsed the embedding space",
+so that all embeddings came closer together. The scores do not show that. At 1 s the mean cosine of different-speaker pairs
+for consistency only is 0.033, **lower** than the control's 0.054, not higher. What changed is the spread: both score
+distributions widened (same-speaker sd 0.210 against 0.168, different-speaker sd 0.155 against 0.128), so the separation
+between same and different speakers (d′) fell from 3.04 to 2.68. The package (3.15) and speed only (3.08) are at or above
+the controls (3.04 and 3.02). **Why consistency alone hurts is untested.** One guess worth testing is that the weight of 5.0
+is too high, since I chose it without tuning.
+
+| 1 s test, cosine scores | same-speaker mean | different-speaker mean | same sd | different sd | d′ |
+|---|---:|---:|---:|---:|---:|
+| control, seed 1234 | 0.506 | 0.054 | 0.168 | 0.128 | 3.04 |
+| control again, seed 4321 | 0.507 | 0.039 | 0.178 | 0.127 | 3.02 |
+| consistency only | 0.527 | 0.033 | 0.210 | 0.155 | 2.68 |
+| speed only | 0.539 | 0.052 | 0.185 | 0.127 | 3.08 |
+| package | 0.573 | 0.051 | 0.191 | 0.136 | 3.15 |
+
+**Averaging, with everything we now have.** The average of all 11 models found gives 1.55 / 1.90 / 5.47 % at 3 / 2 / 1 s
+(−0.60*, −1.15*, −2.38* against the first control), the best numbers so far
+([`results/fusion_stage3/FUSION_RESULTS.md`](../../results/fusion_stage3/FUSION_RESULTS.md)). That is a system-level gain
+from running eleven models, not a recipe.
+
+**What this means (INFERENCE).** Within the budget of 12 epochs on 211 speakers, neither idea gives a reliable gain over a
+well-trained control, and the consistency loss at weight 5 does harm. The honest Stage 3 result is negative, in the same
+way Stage 2 was. The odds I gave before running (50 to 60 % that at least one recipe is supported) did not come true.
+
+**What a second attempt could test** (not run; each needs your go-ahead and should keep the same rule):
+- the package with a second training seed, to see whether its 2 s and 3 s edge is real (about 3 h);
+- consistency with a much lower weight, for example 0.5, on its own (about 3 h);
+- speed perturbation with more epochs (about 3 h for 18 epochs).
+
+These are choices made after seeing the results, so a win there would need its own fresh control comparison.

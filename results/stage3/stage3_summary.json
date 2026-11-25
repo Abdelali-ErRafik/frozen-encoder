@@ -10,6 +10,10 @@
       "verdict": "NOT SUPPORTED",
       "why": "worse than the control (Stage 2, seed 1234) at 1 s; worse than the control (Stage 2, seed 1234) at 2 s; worse than the control (Stage 2, seed 1234) at 3 s; worse than the control again (seed 4321) at 1 s; worse than the control again (seed 4321) at 2 s; worse than the control again (seed 4321) at 3 s"
     },
+    "mixed_novam_sp": {
+      "verdict": "NOT SUPPORTED",
+      "why": "worse than the control again (seed 4321) at 2 s; worse than the control again (seed 4321) at 3 s"
+    },
     "mixed_novam_dist_sp": {
       "verdict": "INCONCLUSIVE",
       "why": "no win at 1 s that beats both controls, and no significant loss"
@@ -58,6 +62,48 @@
         1.6374959596409795
       ]
     },
+    "mixed_novam_sp-mixed_novam@1s": {
+      "diff": -0.4125000000000014,
+      "ci95": [
+        -1.0124783580341823,
+        0.2750066828383428
+      ]
+    },
+    "mixed_novam_sp-mixed_novam@2s": {
+      "diff": 0.10000000000000009,
+      "ci95": [
+        -0.35035510616762255,
+        0.47500027906267295
+      ]
+    },
+    "mixed_novam_sp-mixed_novam@3s": {
+      "diff": 0.26250000000000284,
+      "ci95": [
+        -0.07500012175801872,
+        0.6250080274554458
+      ]
+    },
+    "mixed_novam_sp-mixed_novam_seed4321@1s": {
+      "diff": -0.07500000000000284,
+      "ci95": [
+        -0.7627631365974914,
+        0.5124240087615938
+      ]
+    },
+    "mixed_novam_sp-mixed_novam_seed4321@2s": {
+      "diff": 0.5000000000000004,
+      "ci95": [
+        0.05000805122288141,
+        0.9248442354805014
+      ]
+    },
+    "mixed_novam_sp-mixed_novam_seed4321@3s": {
+      "diff": 0.4875000000000014,
+      "ci95": [
+        0.1250011093849229,
+        0.8254321932865442
+      ]
+    },
     "mixed_novam_dist_sp-mixed_novam@1s": {
       "diff": -0.21250000000000124,
       "ci95": [
@@ -101,5 +147,5 @@
       ]
     }
   },
-  "headline": "**No recipe is SUPPORTED** (consistency only: NOT SUPPORTED, consistency + speed perturbation: INCONCLUSIVE)."
+  "headline": "**No recipe is SUPPORTED** (consistency only: NOT SUPPORTED, speed perturbation only: NOT SUPPORTED, consistency + speed perturbation: INCONCLUSIVE)."
 }

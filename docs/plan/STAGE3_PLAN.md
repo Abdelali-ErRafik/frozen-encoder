@@ -168,4 +168,20 @@ for the speed-perturbation runs).
   gain from averaging models is training randomness. That is the headroom Stage 3 is trying to capture inside one model
   ([`results/fusion_seeds/FUSION_RESULTS.md`](../../results/fusion_seeds/FUSION_RESULTS.md)).
 
-The three recipes (`dist`, `sp`, `dist_sp`) have not been returned yet.
+The three recipes are reported below.
+
+**2026-11-25, all four runs are back. Verdict from `aggregate_stage3.py`: no recipe is SUPPORTED.**
+
+| EER % | 1 s | 2 s | 3 s | verdict |
+|---|---:|---:|---:|---|
+| control (seed 1234) | 7.85 | 3.05 | 2.15 | |
+| control again (seed 4321) | 7.51 | 2.65 | 1.92 | |
+| consistency only | 10.11 | 4.61 | 3.21 | **NOT SUPPORTED** (worse than both controls at every length) |
+| speed perturbation only | 7.44 | 3.15 | 2.41 | **NOT SUPPORTED** (worse than the better control at 2 s and 3 s, no 1 s gain) |
+| consistency + speed perturbation | 7.64 | 2.45 | 1.70 | **INCONCLUSIVE** (no 1 s gain; best at 2 s and 3 s, not significant against the better control) |
+
+The 1 s target was about 7.0 or lower; nothing came close. The odds in section 6 (50 to 60 % that at least one recipe is
+supported) did not come true. The full analysis, including a correction of my first explanation of why consistency alone
+hurts (the embeddings did not collapse; the score spread widened and d' fell from 3.04 to 2.68), is in section 15 of
+[`PHASE_A_REVIEW.md`](../report/PHASE_A_REVIEW.md). Both recipes with speed perturbation were still improving at epoch 12
+(final training accuracy 0.89 against 0.97), so a longer run is untested.
