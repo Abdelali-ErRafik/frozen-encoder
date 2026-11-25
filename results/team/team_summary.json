@@ -1,0 +1,31 @@
+{
+  "verdicts": {
+    "mixed_novam_lmft": {
+      "verdict": "INCONCLUSIVE",
+      "why": "no win at 1 s that beats both controls, and no significant loss"
+    }
+  },
+  "within": {
+    "mixed_novam_lmft:lmft-before_lmft@1s": {
+      "diff": -0.6000000000000059,
+      "ci95": [
+        -1.1250017771512602,
+        -0.22500315391141226
+      ]
+    },
+    "mixed_novam_lmft:lmft-before_lmft@2s": {
+      "diff": -0.2500000000000018,
+      "ci95": [
+        -0.5750072639622376,
+        0.025000007070317066
+      ]
+    },
+    "mixed_novam_lmft:lmft-before_lmft@3s": {
+      "diff": -0.17500000000000115,
+      "ci95": [
+        -0.40000110313206727,
+        0.12500491406066486
+      ]
+    }
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "verdicts": {
+    "mixed_novam_ema": {
+      "verdict": "INCONCLUSIVE",
+      "why": "no win at 1 s that beats both controls, and no significant loss"
+    },
+    "mixed_novam_heads4": {
+      "verdict": "INCONCLUSIVE",
+      "why": "no win at 1 s that beats both controls, and no significant loss"
+    }
+  },
+  "within": {
+    "mixed_novam_ema:ema-raw@1s": {
+      "diff": 0.037499999999995204,
+      "ci95": [
+        -0.2750161147141895,
+        0.2627275015870532
+      ]
+    },
+    "mixed_novam_ema:ema-raw@2s": {
+      "diff": -0.08750000000000169,
+      "ci95": [
+        -0.2750012804793307,
+        0.10002307185329784
+      ]
+    },
+    "mixed_novam_ema:ema-raw@3s": {
+      "diff": -0.1375000000000024,
+      "ci95": [
+        -0.22507724651893027,
+        0.07504513965608181
+      ]
+    },
+    "mixed_novam_heads4:ensemble-head0@1s": {
+      "diff": -0.5625000000000018,
+      "ci95": [
+        -1.199944822871943,
+        -0.0243752193769753
+      ]
+    },
+    "mixed_novam_heads4:ensemble-head0@2s": {
+      "diff": -0.9750000000000005,
+      "ci95": [
+        -1.337595300923521,
+        -0.5500110792859192
+      ]
+    },
+    "mixed_novam_heads4:ensemble-head0@3s": {
+      "diff": -0.6875000000000016,
+      "ci95": [
+        -0.9625180533172156,
+        -0.33741282060055805
+      ]
+    },
+    "mixed_novam_heads4:ensemble-head1@1s": {
+      "diff": -1.2875000000000023,
+      "ci95": [
+        -1.8753532721915955,
+        -0.7621383484557411
+      ]
+    },
+    "mixed_novam_heads4:ensemble-head1@2s": {
+      "diff": -0.924999999999998,
+      "ci95": [
+        -1.3000002925026337,
+        -0.5125105147054956
+      ]
+    },
+    "mixed_novam_heads4:ensemble-head1@3s": {
+      "diff": -0.9000000000000001,
+      "ci95": [
+        -1.199924482977578,
+        -0.5374373626042471
+      ]
+    },
+    "mixed_novam_heads4:ensemble-head2@1s": {
+      "diff": -0.5875000000000012,
+      "ci95": [
+        -1.125025524017257,
+        -0.025006478226093875
+      ]
+    },
+    "mixed_novam_heads4:ensemble-head2@2s": {
+      "diff": -0.42499999999999893,
+      "ci95": [
+        -0.7750005461338111,
+        -0.05000024875125425
+      ]
+    },
+    "mixed_novam_heads4:ensemble-head2@3s": {
+      "diff": -0.5625000000000029,
+      "ci95": [
+        -0.8500281664803742,
+        -0.2500104551265357
+      ]
+    },
+    "mixed_novam_heads4:ensemble-head3@1s": {
+      "diff": -1.3250000000000055,
+      "ci95": [
+        -1.8749800643377268,
+        -0.7500168788955786
+      ]
+    },
+    "mixed_novam_heads4:ensemble-head3@2s": {
+      "diff": -0.9750000000000005,
+      "ci95": [
+        -1.2624937337708904,
+        -0.5371704100997741
+      ]
+    },
+    "mixed_novam_heads4:ensemble-head3@3s": {
+      "diff": -0.7500000000000029,
+      "ci95": [
+        -1.0874723687373755,
+        -0.4374290433608315
+      ]
+    }
+  },
+  "cost": {
+    "mixed_novam_heads4": {
+      "ensemble_over_one_head": 2.154565512953181,
+      "seconds": {
+        "head0": 161.2103786468506,
+        "head1": 160.36096382141113,
+        "head2": 160.53782176971436,
+        "head3": 160.4564609527588,
+        "ensemble": 347.3383221626282
+      }
+    }
+  }
+}
