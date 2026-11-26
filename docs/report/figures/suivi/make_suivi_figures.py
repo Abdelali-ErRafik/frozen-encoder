@@ -22,6 +22,8 @@ RUNS = [  # label, file, verdict
     ("student (Abdelali)", "results/stage4/results_mixed_novam_heads4_student.json", "INCONCLUSIVE"),
     ("LMFT (Mohamed)", "results/team/results_mixed_novam_lmft.json", "INCONCLUSIVE"),
     ("24 epochs (Ahmed)", "results/team/results_mixed_novam_ep24.json", "NOT SUPPORTED"),
+    ("AS-norm (Mohamed)", "results/team/results_mixed_novam_asnorm.json", "INCONCLUSIVE"),
+    ("LoRA (Ahmed)", "results/team/results_mixed_novam_lora8.json", "INCONCLUSIVE"),
     ("augmentation (Abdellah)", "results/team/results_mixed_novam_aug.json", "NOT SUPPORTED"),
     ("WavLM eval mode (Abdellah)", "results/team/results_mixed_novam_wavlmeval.json", "SUPPORTED"),
 ]

@@ -4,6 +4,10 @@
       "verdict": "INCONCLUSIVE",
       "why": "no win at 1 s that beats both controls, and no significant loss"
     },
+    "mixed_novam_asnorm": {
+      "verdict": "INCONCLUSIVE",
+      "why": "no win at 1 s that beats both controls, and no significant loss"
+    },
     "mixed_novam_wavlmeval": {
       "verdict": "SUPPORTED",
       "why": "at least 0.5 points better at 1 s than both controls, with intervals below zero, and worse nowhere"
@@ -15,6 +19,10 @@
     "mixed_novam_ep24": {
       "verdict": "NOT SUPPORTED",
       "why": "worse than the control (Stage 2, seed 1234) at 3 s; worse than the control again (seed 4321) at 2 s; worse than the control again (seed 4321) at 3 s"
+    },
+    "mixed_novam_lora8": {
+      "verdict": "INCONCLUSIVE",
+      "why": "no win at 1 s that beats both controls, and no significant loss"
     }
   },
   "within": {
@@ -37,6 +45,27 @@
       "ci95": [
         -0.40000110313206727,
         0.12500491406066486
+      ]
+    },
+    "mixed_novam_asnorm:asnorm-raw@1s": {
+      "diff": -0.1125000000000016,
+      "ci95": [
+        -0.42500219340992235,
+        0.17502144561251254
+      ]
+    },
+    "mixed_novam_asnorm:asnorm-raw@2s": {
+      "diff": -0.37500000000000044,
+      "ci95": [
+        -0.5874346452368984,
+        -0.15002631438128675
+      ]
+    },
+    "mixed_novam_asnorm:asnorm-raw@3s": {
+      "diff": -0.3375000000000028,
+      "ci95": [
+        -0.4874669478091051,
+        -0.10000015484398792
       ]
     }
   }
