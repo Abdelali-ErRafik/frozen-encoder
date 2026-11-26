@@ -117,3 +117,42 @@ ax.set_title("French (MLS), trained on 1 s clips: archive helps a little at 1 s,
 ax.legend(frameon=False, fontsize=8)
 fig.tight_layout(); fig.savefig(os.path.join(HERE, "fig4_french.png"), dpi=150); plt.close(fig)
 print("wrote 4 figures in", HERE)
+
+
+# ---- figures 5 and 6: every run at 1, 2 and 3 s, EER (with interval) and minDCF
+from matplotlib.patches import Patch as _Patch
+
+
+def three_panels(metric, fname, title, xlabel):
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4.4), sharey=True)
+    order = sorted(RUNS, key=lambda r: -eer(r[0], "1.0"))      # same row order in every panel
+    for ax, te in zip(axes, DURS):
+        for y, (lab, _, v) in enumerate(order):
+            val = data[lab]["eer"][te][metric]
+            ax.barh(y, val, color=COL[v], height=0.62)
+            right = val
+            if metric == "eer":
+                lo, hi = np.percentile(boot[lab, te], [2.5, 97.5])
+                ax.plot([lo, hi], [y, y], color="#333", lw=1.1)
+                right = hi
+            ax.text(right + (0.02 * ax.get_xlim()[1] if False else 0), y, "", va="center")
+            fmt = f"{val:.2f}" if metric == "eer" else f"{val:.3f}"
+            ax.text(right, y, "  " + fmt, va="center", fontsize=8)
+        ref = data["control, seed 4321"]["eer"][te][metric]
+        ax.axvline(ref, color="#555", ls="--", lw=1)
+        ax.set_title(f"test {te[0]} s")
+        ax.set_xlabel(xlabel)
+        ax.set_xlim(0, max(data[l]["eer"][te][metric] for l, _, _ in RUNS) * 1.3)
+    axes[0].set_yticks(range(len(order)), [r[0] for r in order])
+    handles = [_Patch(color=c, label=v.lower()) for v, c in COL.items()]
+    handles.append(plt.Line2D([], [], color="#555", ls="--", label="better control (seed 4321)"))
+    fig.legend(handles=handles, loc="lower center", ncol=5, fontsize=8, frameon=False)
+    fig.suptitle(title, fontsize=11)
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    fig.savefig(os.path.join(HERE, fname), dpi=150)
+    plt.close(fig)
+
+
+three_panels("eer", "fig5_eer_all_lengths.png", "EER at every test length (lower is better, black line = 95 % range)", "EER %")
+three_panels("minDCF", "fig6_mindcf_all_lengths.png", "minDCF at every test length (lower is better)", "minDCF")
+print("wrote figures 5 and 6")
