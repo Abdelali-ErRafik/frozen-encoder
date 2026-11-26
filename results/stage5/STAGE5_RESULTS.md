@@ -1,6 +1,6 @@
 # Stage 5: archive x WavLM mode x seed
 
-4 of 8 cells present. Fingerprints: split `5d7e7a109892`, trials `d3cf7dfe856e`. `*` = 95 % interval of the difference excludes zero.
+5 of 8 cells present. Fingerprints: split `5d7e7a109892`, trials `d3cf7dfe856e`. `*` = 95 % interval of the difference excludes zero.
 
 ### Every cell (EER %, 1 s / 2 s / 3 s)
 
@@ -12,7 +12,7 @@
 | off | eval | 1234 | 6.05 | 2.50 | 1.72 | earlier |
 | off | eval | 4321 | PENDING | PENDING | PENDING | run A |
 | on | train | 4321 | PENDING | PENDING | PENDING | run B |
-| on | eval | 1234 | PENDING | PENDING | PENDING | run C |
+| on | eval | 1234 | 6.71 | 2.30 | 1.61 | run C |
 | on | eval | 4321 | PENDING | PENDING | PENDING | run D |
 
 ### Q1: does the eval-mode gain repeat? (run A minus the seed-4321 control)
@@ -26,14 +26,14 @@
 |---|---|---:|---:|---:|
 | off | 1234 | -1.80* [-2.44, -1.21] | -0.55* [-0.95, -0.13] | -0.43* [-0.69, -0.03] |
 | off | 4321 | PENDING | PENDING | PENDING |
-| on | 1234 | PENDING | PENDING | PENDING |
+| on | 1234 | -1.64* [-2.30, -1.03] | -0.79* [-1.15, -0.40] | -0.84* [-1.21, -0.60] |
 | on | 4321 | PENDING | PENDING | PENDING |
 
 ### Q2: archive on minus off, WavLM in eval mode
 
 | | 1 s | 2 s | 3 s |
 |---|---:|---:|---:|
-| seed 1234 | PENDING | PENDING | PENDING |
+| seed 1234 | +0.66* [+0.15, +1.25] | -0.20 [-0.59, +0.10] | -0.11 [-0.41, +0.18] |
 | seed 4321 | PENDING | PENDING | PENDING |
 
 **Q2: PENDING**
@@ -51,7 +51,7 @@
 
 | seed | double difference |
 |---|---:|
-| 1234 | PENDING |
+| 1234 | +0.16 [-0.65, +1.00] |
 | 4321 | PENDING |
 
 **Q4: PENDING**
