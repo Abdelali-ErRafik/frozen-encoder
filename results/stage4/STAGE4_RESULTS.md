@@ -10,6 +10,7 @@ Tested on 8000 trials from 40 unseen speakers. Fingerprints: split `5d7e7a109892
 | control again (seed 4321) | 7.51 [6.95, 8.25] | 2.65 [2.31, 3.03] | 1.92 [1.63, 2.20] |
 | contribution 1: EMA of the weights | 7.89 [7.26, 8.45] | 2.99 [2.62, 3.33] | 2.02 [1.73, 2.36] |
 | contribution 2: four-head ensemble | 7.25 [6.69, 7.88] | 2.74 [2.45, 3.12] | 1.84 [1.55, 2.15] |
+| contribution 3: distilled student | 7.40 [6.86, 8.07] | 2.85 [2.46, 3.24] | 2.10 [1.78, 2.46] |
 
 ### Each run's main system minus each control (negative is better; * = interval excludes zero)
 
@@ -19,6 +20,8 @@ Tested on 8000 trials from 40 unseen speakers. Fingerprints: split `5d7e7a109892
 | contribution 1: EMA of the weights | control again (seed 4321) | +0.37 [-0.35, +0.96] | +0.34 [-0.10, +0.73] | +0.10 [-0.23, +0.45] |
 | contribution 2: four-head ensemble | control (Stage 2, seed 1234) | -0.60 [-1.21, +0.05] | -0.31 [-0.69, +0.08] | -0.31 [-0.56, +0.03] |
 | contribution 2: four-head ensemble | control again (seed 4321) | -0.26 [-0.96, +0.28] | +0.09 [-0.25, +0.50] | -0.09 [-0.39, +0.23] |
+| contribution 3: distilled student | control (Stage 2, seed 1234) | -0.45 [-1.08, +0.16] | -0.20 [-0.63, +0.16] | -0.05 [-0.34, +0.33] |
+| contribution 3: distilled student | control again (seed 4321) | -0.11 [-0.74, +0.45] | +0.20 [-0.25, +0.60] | +0.18 [-0.13, +0.53] |
 
 ### The pre-registered check
 
@@ -26,6 +29,7 @@ Tested on 8000 trials from 40 unseen speakers. Fingerprints: split `5d7e7a109892
 |---|---|---|
 | contribution 1: EMA of the weights | **INCONCLUSIVE** | no win at 1 s that beats both controls, and no significant loss |
 | contribution 2: four-head ensemble | **INCONCLUSIVE** | no win at 1 s that beats both controls, and no significant loss |
+| contribution 3: distilled student | **INCONCLUSIVE** | no win at 1 s that beats both controls, and no significant loss |
 
 ### Inside each run (batched scores, paired, no control needed)
 
@@ -43,6 +47,14 @@ contribution 1: EMA of the weights, every system (EER %, batched): ema 7.87/2.99
 contribution 2: four-head ensemble, every system (EER %, batched): head0 7.85/3.71/2.54; head1 8.57/3.66/2.75; head2 7.87/3.16/2.41; head3 8.61/3.71/2.60; ensemble 7.29/2.74/1.85
 
 Measured cost in contribution 2: four-head ensemble: embedding every test clip took 161 s with one head and 347 s with the four-head ensemble (x2.15); WavLM runs once in both.
+
+| contribution 3: distilled student | student minus head 0 | -0.46 [-0.99, +0.23] | -0.41 [-0.70, +0.08] | -0.15 [-0.50, +0.18] |
+| contribution 3: distilled student | student minus ensemble | -0.41 [-0.85, +0.23] | +0.18 [-0.10, +0.56] | +0.28 [-0.03, +0.56] |
+| contribution 3: distilled student | ensemble minus head 0 | -0.05 [-0.69, +0.55] | -0.59* [-0.90, -0.20] | -0.43* [-0.73, -0.15] |
+
+contribution 3: distilled student, every system (EER %, batched): head0 7.85/3.24/2.28; head1 8.63/3.55/2.44; head2 8.29/3.16/2.15; head3 8.89/2.70/1.99; ensemble 7.80/2.65/1.85; student 7.39/2.82/2.12
+
+Measured cost in contribution 3: distilled student: embedding every test clip took 158 s with one head and 334 s with the four-head ensemble (x2.11); WavLM runs once in both.
 
 ### What this does not cover
 

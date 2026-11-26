@@ -3,6 +3,18 @@
     "mixed_novam_lmft": {
       "verdict": "INCONCLUSIVE",
       "why": "no win at 1 s that beats both controls, and no significant loss"
+    },
+    "mixed_novam_wavlmeval": {
+      "verdict": "SUPPORTED",
+      "why": "at least 0.5 points better at 1 s than both controls, with intervals below zero, and worse nowhere"
+    },
+    "mixed_novam_aug": {
+      "verdict": "NOT SUPPORTED",
+      "why": "worse than the control (Stage 2, seed 1234) at 1 s; worse than the control (Stage 2, seed 1234) at 2 s; worse than the control (Stage 2, seed 1234) at 3 s; worse than the control again (seed 4321) at 1 s; worse than the control again (seed 4321) at 2 s; worse than the control again (seed 4321) at 3 s"
+    },
+    "mixed_novam_ep24": {
+      "verdict": "NOT SUPPORTED",
+      "why": "worse than the control (Stage 2, seed 1234) at 3 s; worse than the control again (seed 4321) at 2 s; worse than the control again (seed 4321) at 3 s"
     }
   },
   "within": {

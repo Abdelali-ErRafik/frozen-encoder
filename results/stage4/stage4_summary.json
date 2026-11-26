@@ -7,6 +7,10 @@
     "mixed_novam_heads4": {
       "verdict": "INCONCLUSIVE",
       "why": "no win at 1 s that beats both controls, and no significant loss"
+    },
+    "mixed_novam_heads4_student": {
+      "verdict": "INCONCLUSIVE",
+      "why": "no win at 1 s that beats both controls, and no significant loss"
     }
   },
   "within": {
@@ -114,6 +118,69 @@
         -1.0874723687373755,
         -0.4374290433608315
       ]
+    },
+    "mixed_novam_heads4_student:student-head0@1s": {
+      "diff": -0.4625000000000048,
+      "ci95": [
+        -0.9874607729218028,
+        0.2256373967884106
+      ]
+    },
+    "mixed_novam_heads4_student:student-head0@2s": {
+      "diff": -0.41250000000000053,
+      "ci95": [
+        -0.6997815593730808,
+        0.07501075662587067
+      ]
+    },
+    "mixed_novam_heads4_student:student-head0@3s": {
+      "diff": -0.15000000000000258,
+      "ci95": [
+        -0.5000003023439679,
+        0.17500039730559172
+      ]
+    },
+    "mixed_novam_heads4_student:student-ensemble@1s": {
+      "diff": -0.412500000000005,
+      "ci95": [
+        -0.8503677797133348,
+        0.22500007207037798
+      ]
+    },
+    "mixed_novam_heads4_student:student-ensemble@2s": {
+      "diff": 0.1750000000000016,
+      "ci95": [
+        -0.10076599535256262,
+        0.562803980046025
+      ]
+    },
+    "mixed_novam_heads4_student:student-ensemble@3s": {
+      "diff": 0.2750000000000019,
+      "ci95": [
+        -0.025000039492251373,
+        0.562450485917495
+      ]
+    },
+    "mixed_novam_heads4_student:ensemble-head0@1s": {
+      "diff": -0.04999999999999982,
+      "ci95": [
+        -0.6874444847559995,
+        0.5503729819902531
+      ]
+    },
+    "mixed_novam_heads4_student:ensemble-head0@2s": {
+      "diff": -0.5875000000000021,
+      "ci95": [
+        -0.8998342335987219,
+        -0.19968603459930107
+      ]
+    },
+    "mixed_novam_heads4_student:ensemble-head0@3s": {
+      "diff": -0.4250000000000045,
+      "ci95": [
+        -0.7250284392412765,
+        -0.15000451794867817
+      ]
     }
   },
   "cost": {
@@ -125,6 +192,17 @@
         "head2": 160.53782176971436,
         "head3": 160.4564609527588,
         "ensemble": 347.3383221626282
+      }
+    },
+    "mixed_novam_heads4_student": {
+      "ensemble_over_one_head": 2.1123314775234374,
+      "seconds": {
+        "head0": 158.1700177192688,
+        "head1": 157.3952054977417,
+        "head2": 157.44564652442932,
+        "head3": 157.58412957191467,
+        "ensemble": 334.1075072288513,
+        "student": 158.11278915405273
       }
     }
   }
