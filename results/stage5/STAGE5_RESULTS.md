@@ -1,6 +1,6 @@
 # Stage 5: archive x WavLM mode x seed
 
-5 of 8 cells present. Fingerprints: split `5d7e7a109892`, trials `d3cf7dfe856e`. `*` = 95 % interval of the difference excludes zero.
+6 of 8 cells present. Fingerprints: split `5d7e7a109892`, trials `d3cf7dfe856e`. `*` = 95 % interval of the difference excludes zero.
 
 ### Every cell (EER %, 1 s / 2 s / 3 s)
 
@@ -13,7 +13,7 @@
 | off | eval | 4321 | PENDING | PENDING | PENDING | run A |
 | on | train | 4321 | PENDING | PENDING | PENDING | run B |
 | on | eval | 1234 | 6.71 | 2.30 | 1.61 | run C |
-| on | eval | 4321 | PENDING | PENDING | PENDING | run D |
+| on | eval | 4321 | 7.31 | 2.69 | 1.75 | run D |
 
 ### Q1: does the eval-mode gain repeat? (run A minus the seed-4321 control)
 
