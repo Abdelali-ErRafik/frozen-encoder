@@ -1,0 +1,24 @@
+\begin{table*}[t]
+\centering
+\caption{Speaker verification results on our LibriSpeech \texttt{train-clean-100} protocol
+(211 training speakers, 40 unseen test speakers, 8{,}000 trials). ``WavLM mode'' is the mode of the
+\emph{frozen} WavLM encoder during downstream training. Lower is better throughout.}
+\label{tab:main}
+\begin{tabular}{llc rrr rrr}
+\toprule
+& WavLM & & \multicolumn{3}{c}{EER (\%)} & \multicolumn{3}{c}{minDCF} \\
+\cmidrule(lr){4-6} \cmidrule(lr){7-9}
+Archive & mode & Seed & 1\,s & 2\,s & 3\,s & 1\,s & 2\,s & 3\,s \\
+\midrule
+no archive & train & 1234 & 7.85 & 3.05 & 2.15 & 0.417 & 0.189 & 0.131 \\
+no archive & train & 4321 & 7.51 & 2.65 & 1.92 & 0.403 & 0.162 & 0.109 \\
+with archive & train & 1234 & 8.35 & 3.09 & 2.45 & 0.469 & 0.209 & 0.117 \\
+with archive & train & 4321 & --- & --- & --- & --- & --- & --- \\
+\midrule
+no archive & eval & 1234 & 6.05 & 2.50 & 1.72 & 0.358 & 0.152 & 0.114 \\
+no archive & eval & 4321 & 6.29 & 2.36 & 1.70 & 0.374 & 0.155 & 0.096 \\
+with archive & eval & 1234 & 6.71 & 2.30 & 1.61 & 0.399 & 0.174 & 0.121 \\
+with archive & eval & 4321 & 7.31 & 2.69 & 1.75 & 0.369 & 0.167 & 0.107 \\
+\bottomrule
+\end{tabular}
+\end{table*}

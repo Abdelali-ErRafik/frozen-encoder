@@ -1,0 +1,208 @@
+%% Computer Speech & Language submission -- Elsevier CAS double-column class.
+%% Build:  cd paper && latexmk -pdf main.tex
+%% Tables tab_main.tex / tab_effects.tex are GENERATED: run `python paper/make_tables.py`.
+%% Never edit them by hand -- edit the result files or the generator.
+\documentclass[a4paper,fleqn]{cas-dc}
+
+\usepackage[numbers]{natbib}
+\usepackage{booktabs}
+
+\begin{document}
+\let\WriteBookmarks\relax
+\def\floatpagepagefraction{1}
+\def\textpagefraction{.001}
+
+\shorttitle{Encoder mode confounds short-utterance speaker verification}
+\shortauthors{Er-rafik et al.}
+
+\title[mode=title]{The frozen encoder is not frozen: a train/test mismatch that
+confounds short-utterance speaker verification}
+
+%% ---------------------------------------------------------------------------
+%% TODO(team): fill in real ORCIDs, emails and the exact affiliation before
+%% submission. Author order to be agreed by the team and the supervisor.
+%% ---------------------------------------------------------------------------
+\author[1]{Abdelali Er-rafik}
+\author[1]{Abdellah Chotta}
+\author[1]{Ahmed Foudi}
+\author[1]{Mohamed Moussaaif}
+\author[1]{Supervisor Name}
+\cormark[1]
+
+\affiliation[1]{organization={TODO: Faculty / Laboratory},
+  addressline={TODO: address},
+  city={TODO},
+  postcode={TODO},
+  country={Morocco}}
+
+\cortext[1]{Corresponding author.}
+
+\begin{abstract}
+Self-supervised encoders such as WavLM are routinely frozen and used as feature
+extractors for speaker verification. We report that a widespread implementation
+detail silently violates this assumption: calling \texttt{train()} on the
+downstream model propagates to the frozen encoder, re-enabling dropout,
+LayerDrop and time masking during training while they remain disabled at
+inference. We measure the cost of this train/test mismatch in a controlled
+reproduction of a recent vector-archive architecture on LibriSpeech
+\texttt{train-clean-100}. Keeping the frozen encoder in evaluation mode reduces
+equal error rate on one-second utterances from 7.85\,\% to 6.05\,\% for one
+training seed and from 7.51\,\% to 6.29\,\% for a second
+(\(-1.80\) and \(-1.23\) points, both with 95\,\% bootstrap intervals excluding
+zero), while the effect at three seconds is smaller. Crucially, the mismatch
+interacts with the architectural comparison it is meant to inform: with the
+encoder correctly frozen, the vector-archive module no longer improves
+one-second performance and in fact degrades it. We argue that encoder mode must
+be reported alongside the usual training details, and that short-utterance
+ablations conducted under the mismatch may attribute to architecture what is in
+fact a regularisation artefact.
+\end{abstract}
+
+\begin{keywords}
+speaker verification \sep self-supervised learning \sep WavLM \sep
+short utterances \sep reproducibility \sep train/test mismatch
+\end{keywords}
+
+\maketitle
+
+%% ===========================================================================
+\section{Introduction}
+\label{sec:intro}
+
+%% TODO(Abdelali): expand to ~1 page. Must establish, in order:
+%%  (1) short-utterance SV is the open problem; cite the degradation numbers.
+%%  (2) the frozen-SSL-encoder recipe is now standard (SUPERB-style).
+%%  (3) the gap: nobody reports encoder MODE, and we show it costs >1 EER point.
+%%  (4) contributions list (keep the three bullets below).
+
+Speaker verification degrades sharply as test utterances shorten, and a large
+body of recent work targets this regime. A now-standard recipe pairs a frozen
+self-supervised encoder with a trainable speaker backbone, on the assumption
+that the encoder contributes fixed, deterministic features.
+
+This paper reports that the assumption is routinely violated in practice, and
+that the violation is large enough to change architectural conclusions. Our
+contributions are:
+
+\begin{itemize}
+  \item We identify and quantify a train/test mismatch in the standard
+        frozen-encoder recipe, in which stochastic regularisation inside the
+        encoder remains active during downstream training.
+  \item We measure its cost under a pre-registered protocol with paired
+        bootstrap intervals and two training seeds, isolating which of the
+        encoder's three stochastic mechanisms is responsible.
+  \item We show that the mismatch confounds a published architectural
+        comparison: the benefit attributed to a vector-archive module at one
+        second does not survive correction of the encoder mode.
+\end{itemize}
+
+%% ===========================================================================
+\section{Related work}
+\label{sec:related}
+
+%% TODO(Abdellah): cover, with citations from refs.bib:
+%%  - short-utterance SV: compensation, teacher-student, duration-robust embeddings
+%%  - frozen SSL front-ends for SV (SUPERB-style weighted layer sum)
+%%  - the vector-archive paper being reproduced
+%%  - reproducibility studies in speech; train/test mismatch in other fields
+%% Be explicit that we found NO prior work measuring encoder-mode cost for SV.
+
+%% ===========================================================================
+\section{The train/test mismatch}
+\label{sec:mismatch}
+
+%% TODO(Ahmed): the mechanism section. Must state precisely:
+%%  - PyTorch module semantics: .train() recurses into ALL submodules, and
+%%    requires_grad=False does NOT imply eval mode. These are independent.
+%%  - WavLM's three stochastic mechanisms and their default probabilities in
+%%    microsoft/wavlm-base-plus (verified from the config, see Table ?):
+%%      hidden/attention/feat_proj dropout = 0.1, layerdrop = 0.05,
+%%      mask_time_prob = 0.05.
+%%  - therefore features seen in training are noisy; features at test are clean.
+%%  - how we isolate each mechanism (the three ablation conditions).
+
+%% ===========================================================================
+\section{Experimental setup}
+\label{sec:setup}
+
+%% TODO(Mohamed): the protocol. Must be reproducible from this section alone:
+%%  - LibriSpeech train-clean-100; 211 train / 40 unseen test speakers.
+%%  - 8,000 trials (4,000 target / 4,000 non-target); fixed by seed 1234;
+%%    protocol fingerprints 5d7e7a109892 (split) and d3cf7dfe856e (trials).
+%%  - architecture: frozen WavLM-Base+ -> learned layer weights -> TVAMSP ->
+%%    ECAPA-TDNN -> 192-d embedding; AAM-Softmax (m=0.2, s=30); cosine scoring.
+%%  - training: 12 epochs, batch 16, AdamW, peak LR 2e-4, 300 warmup steps,
+%%    mixed 1-3 s crops, single NVIDIA T4.
+%%  - evaluation: EER and minDCF (P_target = 0.05) at 1, 2 and 3 s.
+%%  - statistics: paired bootstrap, 1,000 resamples, identical resample indices
+%%    across systems; we report 95% intervals of the DIFFERENCE, not of each EER.
+%%  - state plainly that decision rules were fixed before results were seen,
+%%    and point to the public aggregation scripts.
+
+%% ===========================================================================
+\section{Results}
+\label{sec:results}
+
+\input{tab_main}
+\input{tab_effects}
+
+%% TODO(Abdelali): write around the two generated tables. Required points:
+%%  - the encoder-mode effect and that it replicates across seeds;
+%%  - the archive effect REVERSES sign at 1 s once the mode is corrected;
+%%  - the mechanism ablation: which of dropout / LayerDrop / masking dominates;
+%%  - determinism: an independent re-run by another team member reproduced all
+%%    8,000 trial scores exactly, confirming the pipeline is deterministic.
+%%  - DO NOT state any number that is not in tab_main / tab_effects.
+
+%% ===========================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+%% TODO(team): the "so what". Must argue:
+%%  - encoder mode belongs in the reported training configuration;
+%%  - short-utterance ablations are especially vulnerable, because the
+%%    regularisation noise is proportionally larger on fewer frames;
+%%  - implications for reading the existing short-utterance literature.
+
+%% ===========================================================================
+\section{Limitations}
+\label{sec:limitations}
+
+%% TODO(team): be explicit and generous here -- reviewers reward this.
+%%  - ONE corpus (LibriSpeech, read speech, 100 h), not VoxCeleb; absolute EERs
+%%    are therefore not comparable to published large-scale numbers.
+%%  - reduced scale: 211 training speakers, 12 epochs, single T4.
+%%  - two seeds, not a full seed sweep; mechanism ablation is single-seed.
+%%  - we do not claim the archive fails at scale -- only in this regime.
+%%  - our literature search found no prior measurement, but was not exhaustive.
+
+%% ===========================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+%% TODO(Abdelali): three or four sentences. No new numbers.
+
+%% ===========================================================================
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or
+personal relationships that could have appeared to influence the work reported
+in this paper.
+
+\section*{Data availability}
+%% TODO: replace with the public repository URL once released.
+The evaluation protocol, result files and analysis scripts are available at
+\texttt{TODO:repository-url}. LibriSpeech is publicly available via OpenSLR.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+%% TODO(team + supervisor): Elsevier REQUIRES this statement when AI tools were
+%% used in the writing process. Adapt to what was actually done, and keep it
+%% truthful -- this is checked at submission.
+During the preparation of this work the authors used an AI coding assistant for
+experiment tooling and manuscript drafting support. The authors reviewed and
+edited all content and take full responsibility for the content of the
+published article.
+
+\bibliographystyle{cas-model2-names}
+\bibliography{refs}
+
+\end{document}
