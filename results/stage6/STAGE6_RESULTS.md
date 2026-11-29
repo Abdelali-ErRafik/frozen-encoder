@@ -27,13 +27,13 @@ Baseline WavLM eval mode recorded: `None`. The 2-3 s rows of the completion syst
 | WavLM noise while training | 1 s | 2 s | 3 s | 1 s vs all off | 1 s vs all on | share of the gap |
 |---|---:|---:|---:|---:|---:|---:|
 | all on (old setting) | 7.85 | 3.05 | 2.15 | | | 100 % |
-| only dropout | PENDING | PENDING | PENDING | | | |
-| only layerdrop | PENDING | PENDING | PENDING | | | |
+| only dropout | 6.17 | 2.31 | 1.62 | +0.12 [-0.35, +0.78] | -1.68* [-2.31, -1.01] | 7 % |
+| only layerdrop | 6.84 | 2.58 | 2.15 | +0.79* [+0.19, +1.29] | -1.01* [-1.77, -0.48] | 44 % |
 | only mask | PENDING | PENDING | PENDING | | | |
 | all off (the fix) | 6.05 | 2.50 | 1.72 | | | 0 % |
 
-- **dropout: PENDING**
-- **layerdrop: PENDING**
+- **dropout: NOT A CAUSE**
+- **layerdrop: PART CAUSE**
 - **mask: PENDING**
 
 One seed per part. Shares are point estimates and do not have to add up to 100 % (the parts can interact).
