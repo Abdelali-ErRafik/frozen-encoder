@@ -1,6 +1,20 @@
 # The article
 
-LaTeX source for the journal submission. **Status: skeleton — builds cleanly, prose not yet written.**
+LaTeX source for the journal submission.
+
+> ## ⛔ ON HOLD — do not write prose yet
+>
+> **The contribution is not validated.** Writing the paper now would mean deciding the story
+> before the experiments answer it, which is how results get bent to fit a narrative.
+>
+> This folder is infrastructure only: the template builds, and the tables regenerate from whatever
+> results exist. Both will be ready the moment the evidence is.
+>
+> **Unblocks when:** Stage 6 run 1 answers whether feature completion survives a fair baseline,
+> and run B closes the 2x2. See `../notebooks/stage6/README.md`.
+>
+> Until then the only safe work here is `make_tables.py` (numbers follow the data automatically)
+> and `REVIEW_SELF.md` (what the evidence must survive).
 
 ## Build
 

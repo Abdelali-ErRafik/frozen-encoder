@@ -4,7 +4,23 @@ Exam fingerprints: split `5d7e7a109892`, trials `d3cf7dfe856e`. `*` = 95 % inter
 
 ## R1: feature completion with a baseline trained in eval mode (run 1)
 
-Run 1 result not here yet (`results/stage6/results_frozen_direct_completion_short_1s_wavlmeval.json`).
+| system | 1 s | 2 s | 3 s |
+|---|---:|---:|---:|
+| baseline, WavLM train mode (old) | 7.63 | 2.58 | 1.55 |
+| completion on it (old) | 5.92 | 2.58 | 1.55 |
+| baseline, WavLM eval mode (new) | 4.66 | 1.45 | 0.84 |
+| completion on it (new) | 4.47 | 1.45 | 0.84 |
+
+| difference | 1 s | 2 s | 3 s |
+|---|---:|---:|---:|
+| completion minus its baseline (new, the R1 test) | -0.19 [-0.38, +0.05] | +0.00 [+0.00, +0.00] | +0.00 [+0.00, +0.00] |
+| completion minus its baseline (old) | -1.70* [-2.14, -1.29] | +0.00 [+0.00, +0.00] | +0.00 [+0.00, +0.00] |
+| eval-mode baseline minus train-mode baseline (the fix alone) | -2.96* [-3.55, -2.46] | -1.13* [-1.41, -0.79] | -0.71* [-0.91, -0.39] |
+| new completion minus old completion | -1.45* [-1.93, -0.97] | -1.13* [-1.41, -0.79] | -0.71* [-0.91, -0.39] |
+
+**R1: GONE** (completion minus its eval-mode baseline at 1 s: -0.19 [-0.38, +0.05])
+
+Baseline WavLM eval mode recorded: `None`. The 2-3 s rows of the completion system equal its baseline by construction (the module is bypassed at 2 s and above).
 
 ## R2: which part of WavLM's train mode hurts? (runs 2-4, seed 1234, archive off)
 
