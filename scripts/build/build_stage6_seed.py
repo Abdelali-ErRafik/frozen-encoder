@@ -4,9 +4,9 @@ Why this run exists
 -------------------
 Stage 6 run 1 showed that in Mohamed's 1-second recipe the WavLM eval-mode fix is worth
 -2.96 EER points at 1 s (7.625 -> 4.662), far more than the -1.80 / -1.23 we measured in the
-mixed 1-3 s recipe. That is the strongest single number in the project, and it rests on ONE seed.
-This run repeats it with TRAIN_SEED = 4321 so the headline effect has the same two-seed support
-as the mixed-recipe result.
+mixed 1-3 s recipe. That is the strongest single number in the project, and it rests on ONE matched pair (a train-mode and an eval-mode run).
+This run repeats the eval-mode baseline and the completion test with TRAIN_SEED = 4321. It does NOT give a
+second matched pair: no seed-4321 TRAIN-mode baseline of this recipe exists (see paper/main.tex, Sec. 5.2).
 
 The one thing that must not change: the exam
 --------------------------------------------
@@ -109,7 +109,7 @@ def make(src_nb):
     banner = [
         f"> **Stage 6, run 5, preset for {b6.PEOPLE['abdelali']}:** the 1-second eval-mode recipe again with a",
         f"> **second training seed ({TRAIN_SEED})**. Run 1 found the WavLM fix is worth about 3 EER points at 1\\,s here,",
-        "> which is our strongest number and currently rests on one seed. This run gives it two.",
+        "> which is our strongest number and rests on one matched pair. This run repeats the eval-mode baseline and the completion test on a second seed; it is not a matched train-mode pair.",
         "> **The exam does not change:** the speaker split and the 8,000 trials still use seed 1234. Only the weights",
         "> and the batch order change. The notebook asserts the fingerprints `5d7e7a109892` and `d3cf7dfe856e`, so it",
         "> stops immediately if the split ever moves.",

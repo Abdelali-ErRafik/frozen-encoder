@@ -34,7 +34,7 @@ finding is a bug report about the authors' own code, not a community-level metho
 
 **R3. The architectural claim overreaches.** *"Section 1 claims the mismatch 'confounds a published
 comparison', but the authors reproduce that method at a scale the original did not target, and the
-original's conclusions may hold at full scale. The reversal shown is a statement about this
+original's conclusions may hold at full scale. The comparison results shown (feature completion, vector archive) are statements about this
 reproduction, not about the original paper."*
 
 - **Severity: medium — this is a framing problem, not a data problem.**

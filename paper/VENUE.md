@@ -8,10 +8,15 @@ A **reproducibility and methodology finding**, measured carefully:
 
 - A train/test mismatch in the standard frozen-encoder recipe costs **1.2–1.8 EER points at 1 s**,
   replicated on two seeds, with bootstrap intervals excluding zero.
-- Fixing it **reverses an architectural conclusion**: the vector archive helps at 1 s under the
-  mismatch, and hurts once it is corrected. This is the part with real scientific value — it shows
-  the bug is not merely untidy, it changes what you would conclude about a published method.
-- A fully deterministic pipeline; an independent re-run reproduced all 8,000 trial scores exactly.
+- Fixing it **changes a method comparison**: a feature-completion module appears to lower the 1 s EER by 1.70
+  points against a baseline trained under the mismatch, but the difference is -0.19 and +0.09 (intervals include zero)
+  against baselines trained correctly, on two seeds. This is the part with real scientific value: the bug is not merely
+  untidy, it changes what you would conclude about a method.
+- **Not claimed:** that the vector archive's effect reverses with the encoder mode. Under the fix the archive hurts
+  at 1 s on both seeds (+0.66*, +1.03*), but in train mode it is also worse (+0.50, n.s.) and the mode-by-archive
+  interaction is +0.16 [-0.65, +1.00] on seed 1234; the seed-4321 train-mode run (run B) is still outstanding.
+- A mechanism ablation (one seed): dropout alone costs nothing measurable, LayerDrop alone +0.79*, time masking
+  alone +2.54* at 1 s (worse than everything on; the pre-registered verdict is UNCLEAR).
 
 What we do **not** have: VoxCeleb-scale experiments, a new method, or results on more than one
 corpus.

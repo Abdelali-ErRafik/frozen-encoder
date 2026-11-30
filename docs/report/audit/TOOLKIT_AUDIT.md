@@ -148,7 +148,7 @@ What this means for the claims above:
 - **Why masking hurts short clips most.** `mask_time_min_masks=2` with 10-frame spans forces at
   least two masked spans however short the clip: about 37 % of frames at 1 s, 19 % at 2 s and
   13 % at 3 s (computed with transformers 5.22.1 `_compute_mask_indices`, 300 draws each). This
-  matches the dose-response we saw (a smaller cost as training clips get longer).
+  is consistent with the larger cost we saw in the 1-s-only recipe, but that recipe also differs in architecture, so this is a hypothesis and not a controlled dose-response.
 - **The parts are not additive.** Masking alone (8.59) is worse than everything on (7.85), so the
   other mechanisms seem to soften it, or the single-seed gap is large. The pre-registered rule
   returns UNCLEAR for masking; do not relabel it "main cause".

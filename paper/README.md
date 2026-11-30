@@ -2,25 +2,32 @@
 
 LaTeX source for the journal submission.
 
-> ## ⛔ ON HOLD — do not write prose yet
+> ## PARTLY UNBLOCKED (2026-11-30): first draft written, three claims still held
 >
-> **The contribution is not validated.** Writing the paper now would mean deciding the story
-> before the experiments answer it, which is how results get bent to fit a narrative.
+> **Drafted in `main.tex`:** abstract, introduction, the mismatch, setup, results (mixed recipe, direct
+> recipe, mechanism ablation, feature completion, archive), the toolkit audit, discussion, limitations.
+> Every number in the prose is a macro from `numbers.tex`, generated from the result JSONs.
 >
-> This folder is infrastructure only: the template builds, and the tables regenerate from whatever
-> results exist. Both will be ready the moment the evidence is.
+> **Deliberately NOT claimed yet** (each has a `TODO` in `main.tex` saying where it goes):
 >
-> **Unblocks when:** Stage 6 run 1 answers whether feature completion survives a fair baseline,
-> and run B closes the 2x2. See `../notebooks/stage6/README.md`.
+> | Held claim | Waits for |
+> |---|---|
+> | "time masking is the mechanism" | run 6: masking-only arm, training seed 4321 (`notebooks/stage6/abdelali/stage6_mixed_novam_onlymask_seed4321.ipynb`) |
+> | anything about whether the archive's effect depends on the encoder mode | run B: `notebooks/stage5/ahmed/stage5_mixed_vam_seed4321.ipynb` |
+> | "holds beyond LibriSpeech" | the two French eval-mode runs (`notebooks/stage5/mohamed/stage5_french_*_wavlmeval.ipynb`) |
 >
-> Until then the only safe work here is `make_tables.py` (numbers follow the data automatically)
-> and `REVIEW_SELF.md` (what the evidence must survive).
+> **Not drafted:** Related work (every citation must be verified against the PDF first) and the Conclusion
+> (written last, no new numbers).
+>
+> **Corrections to earlier notes:** the archive effect does NOT "reverse" with the encoder mode in our data
+> (train mode +0.50 n.s., eval mode +0.66* / +1.03*, interaction +0.16 [-0.65, +1.00]); the one-second
+> direct-recipe fix (-2.96*) is ONE matched pair, because no seed-4321 train-mode baseline exists.
 
 ## Build
 
 ```bash
 cd paper
-python make_tables.py      # regenerate tables from the result JSONs
+python make_tables.py      # regenerate tables AND numbers.tex from the result JSONs
 latexmk -pdf main.tex      # -> main.pdf
 ```
 
@@ -33,9 +40,10 @@ MiKTeX already has everything needed (`cas-dc.cls`, `cas-model2-names.bst`). Not
 | `main.tex` | The article. Each section has a `% TODO(owner):` block saying exactly what it must contain. | **Yes** |
 | `refs.bib` | Bibliography. Entries marked TODO are unverified. | **Yes** |
 | `make_tables.py` | Reads the result JSONs, writes the two tables. | **Yes** |
-| `tab_main.tex`, `tab_effects.tex` | **Generated.** Overwritten on every run. | **No** |
+| `tab_*.tex`, `numbers.tex` | **Generated** by `make_tables.py` / `paper_numbers.py`. Overwritten on every run. | **No** |
+| `paper_numbers.py` | Defines every prose number as a macro, and the Stage 6 tables. | **Yes** |
 
-**Never type a number into `main.tex`.** All results come from the generated tables. If a number
+**Never type a result into `main.tex`.** Use a macro from `numbers.tex` (e.g. `\FixMixOneA`) or a generated table. If a number
 looks wrong, fix the result file or the generator, then rebuild. The generator refuses to run if any
 result file used a different evaluation protocol, so a table cannot silently mix incompatible runs.
 

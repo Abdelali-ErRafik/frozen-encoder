@@ -22,12 +22,24 @@ trials, the same 1,000 bootstrap resamples); "significant" = the 95 % interval o
       share of the gap = (only this part - all off) / (all on - all off), point estimates, reported for reading only.
       One seed: the seed gap we measured is 0.2 to 0.6 points, so a share is a pointer, not a measurement.
 
+  R3  Does the time-masking result replicate? (run 6, FIXED ON 2026-11-30, BEFORE run 6 EXISTS.) Same arm as run 4 (only
+      time masking on, archive off, mixed 1-3 s), training seed 4321 instead of 1234, against the seed-4321 references
+      (all on = results/stage3/results_mixed_novam_seed4321.json, all off = results/stage5/..._wavlmeval_seed4321.json).
+      At 1 s, with vs OFF / vs ON defined as in R2 but on seed 4321:
+        DAMAGE      REPLICATES      vs OFF at least 0.5 worse and significant; otherwise DOES NOT REPLICATE
+        EXCEEDS ALL-ON REPLICATES   vs ON worse (positive) and significant; otherwise NOT REPLICATED (the run-4 excess
+                                    over the all-on setting is then read as seed noise or interaction, not a finding)
+      The R2 verdict at seed 4321 is also reported, with the same rule as R2. No pooling across seeds, no re-labelling.
+
 Files:
     results/stage6/results_frozen_direct_completion_short_1s_wavlmeval.json   run 1 (Mohamed)
     results/stage6/reference/results_frozen_direct_completion_short_1s.json  the earlier train-mode-baseline run
     results/stage6/results_mixed_novam_only{dropout,layerdrop,mask}.json     runs 2-4
     results/stage2/results_mixed_novam.json                                   all on  (7.85)
     results/team/results_mixed_novam_wavlmeval.json                           all off (6.05)
+    results/stage6/results_mixed_novam_onlymask_seed4321.json                 run 6 (second seed of the masking arm)
+    results/stage3/results_mixed_novam_seed4321.json                          all on, seed 4321 (7.51)
+    results/stage5/results_mixed_novam_wavlmeval_seed4321.json                all off, seed 4321 (6.29)
 """
 import json
 import os
@@ -47,6 +59,9 @@ ALL_ON = "results/stage2/results_mixed_novam.json"
 ALL_OFF = "results/team/results_mixed_novam_wavlmeval.json"
 PARTS = ("dropout", "layerdrop", "mask")
 ABL = {p: f"results/stage6/results_mixed_novam_only{p}.json" for p in PARTS}
+MASK_S2 = "results/stage6/results_mixed_novam_onlymask_seed4321.json"
+ALL_ON_S2 = "results/stage3/results_mixed_novam_seed4321.json"
+ALL_OFF_S2 = "results/stage5/results_mixed_novam_wavlmeval_seed4321.json"
 
 
 def load(rel):
@@ -83,6 +98,17 @@ def sig(t):
 
 def fmt(t):
     return f"{t[0]:+.2f}{'*' if sig(t) else ''} [{t[1]:+.2f}, {t[2]:+.2f}]"
+
+
+def classify(vo, vn):
+    """The R2 rule. vo = (only this part) minus (all off); vn = (only this part) minus (all on); both at 1 s."""
+    if not sig(vo):
+        return "NOT A CAUSE"
+    if vo[1] > 0 and vo[0] >= 0.5 and not sig(vn):
+        return "MAIN CAUSE"
+    if vo[1] > 0 and vn[2] < 0:
+        return "PART CAUSE"
+    return "UNCLEAR"
 
 
 def check_exam(name, d, bad, want_labels=None):
@@ -186,15 +212,7 @@ def ablation_part(out, bad):
         share = (d["eer"]["1.0"]["eer"] - off["eer"]["1.0"]["eer"]) / gap
         out.append(f"| only {p} | " + " | ".join(f"{d['eer'][t]['eer']:.2f}" for t in DURS)
                    + f" | {fmt(vo)} | {fmt(vn)} | {100 * share:.0f} % |")
-        if not sig(vo):
-            v = "NOT A CAUSE"
-        elif vo[1] > 0 and vo[0] >= 0.5 and not sig(vn):
-            v = "MAIN CAUSE"
-        elif vo[1] > 0 and vn[2] < 0:
-            v = "PART CAUSE"
-        else:
-            v = "UNCLEAR"
-        verdicts[p] = v
+        verdicts[p] = classify(vo, vn)
     out.append("| all off (the fix) | " + " | ".join(f"{off['eer'][t]['eer']:.2f}" for t in DURS) + " | | | 0 % |")
     out.append("")
     for p in PARTS:
@@ -204,12 +222,53 @@ def ablation_part(out, bad):
     return verdicts
 
 
+def mask_seed_part(out, bad):
+    out.append("## R3: does the time-masking result replicate? (run 6, training seed 4321)\n")
+    d, on, off = load(MASK_S2), load(ALL_ON_S2), load(ALL_OFF_S2)
+    if d is None:
+        out.append("Run 6 result not here yet (`" + MASK_S2 + "`).\n")
+        return "PENDING"
+    if on is None or off is None:
+        bad.append("R3: the seed-4321 all-on or all-off reference is missing")
+        return None
+    for name, x in (("run 6", d), ("seed-4321 all on", on), ("seed-4321 all off", off)):
+        check_exam(name, x, bad, on["labels"])
+    cfg = d.get("config", {})
+    if cfg.get("wavlm_only") != "mask":
+        bad.append(f"run 6: the file says wavlm_only = {cfg.get('wavlm_only')}")
+    if cfg.get("wavlm_eval") or cfg.get("use_archive") or int(cfg.get("train_seed", 0)) != 4321:
+        bad.append("run 6: not archive off / train mode / training seed 4321")
+    if d.get("epochs") != 12 or d.get("skipped_batches", 0) != 0 or cfg.get("train_seconds") != "mixed":
+        bad.append("run 6: not the 12-epoch mixed-length recipe, or skipped batches")
+    if bad:
+        return None
+    B = Boot(on["labels"])
+    S = lambda tag, x: (f"s2/{tag}", x["scores"]["1.0"], x["eer"]["1.0"]["eer"])
+    vo, vn = B.diff(S("mask", d), S("off", off)), B.diff(S("mask", d), S("on", on))
+    gap = on["eer"]["1.0"]["eer"] - off["eer"]["1.0"]["eer"]
+    out.append("| seed 4321 | 1 s | 2 s | 3 s |")
+    out.append("|---|---:|---:|---:|")
+    for lab, x in (("all on (WavLM train mode)", on), ("only time masking", d), ("all off (the fix)", off)):
+        out.append(f"| {lab} | " + " | ".join(f"{x['eer'][t]['eer']:.2f}" for t in DURS) + " |")
+    out.append("")
+    out.append(f"- masking only minus all off (1 s): {fmt(vo)}")
+    out.append(f"- masking only minus all on (1 s): {fmt(vn)}")
+    out.append(f"- share of the seed-4321 gap ({gap:.2f} points): "
+               f"{100 * (d['eer']['1.0']['eer'] - off['eer']['1.0']['eer']) / gap:.0f} %")
+    damage = "REPLICATES" if (vo[1] > 0 and vo[0] >= 0.5) else "DOES NOT REPLICATE"
+    exceed = "REPLICATES" if vn[1] > 0 else "NOT REPLICATED"
+    out.append(f"\n**R3 damage vs all off: {damage}.  R3 worse than all on: {exceed}.  "
+               f"R2 verdict at seed 4321: {classify(vo, vn)}.**\n")
+    return {"damage": damage, "exceeds_all_on": exceed, "R2_seed4321": classify(vo, vn)}
+
+
 def main():
     bad, out = [], ["# Stage 6: feature completion with a fair baseline, and which part of train mode hurts\n",
                     f"Exam fingerprints: split `{EXAM[0]}`, trials `{EXAM[1]}`. `*` = 95 % interval of the "
                     "difference excludes zero. Rules: this script's docstring, fixed before any Stage 6 result.\n"]
     r1 = completion_part(out, bad)
     r2 = ablation_part(out, bad)
+    r3 = mask_seed_part(out, bad)
     if bad:
         sys.exit("Refusing to aggregate:\n  - " + "\n  - ".join(bad))
     text = "\n".join(out)
@@ -217,7 +276,7 @@ def main():
     d = os.path.join(ROOT, "results", "stage6")
     os.makedirs(d, exist_ok=True)
     open(os.path.join(d, "STAGE6_RESULTS.md"), "w", encoding="utf-8", newline="\n").write(text)
-    json.dump({"R1": r1, "R2": r2}, open(os.path.join(d, "stage6_summary.json"), "w"), indent=1)
+    json.dump({"R1": r1, "R2": r2, "R3": r3}, open(os.path.join(d, "stage6_summary.json"), "w"), indent=1)
     print(f"\nwrote STAGE6_RESULTS.md and stage6_summary.json in {d}")
 
 

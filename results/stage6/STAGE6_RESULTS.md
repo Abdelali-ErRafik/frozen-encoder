@@ -37,3 +37,7 @@ Baseline WavLM eval mode recorded: `None`. The 2-3 s rows of the completion syst
 - **mask: UNCLEAR**
 
 One seed per part. Shares are point estimates and do not have to add up to 100 % (the parts can interact).
+
+## R3: does the time-masking result replicate? (run 6, training seed 4321)
+
+Run 6 result not here yet (`results/stage6/results_mixed_novam_onlymask_seed4321.json`).

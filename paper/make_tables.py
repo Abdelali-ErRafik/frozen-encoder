@@ -14,6 +14,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+sys.path.insert(0, HERE)
 from aggregate_grid import eer_fast  # noqa: E402
 
 DURS = ("1.0", "2.0", "3.0")
@@ -150,8 +151,13 @@ def main():
         if (d.get("split_hash"), d.get("trials_hash")) != ("5d7e7a109892", "d3cf7dfe856e"):
             sys.exit(f"{c}: different evaluation protocol; refusing to build tables.")
     B = Boot(ref["labels"])
+    import paper_numbers
+    macros, tab_abl, tab_comp = paper_numbers.build(found, B)
     for name, text in (("tab_main.tex", table_main(found)),
-                       ("tab_effects.tex", table_effects(found, B))):
+                       ("tab_effects.tex", table_effects(found, B)),
+                       ("tab_ablation.tex", tab_abl),
+                       ("tab_completion.tex", tab_comp),
+                       ("numbers.tex", macros.text())):
         p = os.path.join(HERE, name)
         open(p, "w", encoding="utf-8", newline="\n").write(text)
         print("wrote", os.path.relpath(p, ROOT))
