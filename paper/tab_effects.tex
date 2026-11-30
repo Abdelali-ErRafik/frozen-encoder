@@ -1,0 +1,19 @@
+\begin{table*}[t]
+\centering
+\caption{Paired differences in EER (percentage points) with 95\,\% bootstrap confidence intervals
+(1{,}000 resamples, identical resamples across systems). Negative favours the first system.
+\textsuperscript{*} marks intervals excluding zero.}
+\label{tab:effects}
+\begin{tabular}{llccc}
+\toprule
+Contrast & Seed & 1\,s & 2\,s & 3\,s \\
+\midrule
+Encoder in eval vs.\ train mode & 1234 & $-1.80$\textsuperscript{*} [-2.44, -1.21] & $-0.55$\textsuperscript{*} [-0.95, -0.13] & $-0.43$\textsuperscript{*} [-0.69, -0.03] \\
+Encoder in eval vs.\ train mode & 4321 & $-1.23$\textsuperscript{*} [-1.96, -0.70] & $-0.29$ [-0.69, +0.13] & $-0.22$ [-0.55, +0.10] \\
+\midrule
+Archive on vs.\ off (eval mode) & 1234 & $+0.66$\textsuperscript{*} [+0.15, +1.25] & $-0.20$ [-0.59, +0.10] & $-0.11$ [-0.41, +0.18] \\
+Archive on vs.\ off (eval mode) & 4321 & $+1.03$\textsuperscript{*} [+0.45, +1.66] & $+0.32$ [-0.05, +0.63] & $+0.05$ [-0.23, +0.38] \\
+Archive on vs.\ off (train mode) & 1234 & $+0.50$ [-0.15, +1.14] & $+0.04$ [-0.43, +0.40] & $+0.30$\textsuperscript{*} [+0.07, +0.74] \\
+\bottomrule
+\end{tabular}
+\end{table*}

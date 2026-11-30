@@ -1,0 +1,11 @@
+# latexmk / pdflatex build products
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.spl
+*.synctex.gz
+main.pdf

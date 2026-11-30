@@ -1,0 +1,18 @@
+Self-supervised encoders such as WavLM are routinely frozen and used as feature
+extractors for speaker verification. We report that a widespread implementation
+detail silently violates this assumption: calling \texttt{train()} on the
+downstream model propagates to the frozen encoder, re-enabling dropout,
+LayerDrop and time masking during training while they remain disabled at
+inference. We measure the cost of this train/test mismatch in a controlled
+reproduction of a recent vector-archive architecture on LibriSpeech
+\texttt{train-clean-100}. Keeping the frozen encoder in evaluation mode reduces
+equal error rate on one-second utterances from 7.85\,\% to 6.05\,\% for one
+training seed and from 7.51\,\% to 6.29\,\% for a second
+(\(-1.80\) and \(-1.23\) points, both with 95\,\% bootstrap intervals excluding
+zero), while the effect at three seconds is smaller. Crucially, the mismatch
+interacts with the architectural comparison it is meant to inform: with the
+encoder correctly frozen, the vector-archive module no longer improves
+one-second performance and in fact degrades it. We argue that encoder mode must
+be reported alongside the usual training details, and that short-utterance
+ablations conducted under the mismatch may attribute to architecture what is in
+fact a regularisation artefact.

@@ -158,3 +158,41 @@ def three_panels(metric, fname, title, xlabel):
 three_panels("eer", "fig5_eer_all_lengths.png", "EER at every test length (lower is better, black line = 95 % range)", "EER %")
 three_panels("minDCF", "fig6_mindcf_all_lengths.png", "minDCF at every test length (lower is better)", "minDCF")
 print("wrote figures 5 and 6")
+
+# ---- figure 7: the 2 x 2 at 1 s (archive off/on x WavLM noise on/fix), one dot per seed
+CELLS = {  # (archive, mode, seed) -> file
+    ("no Archive", "noise on (old)", 1234): "results/stage2/results_mixed_novam.json",
+    ("no Archive", "noise on (old)", 4321): "results/stage3/results_mixed_novam_seed4321.json",
+    ("no Archive", "fix", 1234): "results/team/results_mixed_novam_wavlmeval.json",
+    ("no Archive", "fix", 4321): "results/stage5/results_mixed_novam_wavlmeval_seed4321.json",
+    ("Archive", "noise on (old)", 1234): "results/stage2/results_mixed_vam.json",
+    ("Archive", "fix", 1234): "results/stage5/results_mixed_vam_wavlmeval.json",
+    ("Archive", "fix", 4321): "results/stage5/results_mixed_vam_wavlmeval_seed4321.json",
+}
+if os.path.exists(os.path.join(ROOT, "results/stage5/results_mixed_vam_seed4321.json")):
+    CELLS[("Archive", "noise on (old)", 4321)] = "results/stage5/results_mixed_vam_seed4321.json"
+groups = [("no Archive", "noise on (old)"), ("no Archive", "fix"), ("Archive", "noise on (old)"), ("Archive", "fix")]
+GC = {"noise on (old)": "#c0504d", "fix": "#2e8b57"}
+fig, ax = plt.subplots(figsize=(7.5, 4.2))
+for x, (arch, mode) in enumerate(groups):
+    vals = []
+    for seed, dx in ((1234, -0.08), (4321, 0.08)):
+        f = CELLS.get((arch, mode, seed))
+        if f is None:
+            ax.text(x + dx, 6.0, "not run yet", rotation=90, ha="center", va="bottom", fontsize=8, color="#777")
+            continue
+        e = R(f)["eer"]["1.0"]["eer"]
+        vals.append(e)
+        ax.plot(x + dx, e, "o" if seed == 1234 else "s", color=GC[mode], ms=9, mec="white", mew=1.5)
+        ax.text(x + dx + 0.13, e, f"{e:.2f}", va="center", fontsize=8.5)
+    if vals:
+        ax.plot([x - 0.2, x + 0.2], [np.mean(vals)] * 2, color="#333", lw=1.2)
+ax.set_xticks(range(4), [f"{a}\n{m}" for a, m in groups], fontsize=9)
+ax.set_ylabel("EER % at 1 s (lower is better)")
+ax.set_ylim(5.5, 9)
+ax.set_title("Stage 5: the fix helps, the Archive does not")
+ax.legend(handles=[Line2D([], [], marker="o", color="#777", ls="", label="seed 1234"),
+                   Line2D([], [], marker="s", color="#777", ls="", label="seed 4321"),
+                   Line2D([], [], color="#333", lw=1.2, label="mean of the two seeds")],
+          loc="upper right", fontsize=8, frameon=False)
+fig.tight_layout(); fig.savefig(os.path.join(HERE, "fig7_stage5.png"), dpi=150); plt.close(fig)
