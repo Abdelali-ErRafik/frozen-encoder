@@ -1,7 +1,10 @@
 # Does the frozen-encoder mismatch exist in public toolkits?
 
 **Finding: 3 of 4 major speech toolkits do not keep a frozen SSL encoder in evaluation mode during
-downstream training.** Two of them ship frozen-WavLM speaker-verification recipes that are affected.
+downstream training.** Two of them ship frozen-WavLM speaker-verification recipes with this
+structural defect. **How much it costs depends on which noise sources the upstream leaves enabled**
+(see "How much does the leak cost?" below): in our ablation the cost came from time masking and
+LayerDrop, not from dropout, and the audited toolkits mostly neutralise those two.
 
 Done 2026-11-28 by static source analysis of cloned repositories. No GPU, no training runs.
 
@@ -123,6 +126,35 @@ distinct outputs over 5 identical calls: 5
 
 Weights stay frozen; the "frozen" features become non-deterministic.
 
+## How much does the leak cost? (Stage 6 ablation, our setup)
+
+Each noise source was switched on alone while the others stayed off (mixed 1-3 s recipe, archive
+off, seed 1234, EER at 1 s; all-off = 6.05, all-on = 7.85). `*` = paired 95 % interval excludes zero.
+
+| Mechanism left on | 1 s EER | vs all-off | Leaked by (from this audit) |
+|---|---:|---:|---|
+| Dropout only | 6.17 | +0.12 [-0.35, +0.78] (not significant) | ESPnet, SpeechBrain, WeSpeaker |
+| LayerDrop only | 6.84 | +0.79* [+0.19, +1.29] | SpeechBrain; **not** ESPnet (s3prl zeroes it); WeSpeaker unverified |
+| Time masking only | 8.59 | +2.54* [+1.93, +3.25] | **None of the audited paths confirmed**: ESPnet `mask=False`; SpeechBrain `apply_spec_augment=False`; WeSpeaker unverified |
+
+What this means for the claims above:
+
+- **Dropout, the one mechanism every audited toolkit leaks, showed no measurable cost here.** So the
+  audit proves a structural defect, not a proven large loss, in ESPnet's frozen-WavLM recipe.
+- **The expensive mechanisms are the ones the audited paths mostly switch off.** The damage we
+  measured is largest for a pipeline that uses a HuggingFace WavLM with its default config
+  (`apply_spec_augment=True`, `layerdrop=0.05`, `mask_time_prob=0.05`, `mask_time_min_masks=2`),
+  which is how our own code was built. Do not extend our measured cost to ESPnet or WeSpeaker.
+- **Why masking hurts short clips most.** `mask_time_min_masks=2` with 10-frame spans forces at
+  least two masked spans however short the clip: about 37 % of frames at 1 s, 19 % at 2 s and
+  13 % at 3 s (computed with transformers 5.22.1 `_compute_mask_indices`, 300 draws each). This
+  matches the dose-response we saw (a smaller cost as training clips get longer).
+- **The parts are not additive.** Masking alone (8.59) is worse than everything on (7.85), so the
+  other mechanisms seem to soften it, or the single-seed gap is large. The pre-registered rule
+  returns UNCLEAR for masking; do not relabel it "main cause".
+- One seed per ablation arm. Seed-to-seed gaps in this project are 0.2-0.6 EER, so the dropout and
+  LayerDrop rows are indicative and the masking row is the only large effect.
+
 ## Limits of this audit
 
 - **Static source analysis only.** No toolkit was installed and instrumented during a real training
@@ -144,8 +176,11 @@ Weights stay frozen; the "frozen" features become non-deterministic.
 Before the audit, the finding was *"we found a bug in our own code."* The honest objection was that
 well-maintained toolkits presumably handle it, making the result a local curiosity.
 
-After the audit, the finding is *"three of four major toolkits have this bug, two in published
-frozen-WavLM speaker-verification recipes, and we measured what it costs."*
+After the audit and the ablation, the finding is *"three of four major toolkits leave a frozen SSL
+encoder in train mode, two of them in published frozen-WavLM speaker-verification recipes. In our
+reduced-scale setup the cost is large (up to about 3 EER points at 1 s) when time masking and
+LayerDrop are active, and negligible when only dropout leaks. Which toolkits pay the large cost
+depends on the upstream's default config and is not yet established for WeSpeaker."*
 
 The remaining gap is unchanged: our **measurements** are still single-corpus (LibriSpeech, 100 h).
 The audit establishes that the bug is widespread; it does not establish that our EER numbers
