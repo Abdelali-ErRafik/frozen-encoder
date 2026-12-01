@@ -1,107 +1,212 @@
-%% Bibliography for the Computer Speech & Language submission.
-%% TODO(team): verify every entry against the actual PDF in ../../Papers/ before
-%% submission -- page numbers and volumes below are from metadata, not checked.
+%% Bibliography for the article. VERIFICATION LEVELS (checked 2026-12-01):
+%%   [PDF]    the PDF was read: Papers/kang26_interspeech.pdf
+%%   [ARXIV]  title, authors and year checked against the arXiv API record (export.arxiv.org); venue taken ONLY
+%%            from the arXiv record (its comment / journal_ref / doi field). Pages and volumes that the record did
+%%            not give were left out rather than guessed. The paper itself was NOT read in full.
+%%   [KANG]   bibliographic details copied from the reference list of kang26 (a secondary source), not re-checked.
+%%   [UNCHECKED] kept from the earlier draft; not re-verified in this pass. Check before submission.
+%% Statements in main.tex about a cited work are limited to what its title and abstract say.
 
+%% ---------------------------------------------------------------------------------------------------------------
+%% The reproduced paper [PDF]
+@inproceedings{kang2026beyond,
+  title     = {Beyond Short Segments: Expanding Speaker Embeddings with Vector Archives},
+  author    = {Kang, Hyunku and Cho, Minkyu and Kim, Chanwoo},
+  booktitle = {Proc. Interspeech 2026},
+  address   = {Sydney, Australia},
+  pages     = {387--392},
+  year      = {2026},
+  doi       = {10.21437/Interspeech.2026-3192}
+}
+
+%% ---------------------------------------------------------------------------------------------------------------
+%% Short-utterance speaker verification [ARXIV]; pages of xie2019utterance are from the reference list of kang26 [KANG]
+@article{jung2018short,
+  title   = {Short Utterance Compensation in Speaker Verification via Cosine-Based Teacher-Student Learning of
+             Speaker Embeddings},
+  author  = {Jung, Jee-weon and Heo, Hee-soo and Shim, Hye-jin and Yu, Ha-jin},
+  journal = {arXiv preprint arXiv:1810.10884},
+  year    = {2018}
+}
+
+@inproceedings{kim2020segment,
+  title     = {Segment Aggregation for Short Utterances Speaker Verification Using Raw Waveforms},
+  author    = {Kim, Seung-bin and Jung, Jee-weon and Shim, Hye-jin and Kim, Ju-ho and Yu, Ha-Jin},
+  booktitle = {Proc. Interspeech 2020},
+  year      = {2020},
+  note      = {arXiv:2005.03329}
+}
+
+@inproceedings{kye2020meta,
+  title     = {Meta-Learning for Short Utterance Speaker Recognition with Imbalance Length Pairs},
+  author    = {Kye, Seong Min and Jung, Youngmoon and Lee, Hae Beom and Hwang, Sung Ju and Kim, Hoirin},
+  booktitle = {Proc. Interspeech 2020},
+  year      = {2020},
+  note      = {arXiv:2004.02863}
+}
+
+@inproceedings{chen2020length,
+  title     = {Length- and Noise-aware Training Techniques for Short-utterance Speaker Recognition},
+  author    = {Chen, Wenda and Huang, Jonathan and Bocklet, Tobias},
+  booktitle = {Proc. Interspeech 2020},
+  year      = {2020},
+  note      = {arXiv:2008.12218}
+}
+
+@inproceedings{xie2019utterance,
+  title     = {Utterance-level Aggregation for Speaker Recognition in the Wild},
+  author    = {Xie, Weidi and Nagrani, Arsha and Chung, Joon Son and Zisserman, Andrew},
+  booktitle = {Proc. ICASSP},
+  pages     = {5791--5795},
+  year      = {2019},
+  note      = {arXiv:1902.10107}
+}
+
+%% ---------------------------------------------------------------------------------------------------------------
+%% Self-supervised encoders and the frozen-encoder recipe
+%% chen2022wavlm: DOI from the arXiv record 2110.13900; volume and pages from the reference list of kang26 [KANG]
 @article{chen2022wavlm,
-  title   = {{WavLM}: Large-Scale Self-Supervised Pre-Training for Full Stack
-             Speech Processing},
-  author  = {Chen, Sanyuan and Wang, Chengyi and Chen, Zhengyang and Wu, Yu and
-             Liu, Shujie and Chen, Zhuo and Li, Jinyu and Kanda, Naoyuki and
-             Yoshioka, Takuya and Xiao, Xiong and Wu, Jian and Zhou, Long and
-             Ren, Shuo and Qian, Yanmin and Qian, Yao and Zeng, Michael and
-             Yu, Xiangzhan and Wei, Furu},
+  title   = {{WavLM}: Large-Scale Self-Supervised Pre-Training for Full Stack Speech Processing},
+  author  = {Chen, Sanyuan and Wang, Chengyi and Chen, Zhengyang and Wu, Yu and Liu, Shujie and Chen, Zhuo and
+             Li, Jinyu and Kanda, Naoyuki and Yoshioka, Takuya and Xiao, Xiong and others},
   journal = {IEEE Journal of Selected Topics in Signal Processing},
   volume  = {16},
   number  = {6},
   pages   = {1505--1518},
-  year    = {2022}
+  year    = {2022},
+  doi     = {10.1109/JSTSP.2022.3188113}
+}
+
+@inproceedings{yang2021superb,
+  title     = {{SUPERB}: Speech Processing Universal PERformance Benchmark},
+  author    = {Yang, Shu-wen and Chi, Po-Han and Chuang, Yung-Sung and Lai, Cheng-I Jeff and Lakhotia, Kushal and
+               others},
+  booktitle = {Proc. Interspeech 2021},
+  year      = {2021},
+  note      = {arXiv:2105.01051}
+}
+
+@inproceedings{chen2022why,
+  title     = {Why Does Self-Supervised Learning for Speech Recognition Benefit Speaker Recognition?},
+  author    = {Chen, Sanyuan and Wu, Yu and Wang, Chengyi and Liu, Shujie and Chen, Zhuo and others},
+  booktitle = {Proc. Interspeech 2022},
+  year      = {2022},
+  note      = {arXiv:2204.12765}
 }
 
 @inproceedings{desplanques2020ecapa,
-  title     = {{ECAPA-TDNN}: Emphasized Channel Attention, Propagation and
-               Aggregation in {TDNN} Based Speaker Verification},
+  title     = {{ECAPA-TDNN}: Emphasized Channel Attention, Propagation and Aggregation in {TDNN} Based Speaker
+               Verification},
   author    = {Desplanques, Brecht and Thienpondt, Jenthe and Demuynck, Kris},
-  booktitle = {Proc. Interspeech},
-  pages     = {3830--3834},
-  year      = {2020}
+  booktitle = {Proc. Interspeech 2020},
+  year      = {2020},
+  doi       = {10.21437/Interspeech.2020-2650}
 }
 
+%% deng2019arcface: pages from the reference list of kang26 [KANG]
 @inproceedings{deng2019arcface,
   title     = {{ArcFace}: Additive Angular Margin Loss for Deep Face Recognition},
-  author    = {Deng, Jiankang and Guo, Jia and Xue, Niannan and
-               Zafeiriou, Stefanos},
+  author    = {Deng, Jiankang and Guo, Jia and Xue, Niannan and Zafeiriou, Stefanos},
   booktitle = {Proc. CVPR},
   pages     = {4690--4699},
   year      = {2019}
 }
 
-@inproceedings{panayotov2015librispeech,
-  title     = {{LibriSpeech}: An {ASR} Corpus Based on Public Domain Audio Books},
-  author    = {Panayotov, Vassil and Chen, Guoguo and Povey, Daniel and
-               Khudanpur, Sanjeev},
-  booktitle = {Proc. ICASSP},
-  pages     = {5206--5210},
-  year      = {2015}
+%% ---------------------------------------------------------------------------------------------------------------
+%% The three stochastic mechanisms of a WavLM in training mode
+@article{huang2016stochastic,
+  title   = {Deep Networks with Stochastic Depth},
+  author  = {Huang, Gao and Sun, Yu and Liu, Zhuang and Sedra, Daniel and Weinberger, Kilian Q.},
+  journal = {arXiv preprint arXiv:1603.09382},
+  year    = {2016}
 }
 
-@inproceedings{yang2021superb,
-  title     = {{SUPERB}: Speech Processing Universal PERformance Benchmark},
-  author    = {Yang, Shu-wen and Chi, Po-Han and Chuang, Yung-Sung and others},
-  booktitle = {Proc. Interspeech},
-  pages     = {1194--1198},
-  year      = {2021}
-}
-
-@inproceedings{huang2016deepnetworks,
-  title     = {Deep Networks with Stochastic Depth},
-  author    = {Huang, Gao and Sun, Yu and Liu, Zhuang and Sedra, Daniel and
-               Weinberger, Kilian Q.},
-  booktitle = {Proc. ECCV},
-  pages     = {646--661},
-  year      = {2016}
+@article{fan2019reducing,
+  title   = {Reducing Transformer Depth on Demand with Structured Dropout},
+  author  = {Fan, Angela and Grave, Edouard and Joulin, Armand},
+  journal = {arXiv preprint arXiv:1909.11556},
+  year    = {2019}
 }
 
 @inproceedings{park2019specaugment,
-  title     = {{SpecAugment}: A Simple Data Augmentation Method for Automatic
-               Speech Recognition},
-  author    = {Park, Daniel S. and Chan, William and Zhang, Yu and
-               Chiu, Chung-Cheng and Zoph, Barret and Cubuk, Ekin D. and
-               Le, Quoc V.},
-  booktitle = {Proc. Interspeech},
+  title     = {{SpecAugment}: A Simple Data Augmentation Method for Automatic Speech Recognition},
+  author    = {Park, Daniel S. and Chan, William and Zhang, Yu and Chiu, Chung-Cheng and Zoph, Barret and
+               Cubuk, Ekin D. and Le, Quoc V.},
+  booktitle = {Proc. Interspeech 2019},
   pages     = {2613--2617},
-  year      = {2019}
+  year      = {2019},
+  doi       = {10.21437/Interspeech.2019-2680}
 }
 
-@inproceedings{fan2020reducing,
-  title     = {Reducing Transformer Depth on Demand with Structured Dropout},
-  author    = {Fan, Angela and Grave, Edouard and Joulin, Armand},
-  booktitle = {Proc. ICLR},
-  year      = {2020}
+%% ---------------------------------------------------------------------------------------------------------------
+%% Train/test mismatch, mismatch in SSL, reproducibility [ARXIV]
+@article{li2018disharmony,
+  title   = {Understanding the Disharmony between Dropout and Batch Normalization by Variance Shift},
+  author  = {Li, Xiang and Chen, Shuo and Hu, Xiaolin and Yang, Jian},
+  journal = {arXiv preprint arXiv:1801.05134},
+  year    = {2018}
 }
 
-%% ---------------------------------------------------------------------------
-%% TODO(Abdellah): the reproduced paper. Fill in the exact Interspeech 2026
-%% citation from ../../Papers/kang26_interspeech.pdf -- pages and DOI.
-%% ---------------------------------------------------------------------------
-@inproceedings{kang2026beyond,
-  title     = {Beyond Short Segments: Expanding Speaker Embeddings with Vector
-               Archives},
-  author    = {Kang, TODO and Cho, TODO and Kim, TODO},
-  booktitle = {Proc. Interspeech},
-  year      = {2026},
-  note      = {TODO: verify authors, pages and DOI from the PDF}
+@inproceedings{yoon2023mcr,
+  title     = {{MCR-Data2vec 2.0}: Improving Self-supervised Speech Pre-training via Model-level Consistency
+               Regularization},
+  author    = {Yoon, Ji Won and Kim, Seok Min and Kim, Nam Soo},
+  booktitle = {Proc. Interspeech 2023},
+  year      = {2023},
+  note      = {arXiv:2306.08463}
 }
 
-%% ---------------------------------------------------------------------------
-%% TODO(Abdellah): short-utterance SV related work. The entries below were
-%% identified by title during our literature search but NOT read in full --
-%% read them and correct the metadata before citing.
-%% ---------------------------------------------------------------------------
-@article{jung2019shortutterance,
-  title   = {Short Utterance Compensation in Speaker Verification via
-             Cosine-Based Teacher-Student Learning of Speaker Embeddings},
-  author  = {Jung, Jee-weon and Heo, Hee-Soo and Shim, Hye-jin and Yu, Ha-Jin},
-  journal = {arXiv preprint arXiv:1810.10884},
-  year    = {2018},
-  note    = {TODO: cite the published version if one exists}
+@article{pineau2020reproducibility,
+  title   = {Improving Reproducibility in Machine Learning Research (A Report from the {NeurIPS} 2019
+             Reproducibility Program)},
+  author  = {Pineau, Joelle and Vincent-Lamarre, Philippe and Sinha, Koustuv and others},
+  journal = {arXiv preprint arXiv:2003.12206},
+  year    = {2020}
+}
+
+%% ---------------------------------------------------------------------------------------------------------------
+%% Toolkits audited in Section 6 [ARXIV]
+@article{ravanelli2021speechbrain,
+  title   = {{SpeechBrain}: A General-Purpose Speech Toolkit},
+  author  = {Ravanelli, Mirco and Parcollet, Titouan and Plantinga, Peter and Rouhe, Aku and Cornell, Samuele and
+             others},
+  journal = {arXiv preprint arXiv:2106.04624},
+  year    = {2021}
+}
+
+@article{watanabe2018espnet,
+  title   = {{ESPnet}: End-to-End Speech Processing Toolkit},
+  author  = {Watanabe, Shinji and Hori, Takaaki and Karita, Shigeki and Hayashi, Tomoki and Nishitoba, Jiro and
+             others},
+  journal = {arXiv preprint arXiv:1804.00015},
+  year    = {2018}
+}
+
+@article{wang2022wespeaker,
+  title   = {Wespeaker: A Research and Production Oriented Speaker Embedding Learning Toolkit},
+  author  = {Wang, Hongji and Liang, Chengdong and Wang, Shuai and Chen, Zhengyang and Zhang, Binbin and others},
+  journal = {arXiv preprint arXiv:2210.17016},
+  year    = {2022}
+}
+
+%% ---------------------------------------------------------------------------------------------------------------
+%% Data
+%% panayotov2015librispeech: title, authors, venue, pages and DOI confirmed from the IEEE Xplore listing via web search [WEB]
+@inproceedings{panayotov2015librispeech,
+  title     = {{LibriSpeech}: An {ASR} Corpus Based on Public Domain Audio Books},
+  author    = {Panayotov, Vassil and Chen, Guoguo and Povey, Daniel and Khudanpur, Sanjeev},
+  booktitle = {Proc. ICASSP},
+  pages     = {5206--5210},
+  year      = {2015},
+  doi       = {10.1109/ICASSP.2015.7178964}
+}
+
+%% nagrani2020voxceleb: from the reference list of kang26 [KANG]
+@article{nagrani2020voxceleb,
+  title   = {{VoxCeleb}: Large-Scale Speaker Verification in the Wild},
+  author  = {Nagrani, Arsha and Chung, Joon Son and Xie, Weidi and Zisserman, Andrew},
+  journal = {Computer Speech \& Language},
+  volume  = {60},
+  pages   = {101027},
+  year    = {2020}
 }

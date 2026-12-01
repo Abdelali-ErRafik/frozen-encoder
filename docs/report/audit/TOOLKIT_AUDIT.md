@@ -105,7 +105,7 @@ easiest way to lose credibility with a reviewer who checks the source.
 |---|---|---|---|
 | ESPnet (with s3prl `wavlm_large`) | **leaks** (0.1 hidden, 0.1 attention) | inert (s3prl zeroes it) | inert (`mask=False`) |
 | SpeechBrain | **leaks** | **leaks** | usually inert (`apply_spec_augment=False` by default) |
-| WeSpeaker | **leaks** | unverified — do not assert | unverified |
+| WeSpeaker (`wavlm_large` via the s3prl upstream) | **leaks** (rate from the checkpoint config; not inspected) | inert (s3prl WavLM expert sets `encoder.layerdrop = 0.0`) | inert (`mask=False`) |
 
 **The safe claim:** *"the frozen encoder runs with internal dropout active during training and
 disabled at inference — a genuine train/test mismatch."* Not *"all three mechanisms fire."*
@@ -156,21 +156,77 @@ What this means for the claims above:
 - One seed per ablation arm. Seed-to-seed gaps in this project are 0.2-0.6 EER, so the dropout and
   LayerDrop rows are indicative and the masking row is the only large effect.
 
+## Pinned versions (2026-12-01)
+
+Every file and line number in this document refers to these commits. WeSpeaker and SpeechBrain were re-cloned on
+2026-12-01 and every cited line re-checked at the commit shown; s3prl and ESPnet are the commits originally read.
+
+| Toolkit | Repository | Commit | Commit date |
+|---|---|---|---|
+| WeSpeaker | github.com/wenet-e2e/wespeaker | `9fecd6cb4f47475d01761d87c826298dff4ef18c` | 2026-09-22 |
+| SpeechBrain | github.com/speechbrain/speechbrain | `c672b6607d195b1fd2bf6e66c4b1eb281798bc02` | 2026-11-25 |
+| ESPnet | github.com/espnet/espnet | `e7998a89b7c2af97c9fd87d355f742eb7e36d15a` | 2026-11-28 |
+| s3prl | github.com/s3prl/s3prl | `ec8064b5889f81ca460fbe2c094ce576a6f120b7` | 2025-06-13 |
+
+Re-check at the pinned commits (all line numbers still hold):
+
+- **WeSpeaker:** `wespeaker/frontend/s3prl.py:56` (`self.upstream.eval()`, once, in `__init__`); `:71` and `:75`
+  (`requires_grad_(False)`); `:81` (`torch.no_grad()` in forward); `wespeaker/utils/executor.py:25` (`model.train()`);
+  `wespeaker/bin/train.py:124` (`model.add_module("frontend", frontend)`).
+- **SpeechBrain:** `speechbrain/integrations/huggingface/huggingface.py:375-387` (`freeze_model`: `model.eval()` at 385,
+  `requires_grad = False` at 387); `.../wav2vec2.py:154-155` (`torch.no_grad()` if frozen) and `:85,93`
+  (`apply_spec_augment=False` default); `speechbrain/core.py:1015` (`self.modules.train()`). No VoxCeleb recipe uses an SSL
+  encoder (`grep -rli "wavlm\|wav2vec\|hubert" recipes/VoxCeleb` finds nothing); frozen SSL encoders appear in other tasks'
+  recipes (e.g. `recipes/CoVoST/AST/hparams/w2v2_llama3.yaml`, `recipes/LibriSpeech/ASR/transformer/hparams/speechllm_e2e.yaml`).
+
+### New findings at the pinned commits
+
+1. **WeSpeaker already contains the repair for another front-end.** `wespeaker/frontend/w2vbert.py:343` overrides
+   `train()`; for a frozen encoder without LoRA it calls `self.encoder.eval()` ("Frozen mode without LoRA: everything in
+   eval"). The s3prl front-end (`wespeaker/frontend/s3prl.py`) has no such override. The omission is therefore inconsistent
+   inside one toolkit, like ESPnet's `rst_model.py`.
+2. **WeSpeaker's frozen WavLM goes through s3prl's WavLM upstream, so LayerDrop and masking are inert there.**
+   `examples/voxceleb/v2/conf/ecapa_tdnn_WavLM_frozen.yaml` sets `frontend: "s3prl"`, `name: "wavlm_large"`, `frozen: True`;
+   `wespeaker/frontend/s3prl.py` wraps `s3prl.nn.S3PRLUpstream`. In s3prl, `upstream/wavlm/expert.py:42-43` sets
+   `self.model.encoder.layerdrop = 0.0` and `:86` passes `mask=False`. So only dropout leaks, as in ESPnet. **Caveat:**
+   `requirements.txt:26` and `setup.py:38` list `s3prl` unpinned, so an installed version may differ from `ec8064b`.
+3. **Where the per-forward eval re-assertion lives.** It is in `s3prl/nn/upstream.py:378-381`, inside
+   `UpstreamDownstreamModel.forward`, not inside `S3PRLUpstream` (class at line 38), which is the class WeSpeaker wraps.
+   `S3PRLUpstream.__init__` itself leaves its upstream in train mode after a shape probe (lines 124-127: `eval()`, probe,
+   `train()`). So wrapping `S3PRLUpstream` does NOT inherit s3prl's protection; the WeSpeaker verdict stands.
+4. **Dropout rates were not inspected.** The WavLM library default is 0.1 for hidden and attention dropout
+   (`s3prl/upstream/wavlm/WavLM.py:184-185`), but the rates in use come from the checkpoint's own `cfg`
+   (`expert.py` builds `WavLMConfig(checkpoint["cfg"])`), which we did not download. If the checkpoint's rates are zero the
+   dropout leak has no effect.
+
+### What this does to the impact claim
+
+Both toolkits that ship a frozen-WavLM speaker-verification recipe (WeSpeaker, ESPnet) reach WavLM through the s3prl
+upstream, which disables LayerDrop and masking. By our Stage 6 ablation (dropout alone: 6.17 vs all-off 6.05 at 1 s,
+not significant) their expected cost is small. SpeechBrain's Hugging Face path additionally leaks LayerDrop (0.05 for
+WavLM-Base+). The large measured cost applies to a Hugging Face WavLM-Base+ with its default configuration, as in our code.
+Do not claim the toolkits pay it.
+
+## Suggested next check (not done): the reproduced paper's own code
+
+`github.com/slp-lab-research/vam_ecapa` is the public code of the paper we reproduce. A static read of how its head-training
+stage treats the WavLM encoder would say whether our finding applies to that paper's headline number. Not downloaded; needs
+your OK. If you report it, report only what the code shows, at a pinned commit.
+
 ## Limits of this audit
 
 - **Static source analysis only.** No toolkit was installed and instrumented during a real training
   run. A runtime assertion on `self.training` at the encoder layers would be the gold standard if a
   reviewer pushes back.
-- **Commits must be pinned.** ESPnet was read at HEAD `e7998a8` (master, which moves); s3prl at
-  `ec8064b`. Pin these in any citation.
+- **Commits are pinned** (section above). Cite the full hashes; the branches move.
 - **GitHub's code-search API required authentication**, so repo-wide negative claims ("no `train()`
   override exists") come from `grep -rn` over full clones. That is stronger evidence than code
   search, but a user-level override inside an unexamined individual recipe cannot be fully excluded.
   The **library default** is buggy either way.
 - **Only `wavlm_large` was audited** for mechanism neutralisation. HuBERT and wav2vec2 upstreams may
   not zero LayerDrop, in which case the impact would be **larger** than reported here.
-- s3prl's internal `wavlm_large` LayerDrop and masking values **as inherited by WeSpeaker** were not
-  verified. Do not assert them.
+- WeSpeaker's inherited LayerDrop and masking values are now verified through the s3prl WavLM expert (section above),
+  with the unpinned-`s3prl` caveat. The checkpoint's dropout rates are still not inspected.
 
 ## What this changes
 

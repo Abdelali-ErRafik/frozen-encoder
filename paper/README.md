@@ -12,10 +12,11 @@ LaTeX source for the journal submission.
 >
 > | Held claim | Waits for |
 > |---|---|
-> | "holds beyond LibriSpeech" | the two French eval-mode runs (`notebooks/stage5/mohamed/stage5_french_*_wavlmeval.ipynb`) |
+> | "holds beyond LibriSpeech" | the two French eval-mode runs (`notebooks/stage5/mohamed/stage5_french_*_wavlmeval.ipynb`); aggregator ready: `scripts/aggregate_french.py` (rule F1/F2 fixed 2026-12-01) |
 >
-> **Not drafted:** Related work (every citation must be verified against the PDF first) and the Conclusion
-> (written last, no new numbers).
+> **Related work is drafted (2026-12-01).** Citations checked: the reproduced paper was read in full; every other entry was
+> checked against its arXiv record (title, authors, year, venue as the record states it), NOT read in full. See the header of
+> `refs.bib`. Only the Conclusion is not drafted (written last, no new numbers).
 >
 > **Settled by run B (2026-12-01):** the archive HURTS at 1 s in both encoder modes (Q3), and we find NO EVIDENCE
 > that its effect depends on the mode (Q4: +0.16 [-0.65, +1.00] and +0.29 [-0.45, +1.26]; wide intervals). So the

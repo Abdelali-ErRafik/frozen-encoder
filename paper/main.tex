@@ -73,12 +73,9 @@ short utterances \sep reproducibility \sep train/test mismatch
 \section{Introduction}
 \label{sec:intro}
 
-%% TODO(Abdelali): add the citations for (1) and for the short-utterance degradation literature; every
-%% reference below must be checked against the PDF first (see refs.bib).
-
 Speaker verification degrades sharply as test utterances shorten. On our protocol the same system reaches
 \EerMixEvalThreeA\,\% EER on three-second trials and \EerMixEvalOneA\,\% on one-second trials
-(Table~\ref{tab:main}), and a large body of recent work targets this regime. A now-standard recipe for such work
+(Table~\ref{tab:main}), and a large body of work targets this regime \citep{jung2018short,kim2020segment,kye2020meta,chen2020length}. A now-standard recipe for such work
 pairs a frozen self-supervised encoder \citep{chen2022wavlm,yang2021superb} with a trainable speaker backbone
 \citep{desplanques2020ecapa}, on the assumption that the encoder contributes fixed, deterministic features.
 
@@ -113,13 +110,44 @@ and the toolkit audit establishes that the pattern exists, not that it costs the
 \section{Related work}
 \label{sec:related}
 
-%% TODO(Abdellah): NOT drafted on purpose: every citation here must be verified against the PDF first.
-%% Cover, with entries from refs.bib:
-%%  - short-utterance SV: compensation, teacher-student, duration-robust embeddings
-%%  - frozen SSL front-ends for SV (SUPERB-style weighted layer sum)
-%%  - the vector-archive paper being reproduced (kang2026beyond)
-%%  - reproducibility studies in speech; train/test mismatch in other fields
-%% Be explicit that we found NO prior work measuring the cost of encoder mode for SV.
+%% Every reference below was checked (see the header of refs.bib for what "checked" means for each). Statements about a
+%% cited work are limited to what its title and abstract say; only the reproduced paper (kang2026beyond) was read in full.
+
+\paragraph{Short-utterance speaker verification.}
+Accuracy falls when utterances are short, because less phonetic and speaker information is available
+\citep{jung2018short,kim2020segment}. The reproduced paper reports, for a WavLM--ECAPA baseline on VoxCeleb1-O, an EER
+of 2.4\,\% on three-second trials and 18.4\,\% on one-second trials \citep{kang2026beyond}. Proposed remedies include
+teacher--student compensation in the embedding network \citep{jung2018short}, ensemble-based segment aggregation
+\citep{kim2020segment}, meta-learning with long enrolment and short test utterances \citep{kye2020meta}, and
+length- and noise-aware training \citep{chen2020length}. Kang et al.\ instead enrich every frame with a learnable set of
+vectors, the vector archive, inside a Transformer--archive--statistics-pooling block placed between a WavLM encoder and an
+ECAPA-TDNN backbone \citep{kang2026beyond,desplanques2020ecapa}. This is the architecture we reproduce; we call the variant
+without the archive ``no archive''.
+
+\paragraph{Frozen self-supervised encoders.}
+Self-supervised encoders such as WavLM \citep{chen2022wavlm} are a standard front-end for speaker verification, and
+their benefit has been traced to the combination of masked-prediction pre-training, data scale and model size
+\citep{chen2022why}. In the SUPERB benchmark the encoder is frozen and a weighted sum of its layers feeds a small trainable
+head \citep{yang2021superb}; the reproduced paper follows this construction \citep{kang2026beyond}. Its text describes a
+three-stage recipe of initial head training, joint fine-tuning and large-margin fine-tuning, and the model behind its
+headline one-second result is the one trained without the last two stages (its Table~3). The paper does not say in which
+mode the encoder runs during head training; we did not inspect its public code.
+
+\paragraph{Train/test mismatch.}
+A difference between a network's behaviour in training and at test time is a known source of error; for dropout it
+appears as a shift in the variance of a unit, which interacts badly with batch normalisation \citep{li2018disharmony}. In
+self-supervised speech modelling, MCR-Data2vec~2.0 regularises the model-level randomness of Data2vec~2.0 (dropout
+variants and LayerDrop) with a consistency loss during pre-training \citep{yoon2023mcr}. Stochastic depth
+\citep{huang2016stochastic}, LayerDrop \citep{fan2019reducing} and SpecAugment-style masking \citep{park2019specaugment}
+are regularisers for the network being trained. We study a different situation: an encoder that is meant to stay fixed,
+but whose regularisers are accidentally left active while a downstream network learns from its output.
+
+\paragraph{Reproducibility.}
+Reproduction studies and reporting checklists are an established concern in machine learning
+\citep{pineau2020reproducibility}. Our work is a reproduction in that sense: while reproducing a published architecture at
+reduced scale, we found that an implementation detail that is rarely reported, the encoder's mode, changes a measured
+effect. We looked for an earlier measurement of its cost for speaker verification in the papers we read and in two web
+searches and found none; the search was not exhaustive.
 
 %% ===========================================================================
 \section{The train/test mismatch}
@@ -139,7 +167,7 @@ produce five different outputs.
 WavLM-Base+ \texttt{microsoft/wavlm-base-plus} has three stochastic mechanisms, all controlled by its training
 flag in the Hugging Face \texttt{transformers} implementation (inspected in version 5.22.1): dropout with probability 0.1 on
 hidden states, attention weights and the feature projection; LayerDrop, which skips each transformer layer with
-probability 0.05 \citep{fan2020reducing,huang2016deepnetworks}; and time masking in the style of SpecAugment
+probability 0.05 \citep{fan2019reducing,huang2016stochastic}; and time masking in the style of SpecAugment
 \citep{park2019specaugment}, with mask probability 0.05, spans of ten frames and a minimum of two spans per
 utterance. During training the downstream network therefore sees features that are noisy in three ways. At test
 time all three are off.
@@ -290,46 +318,54 @@ are not additional evidence about the size of the effect, since they reuse the s
 \section{Do public toolkits leave frozen encoders in train mode?}
 \label{sec:audit}
 
-A mismatch that only our code had would be a bug report. We therefore read the source of four open-source toolkits
-for how they treat a frozen self-supervised encoder during training. This is a static analysis of cloned
-repositories; we did not instrument a training run.
+A mismatch that only our code had would be a bug report. We therefore read the source of four open-source toolkits for
+how they treat a frozen self-supervised encoder during training: SpeechBrain \citep{ravanelli2021speechbrain}, ESPnet
+\citep{watanabe2018espnet}, WeSpeaker \citep{wang2022wespeaker} and s3prl, the toolkit behind the SUPERB benchmark
+\citep{yang2021superb}. This is a static analysis of the repositories at the commits in Table~\ref{tab:audit}; we did
+not instrument a training run.
 
 \begin{table*}[t]
 \centering
-\caption{Static audit of how four open-source toolkits treat a frozen self-supervised encoder in downstream training.
-``Leaks'' means the mechanism is active in training mode and inactive at test time. s3prl and ESPnet were read at the
-commits named in the text; the others are not yet pinned.}
+\caption{Static audit of how four open-source toolkits treat a frozen self-supervised encoder in downstream training,
+at the commits shown (first 12 characters; full hashes in \texttt{docs/report/audit/TOOLKIT\_AUDIT.md}).
+``Frozen encoder'' is the mode it is left in while the downstream model trains. ``Leaks'' means the mechanism is active
+in training mode and inactive at test time; ``off (upstream)'' means the s3prl WavLM wrapper, which WeSpeaker and ESPnet use
+for WavLM-Large, disables it. SpeechBrain's row is its Hugging Face frozen-SSL path; it uses frozen encoders in ASR and
+translation recipes but ships no VoxCeleb recipe with one.}
 \label{tab:audit}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{l l l l l l}
 \toprule
-Toolkit & Frozen encoder in training & Dropout & LayerDrop & Time masking & Frozen-WavLM speaker-verification recipe \\
+Toolkit (commit) & Frozen encoder & Dropout & LayerDrop & Masking & Frozen-WavLM SV recipe \\
 \midrule
-WeSpeaker & left in train mode & leaks & not verified & not verified & yes (WavLM + ECAPA-TDNN, VoxCeleb) \\
-ESPnet, with the s3prl WavLM upstream & left in train mode & leaks & off in the upstream & off in the upstream & yes (VoxCeleb) \\
-SpeechBrain, frozen-SSL path & left in train mode & leaks & leaks & off by default & none shipped (ASR, emotion recipes) \\
-s3prl & kept in eval mode & --- & --- & --- & n/a \\
+WeSpeaker (\texttt{9fecd6cb4f47}) & train mode & leaks & off (upstream) & off (upstream) & yes (VoxCeleb) \\
+ESPnet (\texttt{e7998a89b7c2}) & train mode & leaks & off (upstream) & off (upstream) & yes (VoxCeleb) \\
+SpeechBrain (\texttt{c672b6607d19}) & train mode & leaks & leaks & off by default & none for VoxCeleb \\
+s3prl (\texttt{ec8064b5889f}) & eval mode & --- & --- & --- & n/a \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table*}
 
-The pattern is the same in the three toolkits that leave the encoder in training mode: the encoder is put in
-evaluation mode once, when it is built or frozen; freezing disables gradients; and a later per-epoch \texttt{train()} on the
-enclosing model resets the flag. s3prl keeps non-trainable upstreams in evaluation mode, re-asserts it on every
-forward call and zeroes the upstream's LayerDrop and masking, which shows that a correct implementation is easy.
-ESPnet already uses the repair of Section~\ref{sec:mismatch} elsewhere in its own code base (a \texttt{train()}
-override that keeps a teacher model in evaluation mode), so the omission in its speech front-end looks like an oversight.
+The pattern is the same in the three toolkits that leave the encoder in training mode: the encoder is put in evaluation
+mode once, when it is built or frozen; freezing disables gradients; and a later per-epoch \texttt{train()} on the enclosing
+model resets the flag. s3prl's own training code keeps a non-trainable upstream in evaluation mode, and its reference
+downstream wrapper re-asserts this on every forward call. Two of the toolkits already contain the repair of
+Section~\ref{sec:mismatch} elsewhere in their own code: ESPnet in a model that keeps a teacher in evaluation mode, and
+WeSpeaker in its W2V-BERT front-end, whose \texttt{train()} override keeps a frozen encoder in evaluation mode, while its
+s3prl front-end has no such override. The omission therefore looks like an oversight.
 
-The audit must be read together with Table~\ref{tab:ablation}. Dropout is the one mechanism that every affected
-toolkit leaks, and in our ablation it costs nothing measurable. The mechanisms that did cost accuracy, LayerDrop and
-time masking, are those the audited upstreams mostly disable: ESPnet's WavLM upstream sets LayerDrop to zero and
-turns masking off, and SpeechBrain turns masking off by default. We therefore \emph{do not} claim that the toolkits we
-audited pay the cost we measured. The cost we measured applies to a Hugging Face WavLM-Base+ with its default
-configuration, which is how our own code was built. Whether WeSpeaker's inherited configuration leaks LayerDrop or
-masking we did not verify, and only the large WavLM upstream was checked for how each toolkit neutralises the
-mechanisms.
-%% TODO(team): pin the WeSpeaker and SpeechBrain commits (the s3prl and ESPnet ones are ec8064b and e7998a8); the audit
-%% write-up is docs/report/audit/TOOLKIT_AUDIT.md. A runtime assertion on the encoder's training flag during one
-%% real recipe would turn this section from "read the source" into "observed", and is the strongest follow-up.
+The audit must be read together with Table~\ref{tab:ablation}. Dropout is the one mechanism that all three leak, and in
+our ablation it costs nothing measurable; its rate in these toolkits is set by the checkpoint's configuration, which we
+did not inspect (the library default is 0.1 for hidden and attention dropout). The mechanisms that did cost accuracy,
+LayerDrop and time masking, are those the audited paths mostly disable. The s3prl WavLM upstream, which both WeSpeaker and
+ESPnet use for WavLM-Large, sets LayerDrop to zero and turns masking off; SpeechBrain's Hugging Face path turns masking off
+by default but leaks LayerDrop at the checkpoint's rate (0.05 for WavLM-Base+). We therefore \emph{do not} claim that the
+toolkits pay the cost we measured. By our ablation the two toolkits with frozen-WavLM speaker-verification recipes should
+pay little, and the cost we measured applies to a Hugging Face WavLM-Base+ with its default configuration, which is how our
+own code was built. Two further limits: WeSpeaker lists s3prl as an unpinned requirement, so an installed version may differ
+from the commit we read, and only the WavLM-Large path of the s3prl upstream was checked.
+%% TODO(team): a runtime assertion on the encoder's training flag during one real recipe would turn this section from
+%% "read the source" into "observed", and is the strongest follow-up.
 
 %% ===========================================================================
 \section{Discussion}
@@ -378,8 +414,8 @@ hypothesis.
         mechanisms are neutralised, and a user-level override inside an individual recipe cannot be excluded.
   \item \textbf{No claim about the original architecture at scale.} In our reduced reproduction the archive does not help
         at one second in either encoder mode; the original authors trained on far more data.
-  \item Our literature search found no earlier measurement of this cost for speaker verification, but it was not
-        exhaustive.
+  \item We looked for an earlier measurement of this cost in the speaker-verification papers we read and in two web
+        searches and found none; the search was not exhaustive.
 \end{itemize}
 
 %% ===========================================================================
