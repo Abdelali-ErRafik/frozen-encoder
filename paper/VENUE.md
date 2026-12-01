@@ -16,7 +16,8 @@ A **reproducibility and methodology finding**, measured carefully:
   +0.74* mismatched) and there is NO EVIDENCE its effect depends on the mode (interaction +0.16 [-0.65, +1.00], +0.29 [-0.45, +1.26];
   wide intervals). So the mismatch visibly confounds the feature-completion comparison but not the archive one. Do not claim a "reversal".
 - A mechanism ablation (one seed): dropout alone costs nothing measurable, LayerDrop alone +0.79*, time masking
-  alone +2.54* at 1 s (worse than everything on; the pre-registered verdict is UNCLEAR).
+  alone +2.54* at 1 s (worse than everything on; the pre-registered verdict is UNCLEAR). Repeated on seed 4321: +0.85*
+  vs all-off, NOT worse than everything on (-0.38 n.s.) -> the damage replicates, the excess does not; the size is seed-dependent.
 
 What we do **not** have: VoxCeleb-scale experiments, a new method, or results on more than one
 corpus.

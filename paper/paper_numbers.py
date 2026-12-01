@@ -197,19 +197,42 @@ def build(found, B):
     # ---- run 6 (second seed of the masking arm): only a placeholder until the file exists --------------------
     d6 = load(FILES["mask2"])
     M.put("MaskSecondSeed", PEND if d6 is None else f"{d6['eer']['1.0']['eer']:.2f}")
+    rows2 = []
+    on2, off2 = found.get(("off", "train", 4321)), found.get(("off", "eval", 4321))
+    if d6 is not None and on2 and off2:
+        e3 = lambda d: " & ".join(f"{d['eer'][t]['eer']:.2f}" for t in DURS)
+        gap2 = on2["eer"]["1.0"]["eer"] - off2["eer"]["1.0"]["eer"]
+        vo = diff("m2off", d6["scores"]["1.0"], d6["eer"]["1.0"]["eer"], "m2OFF", off2["scores"]["1.0"],
+                  off2["eer"]["1.0"]["eer"])
+        vn = diff("m2on", d6["scores"]["1.0"], d6["eer"]["1.0"]["eer"], "m2ON", on2["scores"]["1.0"],
+                  on2["eer"]["1.0"]["eer"])
+        share2 = 100 * (d6["eer"]["1.0"]["eer"] - off2["eer"]["1.0"]["eer"]) / gap2
+        M.put("MaskSeedTwoOff", sg(vo[0]))
+        M.put("MaskSeedTwoOffci", ci(vo[1], vo[2]))
+        M.put("MaskSeedTwoOn", sg(vn[0]))
+        M.put("MaskSeedTwoOnci", ci(vn[1], vn[2]))
+        M.put("MaskSeedTwoShare", f"{share2:.0f}")
+        M.put("MaskSeedTwoGap", f"{gap2:.2f}")
+        rows2 = [f"all on (train mode), seed 4321 & {e3(on2)} & & \\\\",
+                 f"time masking only, seed 4321 & {e3(d6)} & ${vo[0]:+.2f}${star(vo[1], vo[2])} "
+                 f"[{vo[1]:+.2f}, {vo[2]:+.2f}] & {share2:.0f}\\,\\% \\\\",
+                 f"all off (eval mode), seed 4321 & {e3(off2)} & & \\\\"]
 
     for name, (T, pct) in mask_fractions().items():
         M.put(f"MaskFrames{name}", str(T))
         M.put(f"MaskFrac{name}", f"{pct:.0f}")
-    return M, table_ablation("\n".join(rows)), table_completion(comp_rows)
+    return M, table_ablation("\n".join(rows), "\n".join(rows2)), table_completion(comp_rows)
 
 
-def table_ablation(body):
+def table_ablation(body, body2=""):
+    if body2:
+        body = body + "\n" + r"\midrule" + "\n" + body2
     return rf"""\begin{{table*}}[t]
 \centering
 \caption{{Which part of WavLM's training mode costs accuracy? The encoder is frozen throughout; only the named
-stochastic mechanism is left active during training (mixed 1--3\,s recipe, no archive, seed 1234, one run per row).
-The difference column compares each row with ``all off'' at 1\,s (paired bootstrap, 95\,\% interval);
+stochastic mechanism is left active during training (mixed 1--3\,s recipe, no archive, seed 1234, one run per row;
+the lower block repeats the time-masking arm on seed 4321 against that seed's own all-on and all-off runs).
+The difference column compares each row with ``all off'' of the same seed at 1\,s (paired bootstrap, 95\,\% interval);
 \textsuperscript{{*}} marks intervals excluding zero. ``Share'' is the row's 1\,s excess over ``all off'' divided by the
 all-on excess; shares need not sum to 100\,\% because the mechanisms can interact.}}
 \label{{tab:ablation}}

@@ -5,5 +5,9 @@
   "layerdrop": "PART CAUSE",
   "mask": "UNCLEAR"
  },
- "R3": "PENDING"
+ "R3": {
+  "damage": "REPLICATES",
+  "exceeds_all_on": "NOT REPLICATED",
+  "R2_seed4321": "MAIN CAUSE"
+ }
 }

@@ -40,4 +40,14 @@ One seed per part. Shares are point estimates and do not have to add up to 100 %
 
 ## R3: does the time-masking result replicate? (run 6, training seed 4321)
 
-Run 6 result not here yet (`results/stage6/results_mixed_novam_onlymask_seed4321.json`).
+| seed 4321 | 1 s | 2 s | 3 s |
+|---|---:|---:|---:|
+| all on (WavLM train mode) | 7.51 | 2.65 | 1.92 |
+| only time masking | 7.14 | 2.85 | 2.11 |
+| all off (the fix) | 6.29 | 2.36 | 1.70 |
+
+- masking only minus all off (1 s): +0.85* [+0.35, +1.59]
+- masking only minus all on (1 s): -0.38 [-1.08, +0.25]
+- share of the seed-4321 gap (1.23 points): 69 %
+
+**R3 damage vs all off: REPLICATES.  R3 worse than all on: NOT REPLICATED.  R2 verdict at seed 4321: MAIN CAUSE.**

@@ -2,17 +2,16 @@
 
 LaTeX source for the journal submission.
 
-> ## PARTLY UNBLOCKED (2026-11-30): first draft written, two claims still held
+> ## PARTLY UNBLOCKED (2026-11-30): first draft written, one claim still held
 >
 > **Drafted in `main.tex`:** abstract, introduction, the mismatch, setup, results (mixed recipe, direct
 > recipe, mechanism ablation, feature completion, archive), the toolkit audit, discussion, limitations.
 > Every number in the prose is a macro from `numbers.tex`, generated from the result JSONs.
 >
-> **Deliberately NOT claimed yet** (each has a `TODO` in `main.tex` saying where it goes). Run B is IN (Stage 5 complete):
+> **Deliberately NOT claimed yet** (each has a `TODO` in `main.tex` saying where it goes). Run B and run 6 are IN (Stage 5 complete; masking arm repeated):
 >
 > | Held claim | Waits for |
 > |---|---|
-> | "time masking is the mechanism" | run 6: masking-only arm, training seed 4321 (`notebooks/stage6/abdelali/stage6_mixed_novam_onlymask_seed4321.ipynb`) |
 > | "holds beyond LibriSpeech" | the two French eval-mode runs (`notebooks/stage5/mohamed/stage5_french_*_wavlmeval.ipynb`) |
 >
 > **Not drafted:** Related work (every citation must be verified against the PDF first) and the Conclusion
@@ -21,6 +20,10 @@ LaTeX source for the journal submission.
 > **Settled by run B (2026-12-01):** the archive HURTS at 1 s in both encoder modes (Q3), and we find NO EVIDENCE
 > that its effect depends on the mode (Q4: +0.16 [-0.65, +1.00] and +0.29 [-0.45, +1.26]; wide intervals). So the
 > archive comparison shows no mismatch-driven change; the feature-completion comparison does.
+>
+> **Settled by run 6 (2026-12-01):** time masking alone costs accuracy on BOTH seeds (+2.54*, +0.85* vs all-off), so
+> the damage replicates; the seed-1234 excess over all-on (+0.74*) did NOT replicate (seed 4321: -0.38 [-1.08, +0.25]).
+> Its size varies a lot between seeds, so quote no share of the gap. Dropout and LayerDrop have one seed only.
 >
 > **Corrections to earlier notes:** the archive effect does NOT "reverse" with the encoder mode; the one-second
 > direct-recipe fix (-2.96*) is ONE matched pair, because no seed-4321 train-mode baseline exists.

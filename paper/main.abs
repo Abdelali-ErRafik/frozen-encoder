@@ -6,8 +6,8 @@ at test time. On LibriSpeech \texttt{train-clean-100} (211 training speakers, 40
 encoder in evaluation mode lowers the one-second equal error rate (EER) from \EerMixTrainOneA\,\% to
 \EerMixEvalOneA\,\% and from \EerMixTrainOneB\,\% to \EerMixEvalOneB\,\% for two training seeds, and from
 \EerDirTrain\,\% to \EerDirEvalA\,\% in a direct WavLM--ECAPA recipe trained on one-second crops (one matched pair).
-In a single-seed ablation, leaving dropout alone active costs no measurable accuracy, whereas leaving time masking
-or LayerDrop active does. The mismatch changes a method comparison: a feature-completion module appears to lower the
+In an ablation, leaving dropout alone active costs no measurable accuracy (one seed), whereas leaving time masking
+alone active costs accuracy on both seeds tested and LayerDrop alone on the one seed tested. The mismatch changes a method comparison: a feature-completion module appears to lower the
 one-second EER by \CompOldGain\ points against a baseline trained in the mismatched mode, but by only \CompGainA\
 and \CompGainB\ points (intervals including zero) against baselines trained correctly. A static audit of four
 open-source toolkits finds the same pattern in three of them, although which mechanisms leak differs from toolkit

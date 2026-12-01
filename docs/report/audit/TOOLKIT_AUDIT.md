@@ -149,9 +149,10 @@ What this means for the claims above:
   least two masked spans however short the clip: about 37 % of frames at 1 s, 19 % at 2 s and
   13 % at 3 s (computed with transformers 5.22.1 `_compute_mask_indices`, 300 draws each). This
   is consistent with the larger cost we saw in the 1-s-only recipe, but that recipe also differs in architecture, so this is a hypothesis and not a controlled dose-response.
-- **The parts are not additive.** Masking alone (8.59) is worse than everything on (7.85), so the
-  other mechanisms seem to soften it, or the single-seed gap is large. The pre-registered rule
-  returns UNCLEAR for masking; do not relabel it "main cause".
+- **The parts are not additive, and the masking size is seed-dependent.** Masking alone (8.59) was worse than everything on
+  (7.85) on seed 1234 (rule: UNCLEAR). Repeated on seed 4321 it gave 7.14 vs all-off 6.29 (+0.85* [+0.35, +1.59]) and was NOT
+  worse than everything on (7.51; -0.38 [-1.08, +0.25]; rule: MAIN CAUSE on that seed). The damage replicates; the excess over
+  all-on does not, and the size varies (+2.54 vs +0.85). Quote no share of the gap for masking.
 - One seed per ablation arm. Seed-to-seed gaps in this project are 0.2-0.6 EER, so the dropout and
   LayerDrop rows are indicative and the masking row is the only large effect.
 

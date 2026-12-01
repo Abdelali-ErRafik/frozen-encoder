@@ -5,7 +5,7 @@
 %%
 %% STATUS (2026-11-30): FIRST DRAFT of every section that does not depend on a pending run.
 %%   Still pending, so deliberately NOT claimed anywhere below:
-%%     - run 6   masking-only arm on a second training seed   (decides how strongly to say "masking")
+%%     (run 6, masking-only arm on a second seed, is IN: the damage replicates, the excess over all-on does not)
 %%     (run B, archive on / train mode / seed 4321, is IN: Stage 5 is complete, Q3 HURTS, Q4 NO)
 %%     - French / MLS eval-mode runs                          (the only second-corpus evidence)
 %%     - a matched seed-4321 TRAIN-mode baseline for the one-second direct recipe (it has one matched pair only)
@@ -54,8 +54,8 @@ at test time. On LibriSpeech \texttt{train-clean-100} (211 training speakers, 40
 encoder in evaluation mode lowers the one-second equal error rate (EER) from \EerMixTrainOneA\,\% to
 \EerMixEvalOneA\,\% and from \EerMixTrainOneB\,\% to \EerMixEvalOneB\,\% for two training seeds, and from
 \EerDirTrain\,\% to \EerDirEvalA\,\% in a direct WavLM--ECAPA recipe trained on one-second crops (one matched pair).
-In a single-seed ablation, leaving dropout alone active costs no measurable accuracy, whereas leaving time masking
-or LayerDrop active does. The mismatch changes a method comparison: a feature-completion module appears to lower the
+In an ablation, leaving dropout alone active costs no measurable accuracy (one seed), whereas leaving time masking
+alone active costs accuracy on both seeds tested and LayerDrop alone on the one seed tested. The mismatch changes a method comparison: a feature-completion module appears to lower the
 one-second EER by \CompOldGain\ points against a baseline trained in the mismatched mode, but by only \CompGainA\
 and \CompGainB\ points (intervals including zero) against baselines trained correctly. A static audit of four
 open-source toolkits finds the same pattern in three of them, although which mechanisms leak differs from toolkit
@@ -95,8 +95,9 @@ This paper measures what that costs and what it changes. Our contributions are:
         bootstrap intervals: repairing it changes the one-second EER by \FixMixOneA\ and \FixMixOneB\ points on
         two training seeds in a mixed-length recipe, and by \FixDirOne\ points in a recipe trained on one-second
         crops (one matched pair).
-  \item We separate the encoder's three stochastic mechanisms in a single-seed ablation. Dropout alone costs no
-        measurable accuracy; LayerDrop and time masking do.
+  \item We separate the encoder's three stochastic mechanisms in an ablation (one seed per arm; the time-masking
+        arm repeated on a second seed). Dropout alone costs no measurable accuracy; time masking and LayerDrop do,
+        and time masking's cost is the larger but varies between seeds.
   \item We show that the mismatch confounds a method comparison. A feature-completion module's apparent gain at one
         second is \CompOldGain\ points against a baseline trained in the mismatched mode, and is not
         distinguishable from zero against a baseline trained correctly on either of two seeds.
@@ -239,12 +240,21 @@ LayerDrop active gives \AblLayerEer\,\%, \AblLayerOff\ points from the repaired 
 repaired recipe (\AblMaskOffci) and \AblMaskOn\ points relative to leaving everything active (\AblMaskOnci). That
 is worse than the fully mismatched setting, so the mechanisms do not simply add: the share of the gap is
 \AblMaskShare\,\%, and under our decision rule, fixed before the run, the verdict for time masking is ``unclear'', not ``main cause''.
-We read the ablation as follows: dropout is not responsible for the cost; LayerDrop and time masking each contribute,
-and time masking has the largest isolated effect. We have one run per arm and a seed-to-seed gap of several tenths of
-an EER point, so the ordering of LayerDrop and masking, and the interaction between them, should be treated as
-provisional.
-%% TODO(Abdelali): when run 6 (masking arm, seed 4321) is in, add one sentence with \MaskSecondSeed and the R3 verdict
-%% from results/stage6/STAGE6_RESULTS.md. Do not change the wording above before then.
+The time-masking arm was repeated on seed 4321, against that seed's own all-active and all-disabled runs
+(\EerMixTrainOneB\,\% and \EerMixEvalOneB\,\%; lower block of Table~\ref{tab:ablation}). Masking alone gives
+\MaskSecondSeed\,\% at one second, \MaskSeedTwoOff\ points from the repaired recipe (\MaskSeedTwoOffci), so the damage
+replicates, and by our rule it is a ``main cause'' on this seed: it accounts for \MaskSeedTwoShare\,\% of the
+seed-4321 gap of \MaskSeedTwoGap\ points and is not significantly different from leaving everything active
+(\MaskSeedTwoOn\ points, \MaskSeedTwoOnci). What did not replicate is the excess over the all-active setting seen on seed 1234, so
+we attribute that excess to seed variation or to an interaction with the other mechanisms and do not treat it as a
+finding. The size of masking's isolated cost differs a lot between seeds (\AblMaskOff\ and \MaskSeedTwoOff\ points),
+considerably more than the seed-to-seed differences of the all-active and all-disabled runs, so we do not quote a
+share of the gap for it.
+
+We read the ablation as follows: dropout is not responsible for the cost; time masking costs accuracy on both seeds
+and has the largest isolated effect on seed 1234, the only seed on which all three arms were run, but we cannot say
+how much of the gap it explains; LayerDrop also contributes, on the one seed where we tested it. The dropout and LayerDrop arms have one run each, so their sizes,
+and the interaction between the three mechanisms, should be treated as provisional.
 
 \subsection{What the mismatch does to two architectural comparisons}
 \input{tab_completion}
@@ -345,7 +355,7 @@ The cost is largest on the shortest trials in both recipes. The minimum number o
 reason (Section~\ref{sec:mismatch}), but we did not isolate crop length from architecture, so we offer it as a
 hypothesis.
 
-%% TODO(team): after run 6 and the French runs, say here what holds and what does not. Do not add claims
+%% TODO(team): after the French runs, say here what holds and what does not. Do not add claims
 %% about masking as THE mechanism before then.
 
 %% ===========================================================================
@@ -357,7 +367,7 @@ hypothesis.
         100 hours, 211 training speakers, 12 epochs, one GPU. Absolute EERs are not comparable with published
         large-scale numbers, and we have not shown that the effect exists at VoxCeleb scale.
   \item \textbf{Few seeds.} The mixed-recipe comparison has two matched seeds. The mechanism ablation has one run
-        per arm. The direct one-second recipe has one matched pair. The seed-to-seed gap in this project is a
+        per arm, except that the time-masking arm was repeated on a second seed. The direct one-second recipe has one matched pair. The seed-to-seed gap in this project is a
         sizeable fraction of some effects we report.
   \item \textbf{Intervals cover trials, not training.} The bootstrap resamples trials; it does not capture
         variability from initialisation and batch order.
@@ -376,7 +386,7 @@ hypothesis.
 \section{Conclusion}
 \label{sec:conclusion}
 
-%% TODO(Abdelali): three or four sentences, no new numbers. Write it LAST, after run 6 and the French runs.
+%% TODO(Abdelali): three or four sentences, no new numbers. Write it LAST, after the French runs.
 
 %% ===========================================================================
 \section*{Declaration of competing interest}

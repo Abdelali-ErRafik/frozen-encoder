@@ -1,8 +1,9 @@
 \begin{table*}[t]
 \centering
 \caption{Which part of WavLM's training mode costs accuracy? The encoder is frozen throughout; only the named
-stochastic mechanism is left active during training (mixed 1--3\,s recipe, no archive, seed 1234, one run per row).
-The difference column compares each row with ``all off'' at 1\,s (paired bootstrap, 95\,\% interval);
+stochastic mechanism is left active during training (mixed 1--3\,s recipe, no archive, seed 1234, one run per row;
+the lower block repeats the time-masking arm on seed 4321 against that seed's own all-on and all-off runs).
+The difference column compares each row with ``all off'' of the same seed at 1\,s (paired bootstrap, 95\,\% interval);
 \textsuperscript{*} marks intervals excluding zero. ``Share'' is the row's 1\,s excess over ``all off'' divided by the
 all-on excess; shares need not sum to 100\,\% because the mechanisms can interact.}
 \label{tab:ablation}
@@ -17,6 +18,10 @@ dropout only & 6.17 & 2.31 & 1.62 & $+0.12$ [-0.35, +0.78] & 7\,\% \\
 LayerDrop only & 6.84 & 2.58 & 2.15 & $+0.79$\textsuperscript{*} [+0.19, +1.29] & 44\,\% \\
 time masking only & 8.59 & 3.73 & 2.65 & $+2.54$\textsuperscript{*} [+1.93, +3.25] & 141\,\% \\
 all off (eval mode) & 6.05 & 2.50 & 1.72 & & \\
+\midrule
+all on (train mode), seed 4321 & 7.51 & 2.65 & 1.92 & & \\
+time masking only, seed 4321 & 7.14 & 2.85 & 2.11 & $+0.85$\textsuperscript{*} [+0.35, +1.59] & 69\,\% \\
+all off (eval mode), seed 4321 & 6.29 & 2.36 & 1.70 & & \\
 \bottomrule
 \end{tabular}
 \end{table*}
