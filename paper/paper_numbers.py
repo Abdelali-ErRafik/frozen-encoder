@@ -103,11 +103,23 @@ def build(found, B):
                 pt, lo, hi = B.diff(a, b, te, found)
                 M.put(f"ArchEval{dn}{tag}", sg(pt))
                 M.put(f"ArchEval{dn}{tag}ci", ci(lo, hi))
-    a, b = ("on", "train", 1234), ("off", "train", 1234)
-    if a in found and b in found:
-        pt, lo, hi = B.diff(a, b, "1.0", found)
-        M.put("ArchTrainOneA", sg(pt))
-        M.put("ArchTrainOneAci", ci(lo, hi))
+    for tag, seed in (("A", 1234), ("B", 4321)):
+        for te, dn in DNAME.items():
+            a, b = ("on", "train", seed), ("off", "train", seed)
+            if a in found and b in found:
+                pt, lo, hi = B.diff(a, b, te, found)
+                M.put(f"ArchTrain{dn}{tag}", sg(pt))
+                M.put(f"ArchTrain{dn}{tag}ci", ci(lo, hi))
+        # Q4: is the archive's effect different in the two encoder modes? (double difference at 1 s)
+        cells = [(arch, mode, seed) for mode in ("eval", "train") for arch in ("on", "off")]
+        if all(c in found for c in cells):
+            e = {c: B.eers((c, "1.0"), found[c]["scores"]["1.0"]) for c in cells}
+            pe = {c: found[c]["eer"]["1.0"]["eer"] for c in cells}
+            d = (e[cells[0]] - e[cells[1]]) - (e[cells[2]] - e[cells[3]])
+            pt = (pe[cells[0]] - pe[cells[1]]) - (pe[cells[2]] - pe[cells[3]])
+            lo, hi = np.percentile(d, [2.5, 97.5])
+            M.put(f"ArchDouble{tag}", sg(pt))
+            M.put(f"ArchDouble{tag}ci", ci(lo, hi))
 
     cache = {}
 

@@ -2,25 +2,27 @@
 
 LaTeX source for the journal submission.
 
-> ## PARTLY UNBLOCKED (2026-11-30): first draft written, three claims still held
+> ## PARTLY UNBLOCKED (2026-11-30): first draft written, two claims still held
 >
 > **Drafted in `main.tex`:** abstract, introduction, the mismatch, setup, results (mixed recipe, direct
 > recipe, mechanism ablation, feature completion, archive), the toolkit audit, discussion, limitations.
 > Every number in the prose is a macro from `numbers.tex`, generated from the result JSONs.
 >
-> **Deliberately NOT claimed yet** (each has a `TODO` in `main.tex` saying where it goes):
+> **Deliberately NOT claimed yet** (each has a `TODO` in `main.tex` saying where it goes). Run B is IN (Stage 5 complete):
 >
 > | Held claim | Waits for |
 > |---|---|
 > | "time masking is the mechanism" | run 6: masking-only arm, training seed 4321 (`notebooks/stage6/abdelali/stage6_mixed_novam_onlymask_seed4321.ipynb`) |
-> | anything about whether the archive's effect depends on the encoder mode | run B: `notebooks/stage5/ahmed/stage5_mixed_vam_seed4321.ipynb` |
 > | "holds beyond LibriSpeech" | the two French eval-mode runs (`notebooks/stage5/mohamed/stage5_french_*_wavlmeval.ipynb`) |
 >
 > **Not drafted:** Related work (every citation must be verified against the PDF first) and the Conclusion
 > (written last, no new numbers).
 >
-> **Corrections to earlier notes:** the archive effect does NOT "reverse" with the encoder mode in our data
-> (train mode +0.50 n.s., eval mode +0.66* / +1.03*, interaction +0.16 [-0.65, +1.00]); the one-second
+> **Settled by run B (2026-12-01):** the archive HURTS at 1 s in both encoder modes (Q3), and we find NO EVIDENCE
+> that its effect depends on the mode (Q4: +0.16 [-0.65, +1.00] and +0.29 [-0.45, +1.26]; wide intervals). So the
+> archive comparison shows no mismatch-driven change; the feature-completion comparison does.
+>
+> **Corrections to earlier notes:** the archive effect does NOT "reverse" with the encoder mode; the one-second
 > direct-recipe fix (-2.96*) is ONE matched pair, because no seed-4321 train-mode baseline exists.
 
 ## Build

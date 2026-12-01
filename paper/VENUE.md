@@ -12,9 +12,9 @@ A **reproducibility and methodology finding**, measured carefully:
   points against a baseline trained under the mismatch, but the difference is -0.19 and +0.09 (intervals include zero)
   against baselines trained correctly, on two seeds. This is the part with real scientific value: the bug is not merely
   untidy, it changes what you would conclude about a method.
-- **Not claimed:** that the vector archive's effect reverses with the encoder mode. Under the fix the archive hurts
-  at 1 s on both seeds (+0.66*, +1.03*), but in train mode it is also worse (+0.50, n.s.) and the mode-by-archive
-  interaction is +0.16 [-0.65, +1.00] on seed 1234; the seed-4321 train-mode run (run B) is still outstanding.
+- **Archive, settled by run B:** the vector archive hurts at 1 s in both encoder modes (+0.66*, +1.03* repaired; +0.50 n.s.,
+  +0.74* mismatched) and there is NO EVIDENCE its effect depends on the mode (interaction +0.16 [-0.65, +1.00], +0.29 [-0.45, +1.26];
+  wide intervals). So the mismatch visibly confounds the feature-completion comparison but not the archive one. Do not claim a "reversal".
 - A mechanism ablation (one seed): dropout alone costs nothing measurable, LayerDrop alone +0.79*, time masking
   alone +2.54* at 1 s (worse than everything on; the pre-registered verdict is UNCLEAR).
 
