@@ -34,7 +34,6 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import build_stage5_colab as bc  # noqa: E402
 import build_stage5_notebooks as b5  # noqa: E402
 import build_stage6_notebooks as b6  # noqa: E402
 
@@ -271,27 +270,7 @@ def make_maskmin(master, rid, person, o, what, hours):
     return nb
 
 
-# ---- Colab copies for the Team-master based runs (mixed, mask-min) ----------------------------------------------------
-def make_colab(kaggle_nb, rid, person, kind, o, what, hours):
-    nb = copy.deepcopy(kaggle_nb)
-    cells = nb["cells"]
-    for c in cells:
-        if c["cell_type"] == "code":
-            _set(c, _src(c).replace("/kaggle/input", bc.IN_DIR).replace("/kaggle/working", bc.WORK_DIR))
-    lines = _src(cells[0]).splitlines()
-    k = 0
-    while k < len(lines) and (lines[k].startswith(">") or not lines[k].strip()):
-        k += 1
-    rn = run_name(kind, o)
-    b = [f"> **Stage 7, run {rid}, Google Colab copy, preset for {PEOPLE[person]}:** {what}.",
-         f"> Training seed **{o['TRAIN_SEED']}**; the exam (split and trials) still uses seed 1234.",
-         "> **Runtime -> Change runtime type -> T4 GPU.** Then **Runtime -> Run all**, and keep this tab open.",
-         f"> About {hours} hours after a 15-minute download. `results_{rn}.json` is copied to Google Drive and downloaded at the end.",
-         "> Check the log: fingerprints `5d7e7a109892` and `d3cf7dfe856e`.", ""]
-    _set(cells[0], "\n".join(b) + "\n" + "\n".join(lines[k:]))
-    cells.insert(1, bc.code_cell(bc.SETUP))
-    cells.append(bc.code_cell(bc.FINISH))
-    return nb
+# (No Google Colab copies: Stage 7 is Kaggle only, by decision of 2026-12-02.)
 
 
 def readme():
@@ -314,7 +293,7 @@ def readme():
         "French runs download Multilingual LibriSpeech themselves; check `40dfe87c`, `57f3e851`, `2e910b41`, `78209069`. "
         "Put each `.json` in `results/stage7/` (French in `results/stage7/french/`) and run "
         "`python scripts/aggregate_stage7.py`.", "",
-        "Runs 1, 2, 6 and 7 have a Google Colab copy (`colab_...`). The direct and French notebooks are Kaggle only.", ""])
+        "All Stage 7 notebooks are Kaggle only (there are no Google Colab copies).", ""])
 
 
 def main():
@@ -333,9 +312,6 @@ def main():
         name = file_name(rid, kind, o)
         (d / name).write_text(json.dumps(nb, indent=1, ensure_ascii=False), encoding="utf-8")
         print("wrote", (d / name).relative_to(ROOT))
-        if kind in ("mixed", "maskmin"):
-            col = make_colab(nb, rid, person, kind, o, what, hours)
-            (d / ("colab_" + name)).write_text(json.dumps(col, indent=1, ensure_ascii=False), encoding="utf-8")
     (OUT / "README.md").write_text(readme(), encoding="utf-8")
     print("wrote", (OUT / "README.md").relative_to(ROOT))
 

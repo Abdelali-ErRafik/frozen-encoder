@@ -78,13 +78,7 @@ def builder_checks(built):
         path = b7.OUT / person / b7.file_name(rid, kind, o)
         ok = path.exists() and path.read_text(encoding="utf-8") == json.dumps(nb, indent=1, ensure_ascii=False)
         chk(f"run {rid}: the notebook on disk is what the builder writes today", ok)
-        if kind in ("mixed", "maskmin"):
-            cp = b7.OUT / person / ("colab_" + b7.file_name(rid, kind, o))
-            col = b7.make_colab(nb, rid, person, kind, o, what, hours)
-            chk(f"run {rid}: the Colab copy on disk is what the builder writes today",
-                cp.exists() and cp.read_text(encoding="utf-8") == json.dumps(col, indent=1, ensure_ascii=False))
-            chk(f"run {rid}: no /kaggle path left in the Colab copy",
-                all("/kaggle" not in src(c) for c in col["cells"] if c["cell_type"] == "code"))
+    chk("Stage 7 is Kaggle only: no Colab copy on disk", not list(b7.OUT.rglob("colab_*")))
 
 
 def direct_french_checks(built):

@@ -24,8 +24,8 @@ The mismatch itself, in a minute on a CPU (uses the real WavLM-Base+, which it d
 ## Level 2: retrain the models (GPU)
 
 Every result file was produced by one Kaggle notebook (GPU **T4**, Internet **on**). `notebooks/<stage>/README.md` lists, for each
-run, the notebook, the person, the time and the result file it writes. Colab copies (`colab_*.ipynb`) exist for the runs that
-were assigned to people without Kaggle hours.
+run, the notebook, the person, the time and the result file it writes. Colab copies (`colab_*.ipynb`) exist for some runs of the
+earlier stages that were assigned to people without Kaggle hours; **Stages 7 and 8 are Kaggle only.**
 
 1. **Data.** English runs attach the Kaggle dataset `bacnguyenne/librispeech-train-clean-100`, a third-party mirror of
    LibriSpeech `train-clean-100`; the Colab copies download it from OpenSLR themselves. French runs download

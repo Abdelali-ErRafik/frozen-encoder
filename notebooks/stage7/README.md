@@ -22,4 +22,4 @@ The rules that judge these runs are fixed in `scripts/aggregate_stage7.py`. **Co
 
 Every run: **Save Version -> Save & Run All (Commit)**. English runs: GPU T4, Internet On, attach `bacnguyenne/librispeech-train-clean-100`; check the fingerprints `5d7e7a109892` and `d3cf7dfe856e` in the log. French runs download Multilingual LibriSpeech themselves; check `40dfe87c`, `57f3e851`, `2e910b41`, `78209069`. Put each `.json` in `results/stage7/` (French in `results/stage7/french/`) and run `python scripts/aggregate_stage7.py`.
 
-Runs 1, 2, 6 and 7 have a Google Colab copy (`colab_...`). The direct and French notebooks are Kaggle only.
+All Stage 7 notebooks are Kaggle only (there are no Google Colab copies).
