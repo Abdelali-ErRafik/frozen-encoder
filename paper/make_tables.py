@@ -66,9 +66,8 @@ class Boot:
 
 
 def fmt_diff(t):
-    pt, lo, hi = t
-    star = r"\textsuperscript{*}" if (hi < 0 or lo > 0) else ""
-    return f"${pt:+.2f}${star} [{lo:+.2f}, {hi:+.2f}]"
+    import paper_numbers
+    return paper_numbers.cell(*t)
 
 
 def table_main(found):
@@ -80,12 +79,13 @@ def table_main(found):
                 c = (arch, mode, seed)
                 name = ("with archive" if arch == "on" else "no archive")
                 modename = "train" if mode == "train" else "eval"
+                tint = r"\rowcolor{misbg}" if mode == "train" else r"\rowcolor{fixbg}"
                 if c not in found:
-                    rows.append(f"{name} & {modename} & {seed} & " + " & ".join(["---"] * 6) + r" \\")
+                    rows.append(f"{tint}{name} & {modename} & {seed} & " + " & ".join(["---"] * 6) + r" \\")
                     continue
                 e = found[c]["eer"]
                 vals = [f"{e[t]['eer']:.2f}" for t in DURS] + [f"{e[t]['minDCF']:.3f}" for t in DURS]
-                rows.append(f"{name} & {modename} & {seed} & " + " & ".join(vals) + r" \\")
+                rows.append(f"{tint}{name} & {modename} & {seed} & " + " & ".join(vals) + r" \\")
         if mode == "train":
             rows.append(r"\midrule")
     body = "\n".join(rows)
@@ -93,8 +93,10 @@ def table_main(found):
 \centering
 \caption{{Speaker verification results on our LibriSpeech \texttt{{train-clean-100}} protocol
 (211 training speakers, 40 unseen test speakers, 8{{,}}000 trials). ``WavLM mode'' is the mode of the
-\emph{{frozen}} WavLM encoder during downstream training. Lower is better throughout.}}
+\emph{{frozen}} WavLM encoder during downstream training: red rows, training mode (the mismatched recipe); blue rows,
+evaluation mode (the repaired recipe). EER in \%, minDCF with $P_\mathrm{{tar}}=0.05$. Lower is better throughout.}}
 \label{{tab:main}}
+\small\renewcommand{{\arraystretch}}{{1.12}}
 \begin{{tabular}}{{llc rrr rrr}}
 \toprule
 & WavLM & & \multicolumn{{3}}{{c}}{{EER (\%)}} & \multicolumn{{3}}{{c}}{{minDCF}} \\
@@ -109,28 +111,36 @@ Archive & mode & Seed & 1\,s & 2\,s & 3\,s & 1\,s & 2\,s & 3\,s \\
 
 
 def table_effects(found, B):
-    """The two contrasts that carry the paper: the encoder mode, and the archive."""
+    """The two contrasts that carry the paper: the encoder mode, and the archive. The direct-recipe repair (one matched pair)
+    is added from paper_numbers.FIG so that every value plotted in Figures 3 and 4 is also in a table."""
+    import paper_numbers
     rows = []
     for seed in (1234, 4321):
         a, b = ("off", "eval", seed), ("off", "train", seed)
         if a in found and b in found:
             d = [fmt_diff(B.diff(a, b, t, found)) for t in DURS]
-            rows.append(rf"Encoder in eval vs.\ train mode & {seed} & " + " & ".join(d) + r" \\")
+            rows.append(rf"Eval vs.\ train mode, mixed recipe & {seed} & " + " & ".join(d) + r" \\")
+    if all(t in paper_numbers.FIG["dir"] for t in DURS):
+        d = [fmt_diff(paper_numbers.FIG["dir"][t]) for t in DURS]
+        rows.append(r"Eval vs.\ train mode, direct recipe & 1234 & " + " & ".join(d) + r" \\")
     rows.append(r"\midrule")
     for mode in ("eval", "train"):
         for seed in (1234, 4321):
             a, b = ("on", mode, seed), ("off", mode, seed)
             if a in found and b in found:
                 d = [fmt_diff(B.diff(a, b, t, found)) for t in DURS]
-                lbl = rf"Archive on vs.\ off ({mode} mode)"
+                lbl = rf"Archive on vs.\ off, {mode} mode"
                 rows.append(rf"{lbl} & {seed} & " + " & ".join(d) + r" \\")
     body = "\n".join(rows)
     return rf"""\begin{{table*}}[t]
 \centering
 \caption{{Paired differences in EER (percentage points) with 95\,\% bootstrap confidence intervals
-(1{{,}}000 resamples, identical resamples across systems). Negative favours the first system.
-\textsuperscript{{*}} marks intervals excluding zero.}}
+(1{{,}}000 resamples, identical resamples across systems). Negative favours the first system. Mixed 1--3\,s recipe; the encoder-mode rows use no archive, the archive rows are within one mode.
+\textsuperscript{{*}} marks intervals excluding zero. The direct-recipe row is one matched pair (the train-mode baseline exists for
+seed 1234 only). Differences are computed from unrounded EERs, so they can differ by 0.01 from the difference of the rounded
+values in Table~\ref{{tab:main}}.}}
 \label{{tab:effects}}
+\small\renewcommand{{\arraystretch}}{{1.12}}
 \begin{{tabular}}{{llccc}}
 \toprule
 Contrast & Seed & 1\,s & 2\,s & 3\,s \\

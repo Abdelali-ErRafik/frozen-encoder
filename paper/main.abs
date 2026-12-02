@@ -1,15 +1,14 @@
 Self-supervised encoders such as WavLM are routinely frozen and used as feature extractors for speaker
 verification. We show that a common implementation pattern silently breaks the assumption that a frozen encoder is
-a fixed function: calling \texttt{train()} on the downstream model also puts the frozen encoder into training mode,
+a fixed function. Calling \texttt{train()} on the downstream model also puts the frozen encoder into training mode,
 so its dropout, LayerDrop and time masking stay active while the downstream network learns, and are switched off
-at test time. On LibriSpeech \texttt{train-clean-100} (211 training speakers, 40 unseen test speakers), keeping the
-encoder in evaluation mode lowers the one-second equal error rate (EER) from \EerMixTrainOneA\,\% to
-\EerMixEvalOneA\,\% and from \EerMixTrainOneB\,\% to \EerMixEvalOneB\,\% for two training seeds, and from
-\EerDirTrain\,\% to \EerDirEvalA\,\% in a direct WavLM--ECAPA recipe trained on one-second crops (one matched pair). The effect repeats on a second corpus,
-French read speech, where it lowers the one-second EER by \FixFrVamOne\ and \FixFrDirOne\ points for two models.
-In an ablation, leaving dropout alone active costs no measurable accuracy (one seed), whereas leaving time masking
-alone active costs accuracy on both seeds tested and LayerDrop alone on the one seed tested. The mismatch changes a method comparison: a feature-completion module appears to lower the
-one-second EER by \CompOldGain\ points against a baseline trained in the mismatched mode, but by only \CompGainA\
-and \CompGainB\ points (intervals including zero) against baselines trained correctly. A static audit of four
-open-source toolkits finds the same pattern in three of them, although which mechanisms leak differs from toolkit
-to toolkit. We recommend reporting the encoder's mode as part of the training configuration.
+at test time. Keeping the encoder in evaluation mode lowers the one-second equal error rate (EER) on LibriSpeech from
+\EerMixTrainOneA\,\% to \EerMixEvalOneA\,\% and from \EerMixTrainOneB\,\% to \EerMixEvalOneB\,\% for two training
+seeds, and from \EerDirTrain\,\% to \EerDirEvalA\,\% in a direct WavLM--ECAPA recipe (one matched pair). The effect
+repeats on French read speech for two models, by \FixFrVamOne\ and \FixFrDirOne\ points. In an ablation, dropout alone
+costs no measurable accuracy, whereas time masking alone (two seeds) and LayerDrop alone (one seed) do. The mismatch
+changes a method comparison: a feature-completion module appears to lower the one-second EER by \CompOldGainAbs\ points
+against a baseline trained in the mismatched mode, but the differences are \CompGainA\ and \CompGainB\ points (intervals
+including zero) against baselines trained correctly. A static audit of four open-source toolkits finds the pattern in three of
+them, although which mechanisms leak differs. We recommend reporting the encoder's mode as part of the training
+configuration.

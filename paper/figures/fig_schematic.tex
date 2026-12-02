@@ -1,0 +1,46 @@
+%% Figure 1: the train/test mismatch of a frozen encoder and its repair (TikZ, vector). \input{} inside a figure* environment.
+%% Designed at the text width (175 mm) so that nothing is scaled down: all text is 7 pt. Needs tikz with the arrows.meta library.
+%% Colours are the figure palette of make_figures.py: mis = mismatched / training mode, fix = repaired / evaluation mode,
+%% neu = neutral. The rates on the pills are those of the microsoft/wavlm-base-plus configuration (Section 3).
+\definecolor{mis}{HTML}{C2410C}
+\definecolor{fix}{HTML}{2A78D6}
+\definecolor{neu}{HTML}{52514E}
+\newcommand{\schemfont}{\fontsize{7}{8}\selectfont\sffamily}
+%% \schematiclane{y}{colour}{header}{pill state}{pill fill, percent}{z label}{head note}
+\newcommand{\schematiclane}[7]{%
+  \begin{scope}[shift={(0,#1)}]
+    \node[anchor=south west, font=\schemfont\bfseries, text=black, inner sep=0pt] at (0,11.6) {#3};
+    \node[box, minimum width=16mm, minimum height=14mm] (inp) at (8,0) {speech\\[-1pt]crop $x$\\[-1pt](1--3\,s)};
+    \node[box, draw=#2, line width=.9pt, minimum width=62mm, minimum height=21mm] (enc) at (54,0) {};
+    \node[font=\schemfont, text=black] at (54,7.2) {frozen WavLM encoder $f_\theta$};
+    \node[pill, draw=#2, fill=#2!#5, text=#2!70!black] at (34.5,-1.6) {dropout\\[-1.5pt]$p=0.1$\\[-1.5pt]\textbf{#4}};
+    \node[pill, draw=#2, fill=#2!#5, text=#2!70!black] at (54,-1.6) {LayerDrop\\[-1.5pt]$p=0.05$\\[-1.5pt]\textbf{#4}};
+    \node[pill, draw=#2, fill=#2!#5, text=#2!70!black] at (73.5,-1.6) {time masking\\[-1.5pt]$2\times10$ frames\\[-1.5pt]\textbf{#4}};
+    \node[box, minimum width=24mm, minimum height=15mm] (head) at (126,0) {trainable head\\[-1pt]$g_\phi$\\[-1pt]{\schemfont\itshape #7}};
+    \draw[->, line width=.7pt, color=neu] (inp.east) -- (enc.west);
+    \draw[->, line width=.7pt, color=#2] (enc.east) -- node[above, align=center, font=\schemfont, text=#2, inner sep=2pt] {#6} (head.west);
+  \end{scope}}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1mm, y=1mm, >={Stealth[length=1.8mm,width=1.4mm]},
+    box/.style={draw=neu, line width=.5pt, rounded corners=2pt, fill=white, align=center, font=\schemfont,
+                text=black, inner sep=2pt},
+    pill/.style={draw, line width=.6pt, rounded corners=2.5pt, align=center, minimum width=18mm, minimum height=11.5mm,
+                 inner sep=1pt, font=\schemfont}]
+  % (a) the common pattern: the enclosing model is put in training mode, which reaches the frozen encoder
+  \schematiclane{0}{mis}{(a) Training, common pattern: \texttt{model.train()} sets \texttt{training = True} in the frozen encoder}{ON}{14}{random\\$\tilde z=f(x;\varepsilon)$}{fitted on $\tilde z$}
+  % (b) test time: the model is put in evaluation mode
+  \schematiclane{-33}{neu}{(b) Test: \texttt{model.eval()} sets \texttt{training = False}}{off}{0}{fixed\\$z=f(x;\varnothing)$}{scored on $z$}
+  % (c) the repair: train() is overridden so the frozen encoder stays in evaluation mode
+  \schematiclane{-66}{fix}{(c) Training, repaired: \texttt{model.train()} then \texttt{wavlm.eval()} keeps \texttt{training = False}}{off}{0}{fixed\\$z=f(x;\varnothing)$}{fitted on $z$}
+  % the mismatch between (a) and (b), and the match in (c)
+  % drawn from filled shapes only (a stroked shaft with arrow tips renders inconsistently in some viewers)
+  \fill[mis] (142.65,-3.2) rectangle (143.35,-29.8);
+  \fill[mis] (143,0) -- (141.4,-3.8) -- (144.6,-3.8) -- cycle;
+  \fill[mis] (143,-33) -- (141.4,-29.2) -- (144.6,-29.2) -- cycle;
+  \node[anchor=west, align=left, text width=30mm, font=\schemfont, text=mis, inner sep=0pt] at (145.5,-16.5)
+        {\textbf{mismatch:} the head is fitted on random $\tilde z$ and scored on fixed $z$};
+  \node[anchor=west, align=left, text width=30mm, font=\schemfont, text=fix, inner sep=0pt] at (145.5,-66)
+        {\textbf{no mismatch:} fitted and scored on the same fixed $z$};
+  \node[anchor=north west, align=left, text width=175mm, font=\schemfont, text=neu, inner sep=0pt]
+        at (0,-80) {Weights are frozen in all three rows (\texttt{requires\_grad = False}); the flag decides whether the three mechanisms run.};
+\end{tikzpicture}}

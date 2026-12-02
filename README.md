@@ -63,7 +63,7 @@ Retraining the models needs a GPU: see [REPRODUCE.md](REPRODUCE.md).
 | `notebooks/` | The Kaggle notebooks that produced every result, one folder per stage (`stage3` … `stage7`, `runs/`, `first_run/`); each stage has a README saying which notebook gives which result file. Executed copies sit in `result/` folders |
 | `results/` | The raw `results_*.json` files (scores for all 8,000 trials of every run), the per-stage summaries (`STAGE*_RESULTS.md`, `*_summary.json`) and `MANIFEST.sha256` |
 | `scripts/` | `aggregate_*.py`: one per stage, each holds that stage's **decision rules in its docstring**. `reproduce_all.py`, `make_manifest.py`. `build/` regenerates the notebooks |
-| `paper/` | LaTeX source of the manuscript, generated tables and number macros, Figure 1, `REVIEW_SELF.md` (our referee report), `VENUE.md` |
+| `paper/` | LaTeX source of the manuscript, generated tables and number macros, Figures 1-5 and the graphical abstract, `REVIEW_SELF.md` (our referee report), `VENUE.md` |
 | `tests/` | `smoke_test_*.py`: CPU tests with no data and no GPU (the notebooks, the WavLM mode code on a real small WavLM, the aggregators) |
 | `docs/` | `report/` (results reviews, the toolkit audit with a runnable repro), `plan/` (how the team worked, the AI-use protocol), `howto/` (run guides) |
 

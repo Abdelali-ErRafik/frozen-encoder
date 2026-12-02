@@ -6,7 +6,7 @@ Two levels, with very different cost.
 
 ```bash
 pip install -r requirements.txt
-python scripts/reproduce_all.py --no-figures --check     # --no-figures skips the slowest step (Figure 1)
+python scripts/reproduce_all.py --no-figures --check     # --no-figures skips the slowest step (the figures)
 git status                                               # should show no change under results/ or paper/
 ```
 

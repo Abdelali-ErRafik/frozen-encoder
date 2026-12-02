@@ -5,7 +5,7 @@
     python scripts/reproduce_all.py --check         first verify results/MANIFEST.sha256 (the raw files are the ones we used)
 
 It runs, in order: the aggregation script of every stage (each applies the decision rules written in its own docstring to the
-raw `results_*.json` files), then the paper's tables, number macros and Figure 1. After it finishes, `git status` should show
+raw `results_*.json` files), then the paper's tables, number macros and Figures 2-5. After it finishes, `git status` should show
 no change under results/ or paper/: the committed summaries ARE what this script produces.
 
 What it cannot do: retrain a model. The training runs are the Kaggle notebooks under notebooks/ (see REPRODUCE.md).
@@ -27,7 +27,7 @@ STEPS = [
     ("French (second corpus)", ["scripts/aggregate_french.py"]),
     ("Stage 7 (three seeds, masking minimum)", ["scripts/aggregate_stage7.py"]),
     ("Paper: tables and number macros", ["paper/make_tables.py"]),
-    ("Paper: Figure 1", ["paper/make_figures.py"]),
+    ("Paper: Figures 2-5", ["paper/make_figures.py"]),
 ]
 
 

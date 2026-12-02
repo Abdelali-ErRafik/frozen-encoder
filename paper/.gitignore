@@ -1,5 +1,6 @@
 # latexmk / pdflatex build products
 *.aux
+*.abs
 *.bbl
 *.blg
 *.fdb_latexmk
@@ -8,5 +9,9 @@
 *.out
 *.spl
 *.synctex.gz
+*.gf
+*.pk
 main.pdf
 paper/figures/fig_data.json
+# local only: real e-mail addresses
+emails.tex

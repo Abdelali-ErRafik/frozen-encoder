@@ -1,4 +1,5 @@
-# Everything scripts/reproduce_all.py needs (aggregation, paper tables and macros, Figure 1). No GPU.
-# Tested with Python 3.12, numpy 2.4, matplotlib 3.10.
+# Everything scripts/reproduce_all.py needs (aggregation, paper tables and macros, Figures 2-5). No GPU.
+# Tested with Python 3.12, numpy 2.4, scipy 1.17, matplotlib 3.10. (scipy: probit axes of the DET curves in Figure 4.)
 numpy>=2.0
+scipy>=1.11
 matplotlib>=3.8

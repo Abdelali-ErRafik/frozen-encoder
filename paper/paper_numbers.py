@@ -22,7 +22,13 @@ FILES = {
     "mask2": S6 + "results_mixed_novam_onlymask_seed4321.json",
 }
 PEND = r"\textsc{pending}"
-FIG = {"fix": [], "abl": []}     # (label, point, low, high[, seed]) at 1 s, read by make_figures.py
+FIG = {"fix": [], "abl": [], "dir": {}}     # (label, point, low, high[, seed]) at 1 s, read by make_figures.py; "dir": the
+                                            # direct-recipe repair at each duration, for the row of the effects table
+
+
+def ab(x):
+    """Absolute value as text, for prose such as 'lowers the EER by 1.80 points' (the signed macro would give a double negative)."""
+    return f"{abs(x):.2f}"
 
 
 def load(rel):
@@ -40,7 +46,13 @@ def ci(lo, hi):
 
 
 def star(lo, hi):
-    return r"\textsuperscript{*}" if (hi < 0 or lo > 0) else ""
+    """The significance mark for a table cell. An invisible placeholder of the same width keeps starred and unstarred cells aligned."""
+    return r"\textsuperscript{*}" if (hi < 0 or lo > 0) else r"\textsuperscript{\phantom{*}}"
+
+
+def cell(pt, lo, hi):
+    """'-1.80* [-2.44, -1.21]' for a table cell, every minus sign a true minus (the whole cell is typeset in math mode)."""
+    return rf"${pt:+.2f}${star(lo, hi)} $[{lo:+.2f},\,{hi:+.2f}]$"
 
 
 class Macros:
@@ -82,6 +94,7 @@ def build(found, B):
     M = Macros()
     FIG["fix"].clear()
     FIG["abl"].clear()
+    FIG["dir"].clear()
     ref = next(iter(found.values()))
     for k, rel in FILES.items():            # a Stage 6 file from a different exam must never reach the paper
         d = load(rel)
@@ -100,6 +113,7 @@ def build(found, B):
             if a in found and b in found:
                 pt, lo, hi = B.diff(a, b, te, found)
                 M.put(f"FixMix{dn}{tag}", sg(pt))
+                M.put(f"FixMix{dn}{tag}Abs", ab(pt))
                 M.put(f"FixMix{dn}{tag}ci", ci(lo, hi))
                 if te == "1.0":
                     FIG["fix"].append((f"English, mixed recipe, seed {seed}", pt, lo, hi))
@@ -126,6 +140,13 @@ def build(found, B):
             M.put(f"ArchDouble{tag}", sg(pt))
             M.put(f"ArchDouble{tag}ci", ci(lo, hi))
 
+    # in how many of the four archive-on vs archive-off comparisons is the one-second minDCF (not the EER) lower with the archive?
+    pairs = [(("on", mode, seed), ("off", mode, seed)) for mode in ("eval", "train") for seed in (1234, 4321)]
+    pairs = [(a, b) for a, b in pairs if a in found and b in found]
+    lower = sum(found[a]["eer"]["1.0"]["minDCF"] < found[b]["eer"]["1.0"]["minDCF"] for a, b in pairs)
+    M.put("ArchDcfLower", {0: "none", 1: "one", 2: "two", 3: "three", 4: "all"}.get(int(lower), str(int(lower))))
+    M.put("ArchDcfTotal", {1: "one", 2: "two", 3: "three", 4: "four"}.get(len(pairs), str(len(pairs))))
+
     cache = {}
 
     def diff(key_a, sc_a, e_a, key_b, sc_b, e_b):
@@ -149,7 +170,9 @@ def build(found, B):
             (s1, e1), (s2, e2) = pick(nA, "base", te), pick(oA, "base", te)
             pt, lo, hi = diff("nAb" + te, s1, e1, "oAb" + te, s2, e2)
             M.put(f"FixDir{dn}", sg(pt))
+            M.put(f"FixDir{dn}Abs", ab(pt))
             M.put(f"FixDir{dn}ci", ci(lo, hi))
+            FIG["dir"][te] = (pt, lo, hi)
             if te == "1.0":
                 FIG["fix"].append(("English, direct recipe (one pair)", pt, lo, hi))
         M.put("EerDirTrain", f"{oA['baseline_eer']['1.0']['eer']:.2f}")
@@ -157,6 +180,7 @@ def build(found, B):
         (s1, e1), (s2, e2) = pick(oA, "comp", "1.0"), pick(oA, "base", "1.0")
         pt, lo, hi = diff("oAc", s1, e1, "oAb1.0", s2, e2)
         M.put("CompOldGain", sg(pt))
+        M.put("CompOldGainAbs", ab(pt))
         M.put("CompOldGainci", ci(lo, hi))
         comp_rows.append(("train-mode baseline", 1234, oA, pt, lo, hi))
     for tag, d, seed in (("A", nA, 1234), ("B", nB, 4321)):
@@ -187,12 +211,13 @@ def build(found, B):
             continue
         e = " & ".join(f"{d['eer'][t]['eer']:.2f}" for t in DURS)
         if key is None:
-            rows.append(f"{lab} & {e} & & \\\\")
+            tint = r"\rowcolor{misbg}" if d is on else r"\rowcolor{fixbg}"
+            rows.append(f"{tint}{lab} & {e} & & \\\\")
             continue
         pt, lo, hi = diff("ab" + key, d["scores"]["1.0"], d["eer"]["1.0"]["eer"], "abOFF",
                           off["scores"]["1.0"], off["eer"]["1.0"]["eer"])
         share = 100 * (d["eer"]["1.0"]["eer"] - off["eer"]["1.0"]["eer"]) / gap
-        rows.append(f"{lab} & {e} & ${pt:+.2f}${star(lo, hi)} [{lo:+.2f}, {hi:+.2f}] & {share:.0f}\\,\\% \\\\")
+        rows.append(f"{lab} & {e} & {cell(pt, lo, hi)} & {share:.0f}\\,\\% \\\\")
         M.put(f"Abl{key}Eer", f"{d['eer']['1.0']['eer']:.2f}")
         M.put(f"Abl{key}Off", sg(pt))
         M.put(f"Abl{key}Offci", ci(lo, hi))
@@ -224,10 +249,9 @@ def build(found, B):
         M.put("MaskSeedTwoGap", f"{gap2:.2f}")
         FIG["abl"].append(("All active (the mismatch)",) + tuple(B.diff(("off", "train", 4321), ("off", "eval", 4321), "1.0", found)) + (4321,))
         FIG["abl"].append(("Time masking only", vo[0], vo[1], vo[2], 4321))
-        rows2 = [f"all on (train mode), seed 4321 & {e3(on2)} & & \\\\",
-                 f"time masking only, seed 4321 & {e3(d6)} & ${vo[0]:+.2f}${star(vo[1], vo[2])} "
-                 f"[{vo[1]:+.2f}, {vo[2]:+.2f}] & {share2:.0f}\\,\\% \\\\",
-                 f"all off (eval mode), seed 4321 & {e3(off2)} & & \\\\"]
+        rows2 = [f"\\rowcolor{{misbg}}all on (train mode), seed 4321 & {e3(on2)} & & \\\\",
+                 f"time masking only, seed 4321 & {e3(d6)} & {cell(vo[0], vo[1], vo[2])} & {share2:.0f}\\,\\% \\\\",
+                 f"\\rowcolor{{fixbg}}all off (eval mode), seed 4321 & {e3(off2)} & & \\\\"]
 
     for name, (T, pct) in mask_fractions().items():
         M.put(f"MaskFrames{name}", str(T))
@@ -252,7 +276,7 @@ def french(M):
         pairs[key] = (tr, ev)
     B = FBoot(pairs["Vam"][0]["labels"])
     S = lambda tag, d, te: (f"fr/{tag}/{te}", d["scores"][te], d["eer"][te]["eer"])
-    names = {"Vam": "VAM-ECAPA (archive on)", "Dir": "WavLM + ECAPA (direct)"}
+    names = {"Vam": "Archive model", "Dir": "Direct model"}
     rows = []
     for key in ("Vam", "Dir"):
         tr, ev = pairs[key]
@@ -260,10 +284,11 @@ def french(M):
         for te, dn in DNAME.items():
             pt, lo, hi = B.diff(S(key + "ev", ev, te), S(key + "tr", tr, te))
             M.put(f"FixFr{key}{dn}", sg(pt))
+            M.put(f"FixFr{key}{dn}Abs", ab(pt))
             M.put(f"FixFr{key}{dn}ci", ci(lo, hi))
             if te == "1.0":
                 FIG["fix"].append(({"Vam": "French, archive model", "Dir": "French, direct model"}[key], pt, lo, hi))
-            cells.append(f"${pt:+.2f}${star(lo, hi)} [{lo:+.2f}, {hi:+.2f}]")
+            cells.append(cell(pt, lo, hi))
         M.put(f"EerFr{key}TrainOne", f"{tr['eer']['1.0']['eer']:.2f}")
         M.put(f"EerFr{key}EvalOne", f"{ev['eer']['1.0']['eer']:.2f}")
         rows.append(f"{names[key]} & {tr['eer']['1.0']['eer']:.2f} & {ev['eer']['1.0']['eer']:.2f} & "
@@ -292,6 +317,7 @@ Only the frozen WavLM's mode during training differs between the two columns of 
 paired difference (eval minus train mode, percentage points) with a 95\,\% bootstrap interval;
 \textsuperscript{{*}} marks intervals excluding zero. One matched pair per model.}}
 \label{{tab:french}}
+\small\renewcommand{{\arraystretch}}{{1.12}}
 \begin{{tabular}}{{l rr rrr}}
 \toprule
  & \multicolumn{{2}}{{c}}{{1\,s EER (\%)}} & \multicolumn{{3}}{{c}}{{Eval minus train mode}} \\
@@ -315,8 +341,10 @@ stochastic mechanism is left active during training (mixed 1--3\,s recipe, no ar
 the lower block repeats the time-masking arm on seed 4321 against that seed's own all-on and all-off runs).
 The difference column compares each row with ``all off'' of the same seed at 1\,s (paired bootstrap, 95\,\% interval);
 \textsuperscript{{*}} marks intervals excluding zero. ``Share'' is the row's 1\,s excess over ``all off'' divided by the
-all-on excess; shares need not sum to 100\,\% because the mechanisms can interact.}}
+all-on excess; shares need not sum to 100\,\% because the mechanisms can interact. Shaded rows as in
+Table~\ref{{tab:main}}.}}
 \label{{tab:ablation}}
+\small\renewcommand{{\arraystretch}}{{1.12}}
 \begin{{tabular}}{{l rrr c r}}
 \toprule
  & \multicolumn{{3}}{{c}}{{EER (\%)}} & 1\,s minus all off & Share \\
@@ -335,7 +363,8 @@ def table_completion(rows):
     for lab, seed, d, pt, lo, hi in rows:
         b = d["baseline_eer"]["1.0"]["eer"]
         c = d["eer"]["1.0"]["eer"]
-        body.append(f"{lab} & {seed} & {b:.2f} & {c:.2f} & ${pt:+.2f}${star(lo, hi)} [{lo:+.2f}, {hi:+.2f}] \\\\")
+        tint = r"\rowcolor{misbg}" if lab.startswith("train") else r"\rowcolor{fixbg}"
+        body.append(f"{tint}{lab} & {seed} & {b:.2f} & {c:.2f} & {cell(pt, lo, hi)} \\\\")
     if body:
         body.insert(1, r"\midrule")
     body = "\n".join(body)
@@ -344,8 +373,9 @@ def table_completion(rows):
 \caption{{Feature completion on the direct WavLM--ECAPA recipe (one-second training crops; 1\,s test EER in \%).
 Each row compares a frozen baseline with the same baseline plus the trained completion module. The module is
 bypassed at 2\,s and above, so those scores equal the baseline's. Paired bootstrap, 95\,\% interval of the
-difference; \textsuperscript{{*}} marks intervals excluding zero.}}
+difference; \textsuperscript{{*}} marks intervals excluding zero. Shaded rows as in Table~\ref{{tab:main}}.}}
 \label{{tab:completion}}
+\small\renewcommand{{\arraystretch}}{{1.12}}
 \begin{{tabular}}{{l c rr c}}
 \toprule
 Baseline trained with & Seed & Baseline & + completion & Difference \\

@@ -5,14 +5,15 @@ Only the frozen WavLM's mode during training differs between the two columns of 
 paired difference (eval minus train mode, percentage points) with a 95\,\% bootstrap interval;
 \textsuperscript{*} marks intervals excluding zero. One matched pair per model.}
 \label{tab:french}
+\small\renewcommand{\arraystretch}{1.12}
 \begin{tabular}{l rr rrr}
 \toprule
  & \multicolumn{2}{c}{1\,s EER (\%)} & \multicolumn{3}{c}{Eval minus train mode} \\
 \cmidrule(lr){2-3} \cmidrule(lr){4-6}
 Model & train mode & eval mode & 1\,s & 2\,s & 3\,s \\
 \midrule
-VAM-ECAPA (archive on) & 12.76 & 10.60 & $-2.16$\textsuperscript{*} [-2.89, -1.38] & $-0.82$\textsuperscript{*} [-1.36, -0.33] & $-0.07$ [-0.53, +0.28] \\
-WavLM + ECAPA (direct) & 13.32 & 9.41 & $-3.91$\textsuperscript{*} [-4.59, -3.22] & $-1.54$\textsuperscript{*} [-1.98, -1.14] & $-1.11$\textsuperscript{*} [-1.46, -0.75] \\
+Archive model & 12.76 & 10.60 & $-2.16$\textsuperscript{*} $[-2.89,\,-1.38]$ & $-0.82$\textsuperscript{*} $[-1.36,\,-0.33]$ & $-0.07$\textsuperscript{\phantom{*}} $[-0.53,\,+0.28]$ \\
+Direct model & 13.32 & 9.41 & $-3.91$\textsuperscript{*} $[-4.59,\,-3.22]$ & $-1.54$\textsuperscript{*} $[-1.98,\,-1.14]$ & $-1.11$\textsuperscript{*} $[-1.46,\,-0.75]$ \\
 \bottomrule
 \end{tabular}
 \end{table*}

@@ -1,0 +1,77 @@
+%% Graphical abstract (Elsevier asks for one image, at least 1328 x 531 pixels, i.e. a 2.5:1 page). Standalone, drawn at its
+%% final size (130 x 52 mm) so that nothing is scaled: all text is at least 6.4 pt. Build:
+%%   cd paper && python make_tables.py && pdflatex graphical_abstract.tex
+%% then export 300 dpi PNG for the submission system:  pdftoppm -r 300 -png -singlefile graphical_abstract.pdf graphical_abstract
+%% Every number is a macro from numbers.tex (generated from the result files), like the rest of the paper.
+\documentclass[border=0pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{tgheros}
+\usepackage[scaled=.9]{inconsolata}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{amssymb}
+\input{numbers}
+\definecolor{mis}{HTML}{C2410C}
+\definecolor{fix}{HTML}{2A78D6}
+\definecolor{neu}{HTML}{52514E}
+\renewcommand{\familydefault}{\sfdefault}
+\hyphenpenalty=10000 \exhyphenpenalty=10000    % no hyphenation in the narrow columns
+\newcommand{\gafont}{\fontsize{6.8}{7.8}\selectfont}
+\newcommand{\gasmall}{\fontsize{6.4}{7.2}\selectfont}
+\begin{document}
+\begin{tikzpicture}[x=1mm, y=1mm, font=\gafont]
+  \fill[white] (0,0) rectangle (130,52);
+  \draw[line width=.4pt, color=neu!35] (0,0) rectangle (130,52);
+  % ---- column titles -------------------------------------------------------------------------------------------------
+  \node[anchor=west, font=\fontsize{7.6}{8.6}\selectfont\bfseries] at (2.5,48.2) {1  The problem};
+  \node[anchor=west, font=\fontsize{7.6}{8.6}\selectfont\bfseries] at (47,48.2) {2  The cost at one second};
+  \node[anchor=west, font=\fontsize{7.6}{8.6}\selectfont\bfseries] at (96.5,48.2) {3  The repair};
+  \draw[color=neu!35, line width=.4pt] (44.5,3) -- (44.5,50) (94.5,3) -- (94.5,50);
+
+  % ---- 1 the problem -------------------------------------------------------------------------------------------------
+  \node[draw=mis, rounded corners=2pt, line width=.8pt, fill=mis!8, minimum width=40mm, minimum height=20mm, align=center]
+        (enc) at (22.5,33.5) {};
+  \node at (22.5,39.6) {frozen WavLM encoder};
+  \foreach \x/\t in {10.7/dropout, 22.5/LayerDrop, 34.3/masking}
+    \node[draw=mis, fill=white, rounded corners=1.8pt, minimum width=11mm, minimum height=5.4mm, font=\gasmall,
+          text=mis!85!black, inner sep=1pt] at (\x,32.6) {\t};
+  \node[font=\gasmall\ttfamily, text=mis] at (22.5,27.8) {training = True};
+  \node[anchor=north, align=center, text width=41mm] at (22.5,21.2)
+        {\texttt{model.train()} reaches the frozen encoder: its features are \textbf{random} in training and \textbf{fixed} at test};
+  \node[anchor=north, align=center, text width=41mm, text=mis, font=\gafont\bfseries] at (22.5,8.6) {train/test mismatch};
+
+  % ---- 2 the cost: one dumbbell per matched pair --------------------------------------------------------------------
+  \def\xzero{61}\def\sx{1.75}                 % axis origin (mm) and mm per EER point
+  \draw[color=neu!60, line width=.4pt] (\xzero,9.6) -- ({\xzero+\sx*14},9.6);
+  \foreach \e in {0,5,10}{
+    \draw[color=neu!60, line width=.4pt] ({\xzero+\sx*\e},9.6) -- ({\xzero+\sx*\e},8.8);
+    \node[font=\gasmall, text=neu, anchor=north] at ({\xzero+\sx*\e},8.6) {\e};}
+  \node[font=\gasmall, text=neu, anchor=north west] at ({\xzero+\sx*11},8.6) {EER (\%)};
+  \foreach \y/\lab/\tr/\ev in {
+      38.4/{English, mixed, seed 1234}/\EerMixTrainOneA/\EerMixEvalOneA,
+      32.2/{English, mixed, seed 4321}/\EerMixTrainOneB/\EerMixEvalOneB,
+      26/{English, direct}/\EerDirTrain/\EerDirEvalA,
+      19.8/{French, archive model}/\EerFrVamTrainOne/\EerFrVamEvalOne,
+      13.6/{French, direct model}/\EerFrDirTrainOne/\EerFrDirEvalOne}{
+    \pgfmathsetmacro{\xa}{\xzero+\sx*\tr}\pgfmathsetmacro{\xb}{\xzero+\sx*\ev}
+    \node[anchor=south west, font=\gasmall, text=neu, inner sep=0pt] at (46.5,{\y+1.5}) {\lab};
+    \draw[color=neu!60, line width=.9pt] (\xa,\y) -- (\xb,\y);
+    \fill[mis] (\xa-1.05,\y-1.05) rectangle (\xa+1.05,\y+1.05);
+    \fill[fix] (\xb,\y) circle (1.2mm);
+    \node[font=\gasmall, text=mis, anchor=west, inner sep=0pt] at ({\xa+1.5},{\y+0.1}) {\tr};
+    \node[font=\gasmall, text=fix, anchor=east, inner sep=0pt] at ({\xb-1.6},{\y+0.1}) {\ev};}
+  \fill[mis] (46.6,3.1) rectangle (48.4,4.9);
+  \node[anchor=west, font=\gasmall, inner sep=1pt] at (49,4) {training mode};
+  \fill[fix] (68,4) circle (0.95mm);
+  \node[anchor=west, font=\gasmall, inner sep=1pt] at (69.5,4) {evaluation mode (repaired)};
+
+  % ---- 3 the repair --------------------------------------------------------------------------------------------------
+  \node[draw=fix, rounded corners=2pt, line width=.8pt, fill=fix!7, minimum width=31.5mm, align=left,
+        font=\fontsize{6.2}{7.4}\selectfont\ttfamily, inner sep=2.6pt, anchor=north west] at (96.5,44.6)
+       {def train(self, mode=True):\\\hspace*{1.2em}super().train(mode)\\\hspace*{1.2em}\textcolor{fix}{\textbf{self.wavlm.eval()}}\\\hspace*{1.2em}return self};
+  \node[anchor=north west, align=left, text width=31.5mm] at (96.5,30)
+       {\textbf{Report} the encoder's mode and \textbf{enforce} it with a \texttt{train()} override.};
+  \node[anchor=north west, align=left, text width=31.5mm, text=neu] at (96.5,16.8)
+       {Time masking costs accuracy on two seeds, \mbox{LayerDrop} on one; dropout alone does not.};
+\end{tikzpicture}
+\end{document}
