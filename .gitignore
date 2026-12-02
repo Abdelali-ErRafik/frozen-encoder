@@ -43,3 +43,6 @@ desktop.ini
 *.fls
 *.out
 *.synctex.gz
+
+# Local-only: author e-mail addresses for the manuscript (never published)
+paper/emails.tex

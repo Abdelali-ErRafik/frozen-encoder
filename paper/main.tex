@@ -13,6 +13,11 @@
 \usepackage[numbers]{natbib}
 \usepackage{booktabs}
 \input{numbers}
+%% Author e-mail addresses live in paper/emails.tex, which is git-ignored (kept local, never published). Without that file the
+%% draft shows placeholders. Format of emails.tex: \newcommand{\EmailAbdelali}{...} and likewise \EmailMohamed, \EmailAbdellah,
+%% \EmailAhmed.
+\InputIfFileExists{emails}{}{\newcommand{\EmailAbdelali}{TODO}\newcommand{\EmailMohamed}{TODO}%
+  \newcommand{\EmailAbdellah}{TODO}\newcommand{\EmailAhmed}{TODO}}
 
 \begin{document}
 \let\WriteBookmarks\relax
@@ -31,13 +36,13 @@ can confound short-utterance speaker verification}
 %% ---------------------------------------------------------------------------
 \author[1]{Abdelali Er-rafik}
 \cormark[1]
-\ead{email-removed}
+\expandafter\ead\expandafter{\EmailAbdelali}
 \author[1]{Mohamed Moussaaif}
-\ead{email-removed}
+\expandafter\ead\expandafter{\EmailMohamed}
 \author[1]{Abdellah Chotta}
-\ead{email-removed}
+\expandafter\ead\expandafter{\EmailAbdellah}
 \author[1]{Ahmed Foudi}
-\ead{email-removed}
+\expandafter\ead\expandafter{\EmailAhmed}
 %% TODO(supervisor): Dr. Soufiane Hourri's email (and ORCID) -- add \ead{...} below. Corresponding author is assumed to be
 %% the first author; confirm with the team and the supervisor.
 \author[1]{Soufiane Hourri}
@@ -241,8 +246,8 @@ those trials are applied to both. We report the difference in EER with a 95\,\% 
 trial-sampling variability, not training variability; the latter is only visible in the difference between seeds.
 The decision rules for the Stage 6 and French analyses (which contrast, which thresholds, what counts as an effect) were
 committed to the project repository, in its aggregation scripts, before the result files they judge: commits
-\texttt{e29a4ff} (27 November 2026; ablation and completion rules), \texttt{ee87c6a} (30 November; the masking replication
-rule) and \texttt{985239b} (1 December; the French rule). This is a time-stamped commitment in version control, not a
+\texttt{b33ca28} (27 November 2026; ablation and completion rules), \texttt{d75a27a} (30 November; the masking replication
+rule) and \texttt{75b63a7} (1 December; the French rule). This is a time-stamped commitment in version control, not a
 registration with an external registry.
 
 %% ===========================================================================
@@ -496,10 +501,9 @@ personal relationships that could have appeared to influence the work reported
 in this paper.
 
 \section*{Data availability}
-%% TODO(team): the repository (github.com/Abdelali-ErRafik/vam-ecapa-reproduction) was PRIVATE on 2026-12-02 (404 when logged
-%% out). Make it public, or archive a release (for example on Zenodo), then put the URL and the commit hash here.
+%% Optional: archive a tagged release on Zenodo for a DOI, and cite that instead of the bare URL.
 The raw per-trial results of every run (with a SHA-256 manifest), the training notebooks, the analysis scripts with their
-decision rules, the toolkit-audit notes and this manuscript's source are available at \texttt{TODO:repository-url}; one command
+decision rules, the toolkit-audit notes and this manuscript's source are available at \texttt{https://github.com/Abdelali-ErRafik/frozen-encoder}; one command
 regenerates every table and number in the paper from the raw results. LibriSpeech is publicly available via OpenSLR and
 Multilingual LibriSpeech via Hugging Face; no audio is redistributed.
 

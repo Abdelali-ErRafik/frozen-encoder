@@ -7,8 +7,8 @@ LaTeX source for the journal submission.
 > All sections are drafted, including Related work and the Conclusion, and Figure 1 (`make_figures.py`, same numbers as the tables;
 > `--cached` redraws it in seconds). Every number in the prose is a macro from
 > `numbers.tex`, generated from the result JSONs. **Nothing is held for a pending run any more.**
-> Still open before submission: supervisor, affiliation, ORCIDs, emails, author order; the repository URL (the repo was
-> PRIVATE on 2026-12-02: make it public or archive a release); the AI-use wording agreed with the supervisor; a full read of
+> Still open before submission: supervisor, affiliation, ORCIDs, emails, author order; a tagged release archived on Zenodo (the repository is public:
+> github.com/Abdelali-ErRafik/frozen-encoder); the AI-use wording agreed with the supervisor; a full read of
 > every non-Kang reference; and the points in `REVIEW_SELF.md`. The decision-rule commit hashes are filled in.
 >
 > **What the evidence supports (and what it does not):** the fix repeats on 2 English seeds (mixed recipe), 1 matched pair

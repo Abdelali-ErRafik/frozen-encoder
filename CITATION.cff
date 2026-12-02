@@ -24,4 +24,4 @@ keywords:
   - WavLM
   - reproducibility
   - train/test mismatch
-# repository-code: add the public URL here once the repository is published
+repository-code: "https://github.com/Abdelali-ErRafik/frozen-encoder"
