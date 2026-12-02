@@ -7,9 +7,9 @@
  "S2": "PENDING",
  "M1": {
   "per_seed": {
-   "1234": "PENDING",
+   "1234": "NOT SUPPORTED",
    "4321": "PENDING"
   },
-  "overall": "PENDING"
+  "overall": "NOT SUPPORTED"
  }
 }

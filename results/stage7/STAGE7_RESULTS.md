@@ -40,7 +40,7 @@ Rules: this script's docstring, fixed 2026-12-02 before any Stage 7 result exist
 
 | seed | masking only, 2 spans (default) | masking only, 0 spans | difference (0 minus 2) | 0 spans vs all off | share of the all-on/all-off gap | M1 |
 |---|---:|---:|---|---|---:|---|
-| 1234 | | PENDING | | | | PENDING |
+| 1234 | 8.59 | 8.59 | +0.00 [+0.00, +0.00] | +2.54* [+1.93, +3.25] | 141 % | **NOT SUPPORTED** |
 | 4321 | | PENDING | | | | PENDING |
 
-**M1 overall: PENDING**
+**M1 overall: NOT SUPPORTED**

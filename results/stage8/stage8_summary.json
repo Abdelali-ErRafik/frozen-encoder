@@ -1,0 +1,8 @@
+{
+ "E1": {
+  "hubert": "PENDING",
+  "wav2vec2": "PENDING",
+  "wavlmlarge": "PENDING"
+ },
+ "E2": "PENDING (0 of 3 encoders have both files)"
+}

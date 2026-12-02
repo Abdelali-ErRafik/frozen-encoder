@@ -26,6 +26,7 @@ STEPS = [
     ("Stage 6 (feature completion, which part of train mode)", ["scripts/aggregate_stage6.py"]),
     ("French (second corpus)", ["scripts/aggregate_french.py"]),
     ("Stage 7 (three seeds, masking minimum)", ["scripts/aggregate_stage7.py"]),
+    ("Stage 8 (other frozen encoders, French)", ["scripts/aggregate_stage8.py"]),
     ("Paper: tables and number macros", ["paper/make_tables.py"]),
     ("Paper: Figures 2-5", ["paper/make_figures.py"]),
 ]
