@@ -2,32 +2,18 @@
 
 LaTeX source for the journal submission.
 
-> ## PARTLY UNBLOCKED (2026-11-30): first draft written, one claim still held
+> ## FULL FIRST DRAFT (2026-12-02): every planned run is in
 >
-> **Drafted in `main.tex`:** abstract, introduction, the mismatch, setup, results (mixed recipe, direct
-> recipe, mechanism ablation, feature completion, archive), the toolkit audit, discussion, limitations.
-> Every number in the prose is a macro from `numbers.tex`, generated from the result JSONs.
+> All sections are drafted, including Related work and the Conclusion. Every number in the prose is a macro from
+> `numbers.tex`, generated from the result JSONs. **Nothing is held for a pending run any more.**
+> Still open before submission: affiliation, ORCIDs, supervisor, author order, repository URL, commit hashes of the
+> decision-rule scripts, a full read of every non-Kang reference, and the points in `REVIEW_SELF.md`.
 >
-> **Deliberately NOT claimed yet** (each has a `TODO` in `main.tex` saying where it goes). Run B and run 6 are IN (Stage 5 complete; masking arm repeated):
->
-> | Held claim | Waits for |
-> |---|---|
-> | "holds beyond LibriSpeech" | the two French eval-mode runs (`notebooks/stage5/mohamed/stage5_french_*_wavlmeval.ipynb`); aggregator ready: `scripts/aggregate_french.py` (rule F1/F2 fixed 2026-12-01) |
->
-> **Related work is drafted (2026-12-01).** Citations checked: the reproduced paper was read in full; every other entry was
-> checked against its arXiv record (title, authors, year, venue as the record states it), NOT read in full. See the header of
-> `refs.bib`. Only the Conclusion is not drafted (written last, no new numbers).
->
-> **Settled by run B (2026-12-01):** the archive HURTS at 1 s in both encoder modes (Q3), and we find NO EVIDENCE
-> that its effect depends on the mode (Q4: +0.16 [-0.65, +1.00] and +0.29 [-0.45, +1.26]; wide intervals). So the
-> archive comparison shows no mismatch-driven change; the feature-completion comparison does.
->
-> **Settled by run 6 (2026-12-01):** time masking alone costs accuracy on BOTH seeds (+2.54*, +0.85* vs all-off), so
-> the damage replicates; the seed-1234 excess over all-on (+0.74*) did NOT replicate (seed 4321: -0.38 [-1.08, +0.25]).
-> Its size varies a lot between seeds, so quote no share of the gap. Dropout and LayerDrop have one seed only.
->
-> **Corrections to earlier notes:** the archive effect does NOT "reverse" with the encoder mode; the one-second
-> direct-recipe fix (-2.96*) is ONE matched pair, because no seed-4321 train-mode baseline exists.
+> **What the evidence supports (and what it does not):** the fix repeats on 2 English seeds (mixed recipe), 1 matched pair
+> (direct recipe) and 1 matched pair per French model; time masking costs accuracy on both seeds tested (one seed per other
+> arm); feature completion's gain disappears; the archive effect does not depend on the mode on English; the audit finds the
+> pattern but the two frozen-WavLM speaker-verification toolkits disable the costly mechanisms upstream.
+> **A Q1 referee's main objections are significance and thin evidence** (`REVIEW_SELF.md`).
 
 ## Build
 

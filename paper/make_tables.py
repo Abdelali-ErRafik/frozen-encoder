@@ -152,11 +152,12 @@ def main():
             sys.exit(f"{c}: different evaluation protocol; refusing to build tables.")
     B = Boot(ref["labels"])
     import paper_numbers
-    macros, tab_abl, tab_comp = paper_numbers.build(found, B)
+    macros, tab_abl, tab_comp, tab_fr = paper_numbers.build(found, B)
     for name, text in (("tab_main.tex", table_main(found)),
                        ("tab_effects.tex", table_effects(found, B)),
                        ("tab_ablation.tex", tab_abl),
                        ("tab_completion.tex", tab_comp),
+                       ("tab_french.tex", tab_fr if tab_fr else "% French results not found: run scripts/aggregate_french.py\n"),
                        ("numbers.tex", macros.text())):
         p = os.path.join(HERE, name)
         open(p, "w", encoding="utf-8", newline="\n").write(text)

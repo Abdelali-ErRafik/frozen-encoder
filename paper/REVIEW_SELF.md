@@ -1,82 +1,89 @@
-# Adversarial self-review
+# Review of the draft as a Q1-journal referee (2026-12-02)
 
-Written for the team: the review a Q1 referee would plausibly write about this work **as the
-evidence stands today**. The point is to fix these before a referee says them. Nothing here is a
-real reviewer's opinion — it is our own prediction of the objections.
+Written for the team and the supervisor. This is our own prediction of what a *Computer Speech & Language*
+referee would write about the draft **as it stands today** (every planned run is in). It is not a real review.
+It replaces the 2026-11-27 version, which was written before the audit, the ablation, run 6, run B and the French runs.
 
-Verdict if submitted to a Q1 journal today: **Reject (scope)** — with the caveat that the core
-finding is sound and salvageable.
+## Summary of the submission (as a referee would put it)
 
----
+The paper reports that a common implementation pattern leaves a frozen self-supervised encoder (WavLM) in
+training mode while a downstream speaker-verification network learns, so dropout, LayerDrop and time masking are
+active in training and off at test. Repairing it lowers one-second EER in two recipes on LibriSpeech and for two models
+on French; an ablation points to time masking and LayerDrop rather than dropout; a feature-completion module's apparent
+gain disappears against a correctly trained baseline; a static audit finds the pattern in three of four toolkits.
 
-## Objections we cannot currently answer
+## Strengths a referee would credit
 
-**R1. Single corpus, reduced scale.** *"The claim concerns the standard frozen-SSL recipe for
-speaker verification, but evidence comes from one 100-hour read-speech corpus with 211 training
-speakers and 12 epochs. Speaker verification results are known not to transfer cleanly from
-LibriSpeech to in-the-wild data. The paper does not establish that the effect exists at the scale
-where the recipe is actually used."*
+- A cheap, clearly stated, reproducible defect with a two-line remedy.
+- Decision rules written into scripts before the results existed (Stage 6, French), paired bootstrap with shared
+  resamples, protocol fingerprints that make every run verifiably the same exam.
+- Negative and awkward results are reported: the archive does not help, masking-only exceeded the all-on setting on one
+  seed and not on the other, dropout alone costs nothing.
+- The audit is pinned to commits, states its limits, and refrains from claiming that the toolkits pay our measured cost.
+- A candid limitations section.
 
-- **Severity: fatal for Q1 as it stands.**
-- **Fix:** a second corpus. The planned French/MLS runs are the cheapest path; VoxCeleb1 test
-  trials would be decisive. Even a partial replication substantially blunts this.
+## Major concerns (decision-relevant)
 
-**R2. No evidence the community actually makes this mistake.** *"The paper frames the mismatch as
-widespread, but cites one GitHub issue. If well-maintained toolkits handle this correctly, the
-finding is a bug report about the authors' own code, not a community-level methodological result."*
+**M1. Significance: does this matter in practice?** The paper's own audit says the two toolkits that ship frozen-WavLM
+speaker-verification recipes (WeSpeaker, ESPnet) disable LayerDrop and masking upstream, and dropout alone cost nothing.
+So the measured cost is shown only for a setting (Hugging Face WavLM-Base+ with default configuration) that we did not
+find in a published recipe. *"The authors have found a bug in their own code and a structural pattern in toolkits where
+it appears to be harmless."* **Fix:** show the cost in a configuration people actually use. Cheapest: a static read of the
+reproduced paper's public code (does it leave a Hugging Face WavLM in train mode during head training?) and, if so,
+a measured effect there; otherwise a small-scale run of the WeSpeaker frozen recipe.
 
-- **Severity: high. This one is cheap to fix and we should fix it.**
-- **Fix:** audit public code. Check SpeechBrain, WeSpeaker, ESPnet, s3prl and a sample of recent
-  short-utterance papers' released code for whether the frozen encoder is held in eval mode. A
-  small table of "N of M public implementations exhibit the mismatch" converts the weakest part of
-  the paper into one of its strongest. **This is the highest-value remaining work and costs no GPU
-  time.**
+**M2. Evidence base is thin for a Q1 claim.** Two read-speech corpora of at most ~100 h, 12 epochs, one GPU. Two seeds
+for the mixed recipe; one run per ablation arm (the masking arm twice); one matched pair for the direct recipe and for
+each French model. The bootstrap resamples trials, not training runs, and the masking arm's cost varies much more
+between seeds (+2.54 and +0.85) than the controls do, so the intervals understate the uncertainty.
+**Fix:** at least three training seeds for the headline contrasts, report the training variance (mean and spread over
+seeds), and a matched second seed for the direct recipe.
 
-**R3. The architectural claim overreaches.** *"Section 1 claims the mismatch 'confounds a published
-comparison', but the authors reproduce that method at a scale the original did not target, and the
-original's conclusions may hold at full scale. The comparison results shown (feature completion, vector archive) are statements about this
-reproduction, not about the original paper."*
+**M3. The mechanism claim is not established.** Flags isolate each mechanism, but the parts do not add up (masking alone
+exceeded the all-on setting on one seed), and the explanation offered for why short clips are more exposed (a minimum
+number of masked spans) is not tested. **Fix:** vary `mask_time_min_masks` or the training-crop length at fixed
+architecture; one run each would test the hypothesis directly.
 
-- **Severity: medium — this is a framing problem, not a data problem.**
-- **Fix:** state the scope limit in the abstract itself, not only in Limitations. Say "in our
-  reduced-scale reproduction" where the reversal is claimed. Do not let the abstract imply we have
-  refuted the original work. We have not.
+**M4. The baseline is an unintended condition.** "Train mode" is a bug, not a competing method, so "the repair lowers EER"
+is a statement about correcting an error; the paper should say so and avoid the phrasing "regularisation artefact".
+No comparison is made with the usual strong alternative (fine-tuning the encoder), so relevance to state-of-the-art
+speaker verification is not shown.
 
-## Objections about rigour
+**M5. Reproduction fidelity.** The reproduced architecture is trained at a small fraction of the original scale without its
+augmentation or three-stage recipe. "The archive does not help here" cannot be read as a statement about the original; the
+paper says so, but a referee will still ask for an external anchor (a published number reproduced under our protocol).
 
-**R4. Seed count.** Two seeds for the headline effect, one for the mechanism ablation. The seed
-spread we observe (0.24–0.6 points) is an appreciable fraction of some reported effects.
-**Fix:** report the seed spread explicitly next to every effect, and avoid any claim whose size is
-comparable to it. The mechanism ablation in particular must be presented as indicative.
+**M6. The headline method example is in-house.** The feature-completion module is the team's own variant, not a published
+method. The argument that the mismatch confounds *method* comparisons would be stronger with a published method. The
+French archive-versus-direct reversal is post hoc and compares two different architectures.
 
-**R5. Bootstrap over trials only.** Our intervals capture trial-sampling noise, not training noise.
-Two sources of variance, one quantified.
-**Fix:** say so plainly in Section 4, and treat the seed-to-seed difference as the estimate of
-training variance. Do not let the starred intervals imply more certainty than they carry.
+**M7. The audit is static.** No runtime check that the encoder's flag is on during a real recipe, one upstream path
+checked, `s3prl` unpinned in WeSpeaker, dropout rates in the checkpoint not inspected. It supports "the pattern exists in
+the source", not "published results are affected".
 
-**R6. minDCF operating point.** `P_target = 0.05` is unusual; 0.01 and 0.05 are both used but the
-choice should be justified, and the EER-minDCF agreement commented on where they diverge.
+## Minor points
 
-**R7. Determinism as a result.** The exact re-run is good practice but is not evidence about the
-effect — it uses the same seed. Report it as a reproducibility statement, never as a replication.
-*(This is already handled correctly in our notes; keep it that way in the paper.)*
+- The title says the mismatch "confounds" short-utterance speaker verification; the evidence supports "can confound a method
+  comparison". Consider softening it.
+- The abstract is dense; the first sentence of the results should carry the single most important number.
+- Citations other than the reproduced paper were checked against arXiv records, not read in full (see `refs.bib`).
+- Placeholders still in the manuscript: affiliation, ORCIDs, supervisor, repository URL, commit hashes for the decision-rule
+  scripts. The AI-use statement must be agreed and truthful.
+- Pre-registration here means rules written into version-controlled scripts, not a public registry; say exactly that.
 
-## What a referee would credit
+## Predicted decision
 
-- Decision rules fixed before results, in version-controlled scripts. This is better than standard
-  practice and should be stated prominently — it is a genuine strength.
-- Paired bootstrap with shared resample indices across systems.
-- Protocol fingerprints making every run verifiably the same evaluation.
-- Willingness to report a negative architectural result.
-- A clearly stated mechanism with an ablation isolating it (once Stage 6 lands).
+| Venue | Prediction today |
+|---|---|
+| *Computer Speech & Language* | **Reject, or major revision at best.** The editor's likely objection is significance and scope (an implementation pitfall at small scale, in toolkits where it appears harmless), not correctness. |
+| Odyssey, Interspeech (short), ICASSP | **Realistic.** An analysis and reproducibility finding fits; four pages suit it. |
+| Reproducibility or negative-results tracks | **Good fit.** |
 
-## Priority order to address this
+## What would move a Q1 submission toward "minor revision", in order of value per effort
 
-1. **R2 — audit public implementations.** No GPU needed. Largest gain per hour of work.
-2. **Finish Stage 6.** The paper currently promises a mechanism ablation it does not yet have.
-3. **R3 — soften the abstract's framing.** Costs nothing; removes an avoidable objection.
-4. **A second corpus (R1).** The only remaining blocker for a Q1 journal.
-5. R4–R6 — wording and reporting fixes during writing.
-
-Items 1–3 are achievable now and would make this a solid conference submission. Item 4 is what
-separates a conference paper from a Q1 journal paper.
+1. **M1:** evidence in a configuration people use (public code of the reproduced paper, or a small WeSpeaker run). *Biggest
+   change in significance.*
+2. **M2:** three seeds for the headline contrasts and a second matched seed for the direct recipe.
+3. **M3:** one run varying the minimum number of masked spans (or crop length).
+4. A published method in place of, or beside, the in-house module (M6).
+5. A different-domain corpus (in-the-wild speech). Highest cost; decisive only if 1-4 are done.

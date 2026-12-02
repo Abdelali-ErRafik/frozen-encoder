@@ -221,7 +221,75 @@ def build(found, B):
     for name, (T, pct) in mask_fractions().items():
         M.put(f"MaskFrames{name}", str(T))
         M.put(f"MaskFrac{name}", f"{pct:.0f}")
-    return M, table_ablation("\n".join(rows), "\n".join(rows2)), table_completion(comp_rows)
+    return M, table_ablation("\n".join(rows), "\n".join(rows2)), table_completion(comp_rows), french(M)
+
+
+def french(M):
+    """Second corpus: French MLS, WavLM eval mode vs train mode, one matched pair per model (scripts/aggregate_french.py
+    holds the pre-registered rule). Returns the LaTeX table, or None if the French files are not there."""
+    import aggregate_french as agf
+    from aggregate_stage6 import Boot as FBoot
+    pairs = {}
+    for key, (tr_f, ev_f, archive) in zip(("Vam", "Dir"), agf.MODELS.values()):
+        tr, ev = agf.load(agf.FR + tr_f), agf.load(agf.FR + ev_f)
+        if tr is None or ev is None:
+            return None
+        bad = []
+        agf.check_pair(key, tr, ev, archive, bad)
+        if bad:
+            raise SystemExit("French pair refused: " + "; ".join(bad))
+        pairs[key] = (tr, ev)
+    B = FBoot(pairs["Vam"][0]["labels"])
+    S = lambda tag, d, te: (f"fr/{tag}/{te}", d["scores"][te], d["eer"][te]["eer"])
+    names = {"Vam": "VAM-ECAPA (archive on)", "Dir": "WavLM + ECAPA (direct)"}
+    rows = []
+    for key in ("Vam", "Dir"):
+        tr, ev = pairs[key]
+        cells = []
+        for te, dn in DNAME.items():
+            pt, lo, hi = B.diff(S(key + "ev", ev, te), S(key + "tr", tr, te))
+            M.put(f"FixFr{key}{dn}", sg(pt))
+            M.put(f"FixFr{key}{dn}ci", ci(lo, hi))
+            cells.append(f"${pt:+.2f}${star(lo, hi)} [{lo:+.2f}, {hi:+.2f}]")
+        M.put(f"EerFr{key}TrainOne", f"{tr['eer']['1.0']['eer']:.2f}")
+        M.put(f"EerFr{key}EvalOne", f"{ev['eer']['1.0']['eer']:.2f}")
+        rows.append(f"{names[key]} & {tr['eer']['1.0']['eer']:.2f} & {ev['eer']['1.0']['eer']:.2f} & "
+                    + " & ".join(cells) + r" \\")
+    # post hoc (NOT part of the pre-registered rule): archive model minus direct model, in each mode, and their difference
+    (vt, ve), (dt, de) = pairs["Vam"], pairs["Dir"]
+    ct = B.diff(S("Vtr", vt, "1.0"), S("Dtr", dt, "1.0"))
+    ce = B.diff(S("Vev", ve, "1.0"), S("Dev", de, "1.0"))
+    e = {k: B.eers(k, d["scores"]["1.0"]) for k, d in (("Vtr", vt), ("Vev", ve), ("Dtr", dt), ("Dev", de))}
+    dd = (e["Vev"] - e["Dev"]) - (e["Vtr"] - e["Dtr"])
+    lo, hi = np.percentile(dd, [2.5, 97.5])
+    M.put("FrArchTrain", sg(ct[0]))
+    M.put("FrArchTrainci", ci(ct[1], ct[2]))
+    M.put("FrArchEval", sg(ce[0]))
+    M.put("FrArchEvalci", ci(ce[1], ce[2]))
+    M.put("FrDoubleOne", sg(ce[0] - ct[0]))
+    M.put("FrDoubleOneci", ci(lo, hi))
+    M.put("FrSpeakersTrain", str(len(vt["train_speakers"])))
+    M.put("FrSpeakersTest", str(len(vt["test_speakers"])))
+    M.put("FrUtterances", f"{vt['n_train_utterances']:,}".replace(",", "{,}"))
+    body = "\n".join(rows)
+    return rf"""\begin{{table*}}[t]
+\centering
+\caption{{Second corpus: French read speech (Multilingual LibriSpeech), same recipe and seed, one-second training crops.
+Only the frozen WavLM's mode during training differs between the two columns of EER (\%). The last three columns are the
+paired difference (eval minus train mode, percentage points) with a 95\,\% bootstrap interval;
+\textsuperscript{{*}} marks intervals excluding zero. One matched pair per model.}}
+\label{{tab:french}}
+\begin{{tabular}}{{l rr rrr}}
+\toprule
+ & \multicolumn{{2}}{{c}}{{1\,s EER (\%)}} & \multicolumn{{3}}{{c}}{{Eval minus train mode}} \\
+\cmidrule(lr){{2-3}} \cmidrule(lr){{4-6}}
+Model & train mode & eval mode & 1\,s & 2\,s & 3\,s \\
+\midrule
+{body}
+\bottomrule
+\end{{tabular}}
+\end{{table*}}
+"""
 
 
 def table_ablation(body, body2=""):

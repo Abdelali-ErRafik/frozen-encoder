@@ -19,8 +19,8 @@ A **reproducibility and methodology finding**, measured carefully:
   alone +2.54* at 1 s (worse than everything on; the pre-registered verdict is UNCLEAR). Repeated on seed 4321: +0.85*
   vs all-off, NOT worse than everything on (-0.38 n.s.) -> the damage replicates, the excess does not; the size is seed-dependent.
 
-What we do **not** have: VoxCeleb-scale experiments, a new method, or results on more than one
-corpus.
+What we do **not** have: VoxCeleb-scale experiments, a new method, or results outside read audiobook speech.
+We now have a second language (French MLS): the fix repeats there on both models (2026-12-02).
 
 ## The hard truth about Computer Speech & Language
 
@@ -78,3 +78,32 @@ Do not let the venue choice drive the science. The finding is real either way.
 - Our exact affiliation string.
 - The AI-use declaration — Elsevier requires it, and it must be truthful.
 - Whether the department has funds for an open-access fee, if that route is chosen.
+
+## Journal facts for the supervisor (checked 2026-12-02)
+
+**The official pages could not be read by us** (SCImago and ScienceDirect return HTTP 403 to automated access, and Clarivate's
+JCR and Scopus need a login). The figures below are from aggregator sites found by web search, and **they disagree with each
+other**, so none should be quoted without checking an official source in a browser.
+
+| Metric | What aggregators report | Official source to check |
+|---|---|---|
+| Impact factor (JCR) | one site: 3.0 (released June 2026, previous 3.4); another: 4.030 (2025, source unclear) | Clarivate JCR |
+| JCR quartile | one site: Q3 (Computer Science, Artificial Intelligence); another labels Q2 | Clarivate JCR (category-specific) |
+| CiteScore (Scopus) | 6.7 on one site; 12 on another | Scopus / the journal's ScienceDirect page |
+| SJR (SCImago) | 0.702 (2025) and 0.778 (2024) on one site; 1.67 on another | scimagojr.com |
+
+Read before quoting: the "Q1" in the meeting notes may refer to SCImago's quartile (SJR) rather than JCR's; they can differ.
+Aggregator quartile labels conflicted, so confirm which quartile the supervisor means and in which subject category.
+
+## Template and other items from the supervisor's notes
+
+- *Computer Speech & Language* is an **Elsevier** journal, so its LaTeX route is Elsevier's (`elsarticle` or the CAS classes;
+  `main.tex` uses `cas-dc`, which MiKTeX already has). The notes say "Springer / LC Verlag": if the target is a Springer
+  publication (for example LNCS for a conference), the class and bibliography style change and the sections port over.
+  **Confirm with the supervisor which publisher is meant.**
+- "Generation article" is read here as the generative-AI declaration; `main.tex` has the statement, which must be agreed
+  with the supervisor and be truthful. Tell us if something else was meant.
+- Reviewer / supervisor / affiliation: the supervisor's name, the exact affiliation string, ORCIDs, author order and the
+  corresponding author are still placeholders in `main.tex`. We cannot fill them.
+- The journal's Guide for Authors could not be loaded either (web search did not return it): re-read it in a browser for page
+  limits, highlights and graphical-abstract requirements before submitting.

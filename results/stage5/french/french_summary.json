@@ -1,7 +1,7 @@
 {
  "F1": {
-  "VAM-ECAPA (archive on)": "PENDING",
-  "WavLM + ECAPA (direct)": "PENDING"
+  "VAM-ECAPA (archive on)": "REPEATS",
+  "WavLM + ECAPA (direct)": "REPEATS"
  },
- "F2": "PENDING"
+ "F2": "REPLICATES ON FRENCH"
 }

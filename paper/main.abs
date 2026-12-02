@@ -5,7 +5,8 @@ so its dropout, LayerDrop and time masking stay active while the downstream netw
 at test time. On LibriSpeech \texttt{train-clean-100} (211 training speakers, 40 unseen test speakers), keeping the
 encoder in evaluation mode lowers the one-second equal error rate (EER) from \EerMixTrainOneA\,\% to
 \EerMixEvalOneA\,\% and from \EerMixTrainOneB\,\% to \EerMixEvalOneB\,\% for two training seeds, and from
-\EerDirTrain\,\% to \EerDirEvalA\,\% in a direct WavLM--ECAPA recipe trained on one-second crops (one matched pair).
+\EerDirTrain\,\% to \EerDirEvalA\,\% in a direct WavLM--ECAPA recipe trained on one-second crops (one matched pair). The effect repeats on a second corpus,
+French read speech, where it lowers the one-second EER by \FixFrVamOne\ and \FixFrDirOne\ points for two models.
 In an ablation, leaving dropout alone active costs no measurable accuracy (one seed), whereas leaving time masking
 alone active costs accuracy on both seeds tested and LayerDrop alone on the one seed tested. The mismatch changes a method comparison: a feature-completion module appears to lower the
 one-second EER by \CompOldGain\ points against a baseline trained in the mismatched mode, but by only \CompGainA\
