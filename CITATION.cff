@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this code, these results or the analysis scripts, please cite them as below."
+title: "The frozen encoder is not frozen: code, raw results and paper source"
+type: software
+authors:
+  - family-names: "Er-rafik"
+    given-names: "Abdelali"
+  - family-names: "Moussaaif"
+    given-names: "Mohamed"
+  - family-names: "Chotta"
+    given-names: "Abdellah"
+  - family-names: "Foudi"
+    given-names: "Ahmed"
+  - family-names: "Hourri"
+    given-names: "Soufiane"
+abstract: >-
+  Code, raw per-trial results and manuscript source showing that putting a model that contains a frozen WavLM encoder in
+  training mode silently re-enables the encoder's dropout, LayerDrop and time masking, and measuring what that costs in
+  short-utterance speaker verification on LibriSpeech and Multilingual LibriSpeech (French).
+license: MIT
+keywords:
+  - speaker verification
+  - self-supervised learning
+  - WavLM
+  - reproducibility
+  - train/test mismatch
+# repository-code: add the public URL here once the repository is published

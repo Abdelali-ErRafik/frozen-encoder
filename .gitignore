@@ -1,0 +1,45 @@
+# Trained model checkpoints — 421 MB each, over GitHub's 100 MB file limit.
+# See README for how to reproduce them (about 2 hours on a free GPU).
+*.pt
+*.pth
+*.ckpt
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+.virtual_documents/
+
+# Datasets and downloaded audio — fetched by the notebook, never committed
+demo_audio/
+LibriSpeech/
+*.tar.gz
+*.flac
+*.wav
+*.zip
+
+# Hugging Face / torch caches
+.cache/
+~/.cache/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.idea/
+
+# LaTeX build products (paper/.gitignore also covers these)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz

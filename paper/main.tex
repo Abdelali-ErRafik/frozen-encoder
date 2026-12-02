@@ -26,15 +26,21 @@
 can confound short-utterance speaker verification}
 
 %% ---------------------------------------------------------------------------
-%% TODO(team): fill in real ORCIDs, emails and the exact affiliation before
-%% submission. Author order to be agreed by the team and the supervisor.
+%% TODO(team): fill in ORCIDs and the exact affiliation before submission. Author order (given 2026-12-02):
+%% Er-rafik, Moussaaif, Chotta, Foudi, then the supervisor Dr. Soufiane Hourri.
 %% ---------------------------------------------------------------------------
 \author[1]{Abdelali Er-rafik}
-\author[1]{Abdellah Chotta}
-\author[1]{Ahmed Foudi}
-\author[1]{Mohamed Moussaaif}
-\author[1]{Supervisor Name}
 \cormark[1]
+\ead{email-removed}
+\author[1]{Mohamed Moussaaif}
+\ead{email-removed}
+\author[1]{Abdellah Chotta}
+\ead{email-removed}
+\author[1]{Ahmed Foudi}
+\ead{email-removed}
+%% TODO(supervisor): Dr. Soufiane Hourri's email (and ORCID) -- add \ead{...} below. Corresponding author is assumed to be
+%% the first author; confirm with the team and the supervisor.
+\author[1]{Soufiane Hourri}
 
 \affiliation[1]{organization={TODO: Faculty / Laboratory},
   addressline={TODO: address},
@@ -235,8 +241,8 @@ those trials are applied to both. We report the difference in EER with a 95\,\% 
 trial-sampling variability, not training variability; the latter is only visible in the difference between seeds.
 The decision rules for the Stage 6 and French analyses (which contrast, which thresholds, what counts as an effect) were
 committed to the project repository, in its aggregation scripts, before the result files they judge: commits
-\texttt{dfc257b} (27 November 2026; ablation and completion rules), \texttt{5c52e31} (30 November; the masking replication
-rule) and \texttt{d511aa3} (1 December; the French rule). This is a time-stamped commitment in version control, not a
+\texttt{e29a4ff} (27 November 2026; ablation and completion rules), \texttt{ee87c6a} (30 November; the masking replication
+rule) and \texttt{985239b} (1 December; the French rule). This is a time-stamped commitment in version control, not a
 registration with an external registry.
 
 %% ===========================================================================
@@ -492,8 +498,10 @@ in this paper.
 \section*{Data availability}
 %% TODO(team): the repository (github.com/Abdelali-ErRafik/vam-ecapa-reproduction) was PRIVATE on 2026-12-02 (404 when logged
 %% out). Make it public, or archive a release (for example on Zenodo), then put the URL and the commit hash here.
-The evaluation protocol, result files and analysis scripts are available at
-\texttt{TODO:repository-url}. LibriSpeech is publicly available via OpenSLR.
+The raw per-trial results of every run (with a SHA-256 manifest), the training notebooks, the analysis scripts with their
+decision rules, the toolkit-audit notes and this manuscript's source are available at \texttt{TODO:repository-url}; one command
+regenerates every table and number in the paper from the raw results. LibriSpeech is publicly available via OpenSLR and
+Multilingual LibriSpeech via Hugging Face; no audio is redistributed.
 
 \section*{Declaration of generative AI and AI-assisted technologies}
 %% TODO(team + supervisor): Elsevier REQUIRES this statement when AI tools were used in the writing process. This wording

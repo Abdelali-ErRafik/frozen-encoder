@@ -1,0 +1,4 @@
+# Everything scripts/reproduce_all.py needs (aggregation, paper tables and macros, Figure 1). No GPU.
+# Tested with Python 3.12, numpy 2.4, matplotlib 3.10.
+numpy>=2.0
+matplotlib>=3.8

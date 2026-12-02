@@ -9,3 +9,4 @@
 *.spl
 *.synctex.gz
 main.pdf
+paper/figures/fig_data.json

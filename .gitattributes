@@ -1,0 +1,13 @@
+# One line-ending convention for everything the pipeline writes or compares: LF.
+* text=auto
+*.md   text eol=lf
+*.json text eol=lf
+*.py   text eol=lf
+*.tex  text eol=lf
+*.bib  text eol=lf
+*.yml  text eol=lf
+*.ipynb text eol=lf
+*.sha256 text eol=lf
+*.pdf  binary
+*.png  binary
+*.jpeg binary

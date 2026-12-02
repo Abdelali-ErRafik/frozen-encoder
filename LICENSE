@@ -1,0 +1,57 @@
+MIT License
+
+Copyright (c) 2026 Abdelali Er-rafik, Abdellah Chotta, Ahmed Foudi,
+Mohamed Moussaaif
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+SCOPE OF THIS LICENSE
+
+This license covers the original code and documentation written by the authors
+of this repository: the implementation in Implementation/, the notebooks, the
+guide in Learning/, and the presentation materials in Deck/, Presentation/ and
+Animation/.
+
+It does NOT cover the following third-party material, which remains under its
+own terms:
+
+  Papers/
+    Research papers published at Interspeech 2026 and elsewhere. Copyright is
+    held by ISCA and the respective authors. Included here for academic study
+    only; refer to each publisher for redistribution terms.
+
+  The method itself
+    The VAM-ECAPA architecture is the work of Kang, Cho & Kim (2026),
+    "Beyond Short Segments: Expanding Speaker Embeddings with Vector Archives",
+    Interspeech 2026, pp. 387-391, Korea University.
+    doi:10.21437/Interspeech.2026-3192
+    The authors' own implementation: github.com/slp-lab-research/vam_ecapa
+    This repository is an independent reimplementation from the published
+    equations; it claims no ownership of the method.
+
+  microsoft/wavlm-base-plus
+    Pretrained backbone, downloaded at runtime rather than redistributed here.
+    Licensed by Microsoft under the MIT License.
+
+  LibriSpeech
+    Training and evaluation corpus, downloaded at runtime rather than
+    redistributed here. Licensed CC BY 4.0. Panayotov et al. (2015),
+    "Librispeech: An ASR corpus based on public domain audio books", ICASSP.

@@ -1,0 +1,15 @@
+{
+ "S1": {
+  "English, mixed recipe (archive off)": "PENDING",
+  "English, direct recipe (1-s crops)": "PENDING",
+  "French, plain WavLM + ECAPA": "PENDING"
+ },
+ "S2": "PENDING",
+ "M1": {
+  "per_seed": {
+   "1234": "PENDING",
+   "4321": "PENDING"
+  },
+  "overall": "PENDING"
+ }
+}

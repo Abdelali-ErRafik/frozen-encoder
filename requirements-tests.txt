@@ -1,0 +1,5 @@
+# For tests/smoke_test_*.py and docs/report/audit/repro_train_mode.py. CPU is enough.
+-r requirements.txt
+torch>=2.2
+# The WavLM-mode code and the paper's statements about LayerDrop / masking were inspected in this version:
+transformers==5.22.1
