@@ -1,0 +1,17 @@
+A. tiny stand-in encoder (Linear-Dropout-Linear)
+
+  pattern, after __init__            encoder.training=False  params frozen=True   distinct outputs over 5 identical calls = 1
+  pattern, after model.train()       encoder.training=True   params frozen=True   distinct outputs over 5 identical calls = 5
+  repaired, after __init__           encoder.training=False  params frozen=True   distinct outputs over 5 identical calls = 1
+  repaired, after model.train()      encoder.training=False  params frozen=True   distinct outputs over 5 identical calls = 1
+
+B. real WavLM-Base+ (microsoft/wavlm-base-plus), 1 s of random audio
+Loading weights:   0%|          | 0/248 [00:00<?, ?it/s]Loading weights: 100%|██████████| 248/248 [00:00<00:00, 16466.74it/s]
+  config: hidden_dropout=0.1 attention_dropout=0.1 layerdrop=0.05 mask_time_prob=0.05 apply_spec_augment=True
+
+Loading weights:   0%|          | 0/248 [00:00<?, ?it/s]Loading weights: 100%|██████████| 248/248 [00:00<00:00, 14527.35it/s]
+  pattern, after __init__            encoder.training=False  params frozen=True   distinct outputs over 5 identical calls = 1
+  pattern, after model.train()       encoder.training=True   params frozen=True   distinct outputs over 5 identical calls = 5
+Loading weights:   0%|          | 0/248 [00:00<?, ?it/s]Loading weights: 100%|██████████| 248/248 [00:00<00:00, 8791.68it/s]
+  repaired, after __init__           encoder.training=False  params frozen=True   distinct outputs over 5 identical calls = 1
+  repaired, after model.train()      encoder.training=False  params frozen=True   distinct outputs over 5 identical calls = 1

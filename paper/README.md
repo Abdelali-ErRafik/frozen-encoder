@@ -4,10 +4,12 @@ LaTeX source for the journal submission.
 
 > ## FULL FIRST DRAFT (2026-12-02): every planned run is in
 >
-> All sections are drafted, including Related work and the Conclusion. Every number in the prose is a macro from
+> All sections are drafted, including Related work and the Conclusion, and Figure 1 (`make_figures.py`, same numbers as the tables;
+> `--cached` redraws it in seconds). Every number in the prose is a macro from
 > `numbers.tex`, generated from the result JSONs. **Nothing is held for a pending run any more.**
-> Still open before submission: affiliation, ORCIDs, supervisor, author order, repository URL, commit hashes of the
-> decision-rule scripts, a full read of every non-Kang reference, and the points in `REVIEW_SELF.md`.
+> Still open before submission: supervisor, affiliation, ORCIDs, emails, author order; the repository URL (the repo was
+> PRIVATE on 2026-12-02: make it public or archive a release); the AI-use wording agreed with the supervisor; a full read of
+> every non-Kang reference; and the points in `REVIEW_SELF.md`. The decision-rule commit hashes are filled in.
 >
 > **What the evidence supports (and what it does not):** the fix repeats on 2 English seeds (mixed recipe), 1 matched pair
 > (direct recipe) and 1 matched pair per French model; time masking costs accuracy on both seeds tested (one seed per other
@@ -20,6 +22,7 @@ LaTeX source for the journal submission.
 ```bash
 cd paper
 python make_tables.py      # regenerate tables AND numbers.tex from the result JSONs
+python make_figures.py     # redraw Figure 1 (add --cached to reuse the last bootstrap results)
 latexmk -pdf main.tex      # -> main.pdf
 ```
 

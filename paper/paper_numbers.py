@@ -22,6 +22,7 @@ FILES = {
     "mask2": S6 + "results_mixed_novam_onlymask_seed4321.json",
 }
 PEND = r"\textsc{pending}"
+FIG = {"fix": [], "abl": []}     # (label, point, low, high[, seed]) at 1 s, read by make_figures.py
 
 
 def load(rel):
@@ -79,6 +80,8 @@ def build(found, B):
     """found / B come from make_tables (the 2x2x2 grid and its paired bootstrap).
     Returns (macros, ablation table, completion table)."""
     M = Macros()
+    FIG["fix"].clear()
+    FIG["abl"].clear()
     ref = next(iter(found.values()))
     for k, rel in FILES.items():            # a Stage 6 file from a different exam must never reach the paper
         d = load(rel)
@@ -98,6 +101,8 @@ def build(found, B):
                 pt, lo, hi = B.diff(a, b, te, found)
                 M.put(f"FixMix{dn}{tag}", sg(pt))
                 M.put(f"FixMix{dn}{tag}ci", ci(lo, hi))
+                if te == "1.0":
+                    FIG["fix"].append((f"English, mixed recipe, seed {seed}", pt, lo, hi))
             a, b = ("on", "eval", seed), ("off", "eval", seed)
             if a in found and b in found:
                 pt, lo, hi = B.diff(a, b, te, found)
@@ -145,6 +150,8 @@ def build(found, B):
             pt, lo, hi = diff("nAb" + te, s1, e1, "oAb" + te, s2, e2)
             M.put(f"FixDir{dn}", sg(pt))
             M.put(f"FixDir{dn}ci", ci(lo, hi))
+            if te == "1.0":
+                FIG["fix"].append(("English, direct recipe (one pair)", pt, lo, hi))
         M.put("EerDirTrain", f"{oA['baseline_eer']['1.0']['eer']:.2f}")
         M.put("EerDirEvalA", f"{nA['baseline_eer']['1.0']['eer']:.2f}")
         (s1, e1), (s2, e2) = pick(oA, "comp", "1.0"), pick(oA, "base", "1.0")
@@ -170,6 +177,7 @@ def build(found, B):
     abl = {p: load(FILES[p]) for p in ("dropout", "layerdrop", "mask")}
     gap = on["eer"]["1.0"]["eer"] - off["eer"]["1.0"]["eer"]
     M.put("AblGap", f"{gap:.2f}")
+    FIG["abl"].append(("All active (the mismatch)",) + tuple(B.diff(("off", "train", 1234), ("off", "eval", 1234), "1.0", found)) + (1234,))
     rows = []
     for lab, d, key in (("all on (train mode)", on, None), ("dropout only", abl["dropout"], "Drop"),
                         ("LayerDrop only", abl["layerdrop"], "Layer"), ("time masking only", abl["mask"], "Mask"),
@@ -193,6 +201,7 @@ def build(found, B):
                   on["scores"]["1.0"], on["eer"]["1.0"]["eer"])
         M.put(f"Abl{key}On", sg(vn[0]))
         M.put(f"Abl{key}Onci", ci(vn[1], vn[2]))
+        FIG["abl"].append(({"Drop": "Dropout only", "Layer": "LayerDrop only", "Mask": "Time masking only"}[key], pt, lo, hi, 1234))
 
     # ---- run 6 (second seed of the masking arm): only a placeholder until the file exists --------------------
     d6 = load(FILES["mask2"])
@@ -213,6 +222,8 @@ def build(found, B):
         M.put("MaskSeedTwoOnci", ci(vn[1], vn[2]))
         M.put("MaskSeedTwoShare", f"{share2:.0f}")
         M.put("MaskSeedTwoGap", f"{gap2:.2f}")
+        FIG["abl"].append(("All active (the mismatch)",) + tuple(B.diff(("off", "train", 4321), ("off", "eval", 4321), "1.0", found)) + (4321,))
+        FIG["abl"].append(("Time masking only", vo[0], vo[1], vo[2], 4321))
         rows2 = [f"all on (train mode), seed 4321 & {e3(on2)} & & \\\\",
                  f"time masking only, seed 4321 & {e3(d6)} & ${vo[0]:+.2f}${star(vo[1], vo[2])} "
                  f"[{vo[1]:+.2f}, {vo[2]:+.2f}] & {share2:.0f}\\,\\% \\\\",
@@ -250,6 +261,8 @@ def french(M):
             pt, lo, hi = B.diff(S(key + "ev", ev, te), S(key + "tr", tr, te))
             M.put(f"FixFr{key}{dn}", sg(pt))
             M.put(f"FixFr{key}{dn}ci", ci(lo, hi))
+            if te == "1.0":
+                FIG["fix"].append(({"Vam": "French, archive model", "Dir": "French, direct model"}[key], pt, lo, hi))
             cells.append(f"${pt:+.2f}${star(lo, hi)} [{lo:+.2f}, {hi:+.2f}]")
         M.put(f"EerFr{key}TrainOne", f"{tr['eer']['1.0']['eer']:.2f}")
         M.put(f"EerFr{key}EvalOne", f"{ev['eer']['1.0']['eer']:.2f}")

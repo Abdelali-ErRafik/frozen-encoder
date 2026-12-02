@@ -19,11 +19,11 @@
 \def\floatpagepagefraction{1}
 \def\textpagefraction{.001}
 
-\shorttitle{Encoder mode confounds short-utterance speaker verification}
+\shorttitle{Encoder mode can confound short-utterance speaker verification}
 \shortauthors{Er-rafik et al.}
 
 \title[mode=title]{The frozen encoder is not frozen: a train/test mismatch that
-confounds short-utterance speaker verification}
+can confound short-utterance speaker verification}
 
 %% ---------------------------------------------------------------------------
 %% TODO(team): fill in real ORCIDs, emails and the exact affiliation before
@@ -102,7 +102,7 @@ This paper measures what that costs and what it changes. Our contributions are:
         that ship frozen-WavLM speaker-verification recipes.
 \end{itemize}
 
-We are explicit about what we do not show. All measurements come from one corpus at reduced scale
+We are explicit about what we do not show. All measurements come from two corpora of read audiobook speech at reduced scale
 (Section~\ref{sec:limitations}); we do not claim that the costs we measure transfer to VoxCeleb-scale training,
 and the toolkit audit establishes that the pattern exists, not that it costs the same amount everywhere.
 
@@ -131,7 +131,8 @@ their benefit has been traced to the combination of masked-prediction pre-traini
 head \citep{yang2021superb}; the reproduced paper follows this construction \citep{kang2026beyond}. Its text describes a
 three-stage recipe of initial head training, joint fine-tuning and large-margin fine-tuning, and the model behind its
 headline one-second result is the one trained without the last two stages (its Table~3). The paper does not say in which
-mode the encoder runs during head training; we did not inspect its public code.
+mode the encoder runs during head training. Its public repository contained only a README (``Full code coming soon'')
+when we looked (commit \texttt{44ab7bc2b87c}, 2 December 2026), so we could not check.
 
 \paragraph{Train/test mismatch.}
 A difference between a network's behaviour in training and at test time is a known source of error; for dropout it
@@ -158,10 +159,11 @@ In PyTorch, \texttt{module.train(mode)} sets the training flag on the module and
 \texttt{requires\_grad\_(False)} touches only the parameters. The two are independent. The pattern we study has
 three ingredients, each harmless alone: the encoder is put in evaluation mode once, in the constructor; it is
 frozen by disabling gradients; and the enclosing model is switched to training mode before every epoch. The last
-step overrides the first. We confirmed this in a minimal script that reproduces the wrapper used by the toolkits
-audited in Section~\ref{sec:audit}: after \texttt{model.train()} the encoder reports \texttt{training = True},
+step overrides the first. We confirmed this with a short script (\texttt{docs/report/audit/repro\_train\_mode.py}) that reproduces the wrapper used
+by the toolkits audited in Section~\ref{sec:audit}, on a small stand-in encoder and on the real WavLM-Base+: after
+\texttt{model.train()} the encoder reports \texttt{training = True},
 its dropout is active, its parameters still report \texttt{requires\_grad = False}, and five identical inputs
-produce five different outputs.
+produce five different outputs (one, with the repair below).
 
 \paragraph{What WavLM does in training mode.}
 WavLM-Base+ \texttt{microsoft/wavlm-base-plus} has three stochastic mechanisms, all controlled by its training
@@ -205,16 +207,18 @@ Weights, optimiser and learning rate are unchanged; only the encoder's behaviour
 Training and testing use LibriSpeech \texttt{train-clean-100} \citep{panayotov2015librispeech}, split by speaker:
 211 training speakers and 40 unseen test speakers (seed 1234). The test set has 8{,}000 trials, half target and
 half non-target, fixed by the same seed. The split and the trial list are fingerprinted (\texttt{5d7e7a109892} and
-\texttt{d3cf7dfe856e}); every training notebook asserts the fingerprints at start-up and every aggregation script
-refuses files carrying different ones. We report EER and normalised minDCF with $P_\mathrm{target}=0.05$ on
-centred crops of one, two and three seconds, scored by cosine similarity.
+\texttt{d3cf7dfe856e}); the training notebooks assert the fingerprints at start-up and the aggregation scripts
+refuse files carrying different ones. We report EER and normalised minDCF with $P_\mathrm{target}=0.05$ on
+centred crops of one, two and three seconds, scored by cosine similarity. A second corpus, French read speech, is
+described in Section~\ref{sec:results}.
 
 \paragraph{Models.}
 All systems use a frozen WavLM-Base+ encoder with a learned weighted sum over its hidden layers, an ECAPA-TDNN
 backbone producing a 192-dimensional embedding, and the additive angular margin softmax loss
 ($m=0.2$, $s=30$) \citep{desplanques2020ecapa,deng2019arcface}. Two recipes appear below. The \emph{mixed recipe}
 follows the reproduced architecture \citep{kang2026beyond}: a Transformer layer and attentive pooling between WavLM
-and ECAPA, optionally with the four learned vector archives, trained on crops drawn from one to three seconds. The
+and ECAPA, optionally with the four learned vector archives, trained on crops drawn from one to three seconds, without
+data augmentation and in a single training stage with the encoder frozen. The
 \emph{direct recipe} feeds the weighted WavLM frames to ECAPA without that block and trains on one-second crops
 only; a feature-completion module acting on ECAPA's pooled statistics is then trained on top of a frozen
 baseline. The two recipes differ in architecture and in crop length, so they are not interchangeable in comparisons.
@@ -229,13 +233,29 @@ Every comparison is paired: both systems score the same 8{,}000 trials and the s
 those trials are applied to both. We report the difference in EER with a 95\,\% percentile interval of the
 \emph{difference}, and mark an effect as significant only if the interval excludes zero. These intervals capture
 trial-sampling variability, not training variability; the latter is only visible in the difference between seeds.
-The decision rules for the Stage 6 analyses (which contrast, which thresholds, what counts as an effect) were
-written into the aggregation scripts before the corresponding results existed.
-%% TODO(team): record the commit hashes that fix those scripts, so the date claim is checkable.
+The decision rules for the Stage 6 and French analyses (which contrast, which thresholds, what counts as an effect) were
+committed to the project repository, in its aggregation scripts, before the result files they judge: commits
+\texttt{dfc257b} (27 November 2026; ablation and completion rules), \texttt{5c52e31} (30 November; the masking replication
+rule) and \texttt{d511aa3} (1 December; the French rule). This is a time-stamped commitment in version control, not a
+registration with an external registry.
 
 %% ===========================================================================
 \section{Results}
 \label{sec:results}
+
+Figure~\ref{fig:effects} summarises the one-second results; the tables and the text give every duration.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_effects.pdf}
+\caption{The cost of the mismatch, and where it comes from, at one second. (A)~Paired change in EER when the frozen
+encoder is kept in evaluation mode, in each setting (point estimate and 95\,\% bootstrap interval; negative means the
+repair lowers EER). (B)~Change in EER, relative to the repaired recipe of the same seed, when only one of the encoder's
+three stochastic mechanisms is left active during training (mixed recipe, archive off); grey marks all three active.
+Filled markers: the interval excludes zero. The values are those of Tables~\ref{tab:effects}, \ref{tab:ablation} and
+\ref{tab:french}.}
+\label{fig:effects}
+\end{figure*}
 
 \input{tab_main}
 \input{tab_effects}
@@ -248,7 +268,7 @@ is \FixMixTwoA\ and \FixMixThreeA\ points, on seed 4321 \FixMixTwoB\ and \FixMix
 intervals including zero. The effect is therefore reproducible across seeds in sign and in order of magnitude, and
 largest on the shortest trials.
 
-\subsection{A stronger case: the direct recipe on one-second crops}
+\subsection{The direct recipe on one-second crops}
 In the direct recipe trained on one-second crops, the repair lowers the one-second EER from \EerDirTrain\,\% to
 \EerDirEvalA\,\%, a change of \FixDirOne\ points (\FixDirOneci); at two and three seconds the changes are
 \FixDirTwo\ and \FixDirThree\ points. This is one matched pair: the train-mode baseline exists for seed 1234 only.
@@ -268,6 +288,7 @@ LayerDrop active gives \AblLayerEer\,\%, \AblLayerOff\ points from the repaired 
 repaired recipe (\AblMaskOffci) and \AblMaskOn\ points relative to leaving everything active (\AblMaskOnci). That
 is worse than the fully mismatched setting, so the mechanisms do not simply add: the share of the gap is
 \AblMaskShare\,\%, and under our decision rule, fixed before the run, the verdict for time masking is ``unclear'', not ``main cause''.
+
 The time-masking arm was repeated on seed 4321, against that seed's own all-active and all-disabled runs
 (\EerMixTrainOneB\,\% and \EerMixEvalOneB\,\%; lower block of Table~\ref{tab:ablation}). Masking alone gives
 \MaskSecondSeed\,\% at one second, \MaskSeedTwoOff\ points from the repaired recipe (\MaskSeedTwoOffci), so the damage
@@ -440,6 +461,8 @@ measured should not be assumed to carry over to them. What carries over is the s
   \item \textbf{The masking explanation is a hypothesis.} We did not vary the minimum number of masked spans.
   \item \textbf{The audit is static.} We did not instrument a real training run, only one upstream was checked for how
         mechanisms are neutralised, and a user-level override inside an individual recipe cannot be excluded.
+  \item \textbf{The reproduced paper's code was not available.} Its public repository contained only a README when we
+        looked, so we could not check whether it exhibits the pattern.
   \item \textbf{No claim about the original architecture at scale.} In our reduced reproduction the archive does not help
         at one second in either encoder mode; the original authors trained on far more data.
   \item We looked for an earlier measurement of this cost in the speaker-verification papers we read and in two web
@@ -467,18 +490,18 @@ personal relationships that could have appeared to influence the work reported
 in this paper.
 
 \section*{Data availability}
-%% TODO: replace with the public repository URL once released.
+%% TODO(team): the repository (github.com/Abdelali-ErRafik/vam-ecapa-reproduction) was PRIVATE on 2026-12-02 (404 when logged
+%% out). Make it public, or archive a release (for example on Zenodo), then put the URL and the commit hash here.
 The evaluation protocol, result files and analysis scripts are available at
 \texttt{TODO:repository-url}. LibriSpeech is publicly available via OpenSLR.
 
 \section*{Declaration of generative AI and AI-assisted technologies}
-%% TODO(team + supervisor): Elsevier REQUIRES this statement when AI tools were
-%% used in the writing process. Adapt to what was actually done, and keep it
-%% truthful -- this is checked at submission.
-During the preparation of this work the authors used an AI coding assistant for
-experiment tooling and manuscript drafting support. The authors reviewed and
-edited all content and take full responsibility for the content of the
-published article.
+%% TODO(team + supervisor): Elsevier REQUIRES this statement when AI tools were used in the writing process. This wording
+%% states what was actually done; confirm it with the supervisor. It is checked at submission.
+During the preparation of this work the authors used Claude Code (Anthropic) to write and test the experiment notebooks and
+analysis scripts, to run the toolkit audit, and to draft and edit the manuscript text and its LaTeX. After using this tool,
+the authors reviewed and edited the content as needed and take full responsibility for the content of the published
+article.
 
 \bibliographystyle{cas-model2-names}
 \bibliography{refs}

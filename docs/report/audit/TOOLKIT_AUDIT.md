@@ -112,7 +112,10 @@ disabled at inference — a genuine train/test mismatch."* Not *"all three mecha
 
 ## Empirical confirmation
 
-The audit reproduced the exact wrapper pattern in a minimal PyTorch script — `.eval()` in
+The audit reproduced the exact wrapper pattern in a minimal PyTorch script (saved and re-run on 2026-12-02 as
+`docs/report/audit/repro_train_mode.py`, output in `repro_train_mode_output.txt`, on a stand-in encoder AND on the real
+WavLM-Base+: after `model.train()` the encoder reports `training=True` with frozen parameters and 5 distinct outputs over 5
+identical calls; with the `train()` override, 1) — `.eval()` in
 `__init__`, `requires_grad_(False)`, `no_grad()` in forward, attached via `add_module` — and
 observed:
 
@@ -207,11 +210,12 @@ not significant) their expected cost is small. SpeechBrain's Hugging Face path a
 WavLM-Base+). The large measured cost applies to a Hugging Face WavLM-Base+ with its default configuration, as in our code.
 Do not claim the toolkits pay it.
 
-## Suggested next check (not done): the reproduced paper's own code
+## The reproduced paper's own code (checked 2026-12-02): not available
 
-`github.com/slp-lab-research/vam_ecapa` is the public code of the paper we reproduce. A static read of how its head-training
-stage treats the WavLM encoder would say whether our finding applies to that paper's headline number. Not downloaded; needs
-your OK. If you report it, report only what the code shows, at a pinned commit.
+`github.com/slp-lab-research/vam_ecapa` (the code of the paper we reproduce) contained only a `README.md` when read:
+"Full code coming soon", commit `44ab7bc2b87cbae049b3068f1a9a5f06a468df43` (2026-06-18), single branch `main`. There is no
+training code to inspect, so we cannot say whether it leaves the WavLM encoder in train mode during head training. The paper
+itself does not state the mode. Re-check when the code is released.
 
 ## Limits of this audit
 
