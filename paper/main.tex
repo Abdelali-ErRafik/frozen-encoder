@@ -178,10 +178,10 @@ produce five different outputs (one, with the repair below).
 
 \paragraph{What WavLM does in training mode.}
 WavLM-Base+ \texttt{microsoft/wavlm-base-plus} has three stochastic mechanisms, all controlled by its training
-flag in the Hugging Face \texttt{transformers} implementation (inspected in version 5.22.1): dropout with probability 0.1 on
-hidden states, attention weights and the feature projection; LayerDrop, which skips each transformer layer with
-probability 0.05 \citep{fan2019reducing,huang2016stochastic}; and time masking in the style of SpecAugment
-\citep{park2019specaugment}, with mask probability 0.05, spans of ten frames and a minimum of two spans per
+flag in the Hugging Face \texttt{transformers} implementation (inspected in version 5.22.1). Dropout has probability 0.1 on
+hidden states, attention weights and the feature projection. LayerDrop skips each transformer layer with
+probability 0.05 \citep{fan2019reducing,huang2016stochastic}. Time masking, in the style of SpecAugment
+\citep{park2019specaugment}, uses mask probability 0.05, spans of ten frames and a minimum of two spans per
 utterance. During training the downstream network therefore sees features that are noisy in three ways. At test
 time all three are off.
 
@@ -503,7 +503,7 @@ in this paper.
 \section*{Data availability}
 %% Optional: archive a tagged release on Zenodo for a DOI, and cite that instead of the bare URL.
 The raw per-trial results of every run (with a SHA-256 manifest), the training notebooks, the analysis scripts with their
-decision rules, the toolkit-audit notes and this manuscript's source are available at \texttt{https://github.com/Abdelali-ErRafik/frozen-encoder}; one command
+decision rules, the toolkit-audit notes and this manuscript's source are available at \url{https://github.com/Abdelali-ErRafik/frozen-encoder}; one command
 regenerates every table and number in the paper from the raw results. LibriSpeech is publicly available via OpenSLR and
 Multilingual LibriSpeech via Hugging Face; no audio is redistributed.
 

@@ -1,11 +1,10 @@
-%% Bibliography for the article. VERIFICATION LEVELS (checked 2026-12-01):
-%%   [PDF]    the PDF was read: Papers/kang26_interspeech.pdf
-%%   [ARXIV]  title, authors and year checked against the arXiv API record (export.arxiv.org); venue taken ONLY
-%%            from the arXiv record (its comment / journal_ref / doi field). Pages and volumes that the record did
-%%            not give were left out rather than guessed. The paper itself was NOT read in full.
-%%   [KANG]   bibliographic details copied from the reference list of kang26 (a secondary source), not re-checked.
-%%   [UNCHECKED] kept from the earlier draft; not re-verified in this pass. Check before submission.
-%% Statements in main.tex about a cited work are limited to what its title and abstract say.
+%% Bibliography for the article. VERIFICATION (2026-12-02; details and page pointers in REFERENCES_CHECK.md):
+%%   [PDF]   the work's text was downloaded (open-access arXiv version) and checked for the passages that support what main.tex says
+%%           about it. A targeted check by an AI assistant, not a full human read. kang2026beyond was read in full.
+%%   Venue, year and DOI come from the arXiv record (its comment / journal_ref / doi field) where the PDF does not state them;
+%%   pages and volumes the records did not give were left out, or taken from Kang et al.'s reference list where noted [KANG].
+%%   panayotov2015librispeech: OpenSLR page + IEEE Xplore listing (the PDF host refused automated access).
+%% Only works cited in main.tex are kept here.
 
 %% ---------------------------------------------------------------------------------------------------------------
 %% The reproduced paper [PDF]
@@ -51,15 +50,6 @@
   booktitle = {Proc. Interspeech 2020},
   year      = {2020},
   note      = {arXiv:2008.12218}
-}
-
-@inproceedings{xie2019utterance,
-  title     = {Utterance-level Aggregation for Speaker Recognition in the Wild},
-  author    = {Xie, Weidi and Nagrani, Arsha and Chung, Joon Son and Zisserman, Andrew},
-  booktitle = {Proc. ICASSP},
-  pages     = {5791--5795},
-  year      = {2019},
-  note      = {arXiv:1902.10107}
 }
 
 %% ---------------------------------------------------------------------------------------------------------------
@@ -201,12 +191,3 @@
   doi       = {10.1109/ICASSP.2015.7178964}
 }
 
-%% nagrani2020voxceleb: from the reference list of kang26 [KANG]
-@article{nagrani2020voxceleb,
-  title   = {{VoxCeleb}: Large-Scale Speaker Verification in the Wild},
-  author  = {Nagrani, Arsha and Chung, Joon Son and Xie, Weidi and Zisserman, Andrew},
-  journal = {Computer Speech \& Language},
-  volume  = {60},
-  pages   = {101027},
-  year    = {2020}
-}

@@ -9,6 +9,7 @@ the paper (`../paper/main.tex`) or with the summaries in `../results/`, **the pa
 |---|---|
 | `report/audit/TOOLKIT_AUDIT.md` | Static audit of four toolkits for the frozen-encoder mismatch, with pinned commits and exact file/line references; `repro_train_mode.py` reproduces the mismatch on the real WavLM-Base+ |
 | `../paper/REVIEW_SELF.md` | Our own referee report of the draft, with what would change the verdict |
+| `../paper/REFERENCES_CHECK.md` | What each cited work says, checked against its text (page pointers, limits of the check) |
 | `../paper/VENUE.md` | An honest assessment of where the work fits (journal vs. workshop), with the journal-metrics caveats |
 | `../results/stage*/STAGE*_RESULTS.md`, `../results/stage5/french/FRENCH_RESULTS.md` | The summaries produced by the aggregation scripts: tables, intervals and the verdicts of the pre-set decision rules |
 | `plan/TEAM_WORKFLOW.md`, `plan/AI_RESEARCH_PROTOCOL.md`, `plan/ai_log/` | How the team worked on GitHub, the rules for AI assistance and each person's log of it |
