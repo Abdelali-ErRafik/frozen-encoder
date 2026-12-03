@@ -78,7 +78,7 @@ def builder_checks(built):
         path = b7.OUT / person / b7.file_name(rid, kind, o)
         ok = path.exists() and path.read_text(encoding="utf-8") == json.dumps(nb, indent=1, ensure_ascii=False)
         chk(f"run {rid}: the notebook on disk is what the builder writes today", ok)
-    chk("Stage 7 is Kaggle only: no Colab copy on disk", not list(b7.OUT.rglob("colab_*")))
+    chk("no Colab copy beside the Kaggle notebooks (the Colab copies live in notebooks/colab, see smoke_test_colab.py)", not list(b7.OUT.rglob("colab_*")))
 
 
 def direct_french_checks(built):

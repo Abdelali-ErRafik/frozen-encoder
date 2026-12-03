@@ -25,6 +25,8 @@ Each encoder is a matched pair: the same French protocol as the existing WavLM-B
 
 Every run: **Save Version -> Save & Run All (Commit)**, GPU T4, Internet On. French runs download Multilingual LibriSpeech and the encoder themselves; check the fingerprints `40dfe87c`, `57f3e851`, `2e910b41`, `78209069` in the log. Put each `.json` in `results/stage8/french/` and run `python scripts/aggregate_stage8.py`.
 
+These Kaggle notebooks are the reference. Google Colab copies of every run are in `notebooks/colab/stage8/` (see `notebooks/colab/README.md`).
+
 **Input normalisation.** HuBERT-Base, wav2vec 2.0-Base and WavLM-Large expect each utterance scaled to zero mean and unit variance (`do_normalize = true`); the earlier WavLM-Base+ notebooks feed raw audio (`do_normalize = false`). The patched frontend normalises in both modes, to follow each checkpoint's own preprocessing exactly. (Their first convolutional layer is itself normalised, so omitting it would probably matter little; it is kept so that the input convention cannot be questioned.)
 
 **Do not upgrade `transformers`.** Every notebook pins `transformers==4.46.3`. In version 5.x a layer skipped by LayerDrop returns no hidden state, and the frontend's own check would raise in train mode.
