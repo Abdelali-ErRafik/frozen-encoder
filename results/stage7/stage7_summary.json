@@ -1,15 +1,15 @@
 {
  "S1": {
-  "English, mixed recipe (archive off)": "PENDING",
-  "English, direct recipe (1-s crops)": "PENDING",
-  "French, plain WavLM + ECAPA": "PENDING"
+  "English, mixed recipe (archive off)": "ROBUST",
+  "English, direct recipe (1-s crops)": "ROBUST",
+  "French, plain WavLM + ECAPA": "ROBUST"
  },
- "S2": "PENDING",
+ "S2": "HEADLINE ROBUST",
  "M1": {
   "per_seed": {
-   "1234": "NOT SUPPORTED",
-   "4321": "PENDING"
+   "1234": "SUPPORTED",
+   "4321": "PARTLY"
   },
-  "overall": "NOT SUPPORTED"
+  "overall": "PARTLY"
  }
 }
