@@ -1,8 +1,8 @@
 {
  "E1": {
   "hubert": "REPEATS",
-  "wav2vec2": "PENDING",
+  "wav2vec2": "REPEATS",
   "wavlmlarge": "REPEATS"
  },
- "E2": "PENDING (2 of 3 encoders have both files)"
+ "E2": "GENERAL"
 }
