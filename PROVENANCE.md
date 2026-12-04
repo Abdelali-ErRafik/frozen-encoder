@@ -146,5 +146,6 @@ private repository, which is the original record, can be shown on request.
 | `3e7678a` | `212aa87` | 2026-12-04 | Abdelali-ErRafik | Add Last Presentation Version |
 | `3184f22` | (none) | 2026-12-04 | Abdelali-ErRafik | Paper: manuscript, bibliography and reference check with the Stage 7 and 8 results (see the 2026-12-04 section above) |
 | `d7703be` | (none) | 2026-12-04 | Abdelali-ErRafik | Add the 17 new raw result files to results/MANIFEST.sha256 |
+| `68250b3` | (none) | 2026-12-04 | Abdelali-ErRafik | README: Stage 7 and 8 results and verdicts; CI note |
 
-Commits `3184f22` and `d7703be` have no original: they were made for this synchronisation (the manuscript files and the manifest). The update of this file follows them.
+Commits `3184f22`, `d7703be` and `68250b3` have no original: they were made for this synchronisation (the manuscript files, the manifest, the README). The update of this file follows them.
