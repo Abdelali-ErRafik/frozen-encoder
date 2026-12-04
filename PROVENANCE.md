@@ -20,6 +20,25 @@ the Stage 7 notebooks, rules and tests, the final manuscript edits and the repos
 REPRODUCE.md, CITATION.cff, requirements, CI, the results manifest). Two commits were then added here: moving the authors'
 e-mail addresses out of the manuscript source (they are also scrubbed from the commit above), and this file.
 
+## Update of 2026-12-04: the Stage 7 and Stage 8 results
+
+Seventeen commits touching `Implementation/` were added to the private repository after `44de47e` (the team's Stage 7 and Stage 8
+runs, their validation, the Colab copies, new figures and manuscript Draft 3). Sixteen were **replayed here one by one, oldest first**
+(the merge commit of 2026-12-03, original `bc34e6b`, was not: the two lines of work it joined are applied in sequence). For each one the
+author name and date are the original, the e-mail address is the GitHub no-reply address, the committer is the author with the
+author's date, and the message is unchanged. None of these commits carried an AI co-author trailer. Three things differ from the
+originals:
+
+- Only the part under `Implementation/` is here. `Paper/`, `Presentation/` and `Learning/` are not, so the messages of
+  `6ba333a` ("... into the report and the talk") and `3e7678a` ("Add Last Presentation Version") speak of files that are not in this repository.
+- Four manuscript files were **not** replayed commit by commit, because the copies here had diverged (author e-mails kept local,
+  repository URL, this repository's hashes): `paper/main.tex`, `paper/refs.bib`, `paper/REFERENCES_CHECK.md` and `paper/README.md`. They
+  enter in one commit, `3184f22`, at the state of the private repository's last commit, with the two Stage 7 and 8 rule commits cited by
+  their hashes **in this repository** (below). Apart from these four files, the manifest (next point) and this file, the tree here is
+  identical to the private repository's `Implementation/` folder as of its last commit (checked file by file, by git blob hash).
+- `results/MANIFEST.sha256` did not list the 17 new raw result files (in the private repository either); `d7703be` adds them. The 35
+  earlier entries are unchanged.
+
 ## Why this matters for the claims in the paper
 
 The paper says each stage's decision rules were committed before the result files they judge. In this history:
@@ -29,9 +48,13 @@ The paper says each stage's decision rules were committed before the result file
 | `b33ca28` (original `dfc257b`): Stage 6 rules R1, R2 | 2026-11-27 | `0d8c577` / later | 2026-11-29 |
 | `d75a27a` (original `5c52e31`): rule R3, masking replication | 2026-11-30 | `96c1d14` | 2026-12-01 |
 | `75b63a7` (original `d511aa3`): French rules F1, F2 | 2026-12-01 | `098ea7c` | 2026-12-02 |
+| `1c23824` (original `44de47e`): Stage 7 rules S1, S2, M1 (`scripts/aggregate_stage7.py`) | 2026-12-02 | `167ee9d` (original `843bc71`) | 2026-12-03 |
+| `9841292` (original `056b314`): Stage 8 rules E1, E2 (`scripts/aggregate_stage8.py`) | 2026-12-02 | `167ee9d` (original `843bc71`) | 2026-12-03 |
 
-The Stage 7 rules (`scripts/aggregate_stage7.py`) are in `1c23824` (original `44de47e`, 2026-12-02); no Stage 7 result is in
-this repository yet. The commit dates are the ones git recorded locally, so they are evidence, not a notarised timestamp; the
+The Stage 7 and Stage 8 rules are the last two rows. The older seed pairs and the default masking arms that those rules combine with
+the new runs were already in the repository (they are not "new result files"). The Stage 8 rules commit `9841292` also contains the
+aggregator's output from before any Stage 8 result existed (`results/stage8/STAGE8_RESULTS.md` and `stage8_summary.json`, every verdict
+`PENDING`). The commit dates are the ones git recorded locally, so they are evidence, not a notarised timestamp; the
 private repository, which is the original record, can be shown on request.
 
 ## Commit map (oldest first)
@@ -105,3 +128,23 @@ private repository, which is the original record, can be shown on request.
 | `098ea7c` | `ff35ff1` | 2026-12-02 | Abdelali-ErRafik | Add All BenchMark |
 | `da96ed7` | `60b4ce6` | 2026-12-02 | Abdelali-ErRafik | Add Latex Presentation |
 | `1c23824` | `44de47e` | 2026-12-02 | Abdelali-ErRafik | Add Frozen Encoder Public |
+| `b4564b3` | `a9cfeef` | 2026-12-02 | Abdelali-ErRafik | Add New Papper Graphes |
+| `9841292` | `056b314` | 2026-12-02 | Abdelali-ErRafik | Add Stage 8 |
+| `4251fa0` | `064f8c5` | 2026-12-02 | Abdelali-ErRafik | Validate Stage 7 and Stage 8. |
+| `1336f74` | `88808db` | 2026-12-03 | Abdelali-ErRafik | Add colab version |
+| `b83be2c` | `f8a34d0` | 2026-12-03 | FOUDIAHMED | stage 7 |
+| `167ee9d` | `843bc71` | 2026-12-03 | mohamedmoussaaif | results |
+| `dc121ca` | `feb8e2b` | 2026-12-03 | Abdelali-ErRafik | Add Stage 7 and 8 Result |
+| `cc967de` | `5f1a22b` | 2026-12-03 | FOUDIAHMED | stage 7 results mixed novam onlymask |
+| `45c7bb0` | `14f6cd6` | 2026-12-03 | mohamedmoussaaif | abdellah stage 7 result |
+| `f48a7ee` | `47291ed` | 2026-12-03 | Abdelali-ErRafik | Add Stage 8 wav2vec2 Ecapa |
+| `2167505` | `3bda5aa` | 2026-12-03 | Abdelali-ErRafik | Add Stage 8 wav2vec2 Ecapa Frozen |
+| `14cc11c` | `cdbe308` | 2026-12-03 | abdellah-ch | stage7 |
+| `846721e` | `601673a` | 2026-12-03 | FOUDIAHMED | stage 8 |
+| `e40fa7a` | `08fa56f` | 2026-12-03 | Abdelali-ErRafik | Add All Stages Verifications |
+| `6ba333a` | `d58ee01` | 2026-12-03 | Abdelali-ErRafik | Stage 8 run 4 (wav2vec 2.0, eval mode) into the report and the talk |
+| `3e7678a` | `212aa87` | 2026-12-04 | Abdelali-ErRafik | Add Last Presentation Version |
+| `3184f22` | (none) | 2026-12-04 | Abdelali-ErRafik | Paper: manuscript, bibliography and reference check with the Stage 7 and 8 results (see the 2026-12-04 section above) |
+| `d7703be` | (none) | 2026-12-04 | Abdelali-ErRafik | Add the 17 new raw result files to results/MANIFEST.sha256 |
+
+Commits `3184f22` and `d7703be` have no original: they were made for this synchronisation (the manuscript files and the manifest). The update of this file follows them.
