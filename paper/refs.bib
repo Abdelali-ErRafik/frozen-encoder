@@ -1,9 +1,11 @@
 %% Bibliography for the article. VERIFICATION (2026-12-02; details and page pointers in REFERENCES_CHECK.md):
 %%   [PDF]   the work's text was downloaded (open-access arXiv version) and checked for the passages that support what main.tex says
 %%           about it. A targeted check by an AI assistant, not a full human read. kang2026beyond was read in full.
-%%   Venue, year and DOI come from the arXiv record (its comment / journal_ref / doi field) where the PDF does not state them;
-%%   pages and volumes the records did not give were left out, or taken from Kang et al.'s reference list where noted [KANG].
+%%   [XREF]  venue, pages and DOI of the PUBLISHED version taken from the Crossref record (matched by exact title) on 2026-12-02.
+%%   [PUB]   venue taken from the publisher's or conference's own page (ICLR / JMLR / Springer) found by web search.
+%%   Cited as arXiv preprints only where no published version exists (ravanelli2021speechbrain).
 %%   panayotov2015librispeech: OpenSLR page + IEEE Xplore listing (the PDF host refused automated access).
+%% The citation keys keep the year of the first (arXiv) version where it differs from the publication year.
 %% Only works cited in main.tex are kept here.
 
 %% ---------------------------------------------------------------------------------------------------------------
@@ -19,42 +21,48 @@
 }
 
 %% ---------------------------------------------------------------------------------------------------------------
-%% Short-utterance speaker verification [ARXIV]; pages of xie2019utterance are from the reference list of kang26 [KANG]
-@article{jung2018short,
-  title   = {Short Utterance Compensation in Speaker Verification via Cosine-Based Teacher-Student Learning of
-             Speaker Embeddings},
-  author  = {Jung, Jee-weon and Heo, Hee-soo and Shim, Hye-jin and Yu, Ha-jin},
-  journal = {arXiv preprint arXiv:1810.10884},
-  year    = {2018}
+%% Short-utterance speaker verification [PDF] [XREF]
+%% jung2018short: the arXiv record says "submitted to Interspeech 2019"; the published version is ASRU 2019.
+@inproceedings{jung2018short,
+  title     = {Short Utterance Compensation in Speaker Verification via Cosine-Based Teacher-Student Learning of
+               Speaker Embeddings},
+  author    = {Jung, J.-w. and Heo, H.-s. and Shim, H.-j. and Yu, H.-j.},
+  booktitle = {Proc. IEEE Automatic Speech Recognition and Understanding Workshop (ASRU)},
+  pages     = {335--341},
+  year      = {2019},
+  doi       = {10.1109/ASRU46091.2019.9004029}
 }
 
 @inproceedings{kim2020segment,
   title     = {Segment Aggregation for Short Utterances Speaker Verification Using Raw Waveforms},
-  author    = {Kim, Seung-bin and Jung, Jee-weon and Shim, Hye-jin and Kim, Ju-ho and Yu, Ha-Jin},
+  author    = {Kim, S.-b. and Jung, J.-w. and Shim, H.-j. and Kim, J.-h. and Yu, H.-J.},
   booktitle = {Proc. Interspeech 2020},
+  pages     = {1521--1525},
   year      = {2020},
-  note      = {arXiv:2005.03329}
+  doi       = {10.21437/Interspeech.2020-1564}
 }
 
 @inproceedings{kye2020meta,
   title     = {Meta-Learning for Short Utterance Speaker Recognition with Imbalance Length Pairs},
   author    = {Kye, Seong Min and Jung, Youngmoon and Lee, Hae Beom and Hwang, Sung Ju and Kim, Hoirin},
   booktitle = {Proc. Interspeech 2020},
+  pages     = {2982--2986},
   year      = {2020},
-  note      = {arXiv:2004.02863}
+  doi       = {10.21437/Interspeech.2020-1283}
 }
 
 @inproceedings{chen2020length,
   title     = {Length- and Noise-aware Training Techniques for Short-utterance Speaker Recognition},
   author    = {Chen, Wenda and Huang, Jonathan and Bocklet, Tobias},
   booktitle = {Proc. Interspeech 2020},
+  pages     = {3835--3839},
   year      = {2020},
-  note      = {arXiv:2008.12218}
+  doi       = {10.21437/Interspeech.2020-2872}
 }
 
 %% ---------------------------------------------------------------------------------------------------------------
 %% Self-supervised encoders and the frozen-encoder recipe
-%% chen2022wavlm: DOI from the arXiv record 2110.13900; volume and pages from the reference list of kang26 [KANG]
+%% chen2022wavlm: DOI from the arXiv record 2110.13900; volume and pages from the reference list of kang26
 @article{chen2022wavlm,
   title   = {{WavLM}: Large-Scale Self-Supervised Pre-Training for Full Stack Speech Processing},
   author  = {Chen, Sanyuan and Wang, Chengyi and Chen, Zhengyang and Wu, Yu and Liu, Shujie and Chen, Zhuo and
@@ -67,21 +75,44 @@
   doi     = {10.1109/JSTSP.2022.3188113}
 }
 
+%% hsu2021hubert [XREF]: Crossref record of 2026-12-04 matched by exact title (volume 29, pages 3451-3460, six authors).
+@article{hsu2021hubert,
+  title   = {{HuBERT}: Self-Supervised Speech Representation Learning by Masked Prediction of Hidden Units},
+  author  = {Hsu, Wei-Ning and Bolte, Benjamin and Tsai, Yao-Hung Hubert and Lakhotia, Kushal and Salakhutdinov, Ruslan and
+             Mohamed, Abdelrahman},
+  journal = {IEEE/ACM Transactions on Audio, Speech, and Language Processing},
+  volume  = {29},
+  pages   = {3451--3460},
+  year    = {2021},
+  doi     = {10.1109/TASLP.2021.3122291}
+}
+
+%% baevski2020wav2vec [PUB]: NeurIPS proceedings page and its BibTeX, read on 2026-12-04 (volume 33, pages 12449-12460). No DOI.
+@inproceedings{baevski2020wav2vec,
+  title     = {wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations},
+  author    = {Baevski, Alexei and Zhou, Yuhao and Mohamed, Abdelrahman and Auli, Michael},
+  booktitle = {Advances in Neural Information Processing Systems 33 (NeurIPS 2020)},
+  pages     = {12449--12460},
+  year      = {2020}
+}
+
 @inproceedings{yang2021superb,
   title     = {{SUPERB}: Speech Processing Universal PERformance Benchmark},
-  author    = {Yang, Shu-wen and Chi, Po-Han and Chuang, Yung-Sung and Lai, Cheng-I Jeff and Lakhotia, Kushal and
+  author    = {Yang, S.-w. and Chi, P.-H. and Chuang, Y.-S. and Lai, C.-I.J. and Lakhotia, Kushal and
                others},
   booktitle = {Proc. Interspeech 2021},
+  pages     = {1194--1198},
   year      = {2021},
-  note      = {arXiv:2105.01051}
+  doi       = {10.21437/Interspeech.2021-1775}
 }
 
 @inproceedings{chen2022why,
   title     = {Why Does Self-Supervised Learning for Speech Recognition Benefit Speaker Recognition?},
   author    = {Chen, Sanyuan and Wu, Yu and Wang, Chengyi and Liu, Shujie and Chen, Zhuo and others},
   booktitle = {Proc. Interspeech 2022},
+  pages     = {3699--3703},
   year      = {2022},
-  note      = {arXiv:2204.12765}
+  doi       = {10.21437/Interspeech.2022-10019}
 }
 
 @inproceedings{desplanques2020ecapa,
@@ -89,33 +120,92 @@
                Verification},
   author    = {Desplanques, Brecht and Thienpondt, Jenthe and Demuynck, Kris},
   booktitle = {Proc. Interspeech 2020},
+  pages     = {3830--3834},
   year      = {2020},
   doi       = {10.21437/Interspeech.2020-2650}
 }
 
-%% deng2019arcface: pages from the reference list of kang26 [KANG]
+%% deng2019arcface [XREF]: pages and DOI of the IEEE record. (Kang et al.'s list and the CVF open-access copy give 4690-4699; the
+%% IEEE pagination that goes with this DOI is 4685-4694.)
 @inproceedings{deng2019arcface,
   title     = {{ArcFace}: Additive Angular Margin Loss for Deep Face Recognition},
   author    = {Deng, Jiankang and Guo, Jia and Xue, Niannan and Zafeiriou, Stefanos},
-  booktitle = {Proc. CVPR},
-  pages     = {4690--4699},
+  booktitle = {Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {4685--4694},
+  year      = {2019},
+  doi       = {10.1109/CVPR.2019.00482}
+}
+
+%% ---------------------------------------------------------------------------------------------------------------
+%% Corpora, tools and optimiser the experiments rely on. Cited for what they are (they were not read for claims) [XREF] [PUB]
+@inproceedings{pratap2020mls,
+  title     = {{MLS}: A Large-Scale Multilingual Dataset for Speech Research},
+  author    = {Pratap, Vineel and Xu, Qiantong and Sriram, Anuroop and Synnaeve, Gabriel and Collobert, Ronan},
+  booktitle = {Proc. Interspeech 2020},
+  pages     = {2757--2761},
+  year      = {2020},
+  doi       = {10.21437/Interspeech.2020-2826}
+}
+
+@inproceedings{nagrani2017voxceleb,
+  title     = {{VoxCeleb}: A Large-Scale Speaker Identification Dataset},
+  author    = {Nagrani, Arsha and Chung, Joon Son and Zisserman, Andrew},
+  booktitle = {Proc. Interspeech 2017},
+  pages     = {2616--2620},
+  year      = {2017},
+  doi       = {10.21437/Interspeech.2017-950}
+}
+
+%% wolf2020transformers [PUB]: ACL Anthology 2020.emnlp-demos.6
+@inproceedings{wolf2020transformers,
+  title     = {Transformers: State-of-the-Art Natural Language Processing},
+  author    = {Wolf, Thomas and others},
+  booktitle = {Proc. Conference on Empirical Methods in Natural Language Processing: System Demonstrations},
+  pages     = {38--45},
+  year      = {2020},
+  doi       = {10.18653/v1/2020.emnlp-demos.6}
+}
+
+%% paszke2019pytorch [PUB]: NeurIPS proceedings metadata (volume 32, pages 8026-8037)
+@inproceedings{paszke2019pytorch,
+  title     = {{PyTorch}: An Imperative Style, High-Performance Deep Learning Library},
+  author    = {Paszke, Adam and others},
+  booktitle = {Advances in Neural Information Processing Systems 32 (NeurIPS 2019)},
+  pages     = {8026--8037},
   year      = {2019}
+}
+
+%% loshchilov2019adamw [PUB]: ICLR 2019 (arXiv 1711.05101v3 is the ICLR version)
+@inproceedings{loshchilov2019adamw,
+  title     = {Decoupled Weight Decay Regularization},
+  author    = {Loshchilov, Ilya and Hutter, Frank},
+  booktitle = {Proc. International Conference on Learning Representations (ICLR)},
+  year      = {2019},
+  url       = {https://arxiv.org/abs/1711.05101}
 }
 
 %% ---------------------------------------------------------------------------------------------------------------
 %% The three stochastic mechanisms of a WavLM in training mode
-@article{huang2016stochastic,
-  title   = {Deep Networks with Stochastic Depth},
-  author  = {Huang, Gao and Sun, Yu and Liu, Zhuang and Sedra, Daniel and Weinberger, Kilian Q.},
-  journal = {arXiv preprint arXiv:1603.09382},
-  year    = {2016}
+%% huang2016stochastic [PUB]: Springer chapter, ECCV 2016 Part IV, LNCS 9908, pp. 646-661, DOI 10.1007/978-3-319-46493-0_39
+@inproceedings{huang2016stochastic,
+  title     = {Deep Networks with Stochastic Depth},
+  author    = {Huang, Gao and Sun, Yu and Liu, Zhuang and Sedra, Daniel and Weinberger, Kilian Q.},
+  booktitle = {Computer Vision -- ECCV 2016},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {9908},
+  pages     = {646--661},
+  year      = {2016},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-319-46493-0_39}
 }
 
-@article{fan2019reducing,
-  title   = {Reducing Transformer Depth on Demand with Structured Dropout},
-  author  = {Fan, Angela and Grave, Edouard and Joulin, Armand},
-  journal = {arXiv preprint arXiv:1909.11556},
-  year    = {2019}
+%% fan2019reducing [PUB]: ICLR 2020 (OpenReview SylO2yStDr); the proceedings have no page numbers
+@inproceedings{fan2019reducing,
+  title     = {Reducing Transformer Depth on Demand with Structured Dropout},
+  author    = {Fan, Angela and Grave, Edouard and Joulin, Armand},
+  booktitle = {Proc. International Conference on Learning Representations (ICLR)},
+  year      = {2020},
+  url       = {https://openreview.net/forum?id=SylO2yStDr}
 }
 
 @inproceedings{park2019specaugment,
@@ -129,12 +219,14 @@
 }
 
 %% ---------------------------------------------------------------------------------------------------------------
-%% Train/test mismatch, mismatch in SSL, reproducibility [ARXIV]
-@article{li2018disharmony,
-  title   = {Understanding the Disharmony between Dropout and Batch Normalization by Variance Shift},
-  author  = {Li, Xiang and Chen, Shuo and Hu, Xiaolin and Yang, Jian},
-  journal = {arXiv preprint arXiv:1801.05134},
-  year    = {2018}
+%% Train/test mismatch, mismatch in SSL, reproducibility [PDF] [XREF] [PUB]
+@inproceedings{li2018disharmony,
+  title     = {Understanding the Disharmony Between Dropout and Batch Normalization by Variance Shift},
+  author    = {Li, Xiang and Chen, Shuo and Hu, Xiaolin and Yang, Jian},
+  booktitle = {Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {2677--2685},
+  year      = {2019},
+  doi       = {10.1109/CVPR.2019.00279}
 }
 
 @inproceedings{yoon2023mcr,
@@ -142,52 +234,64 @@
                Regularization},
   author    = {Yoon, Ji Won and Kim, Seok Min and Kim, Nam Soo},
   booktitle = {Proc. Interspeech 2023},
+  pages     = {2833--2837},
   year      = {2023},
-  note      = {arXiv:2306.08463}
+  doi       = {10.21437/Interspeech.2023-1579}
 }
 
+%% pineau2020reproducibility [PUB]: JMLR 22(164):1-20, 2021 (jmlr.org/papers/v22/20-303.html)
 @article{pineau2020reproducibility,
   title   = {Improving Reproducibility in Machine Learning Research (A Report from the {NeurIPS} 2019
              Reproducibility Program)},
-  author  = {Pineau, Joelle and Vincent-Lamarre, Philippe and Sinha, Koustuv and others},
-  journal = {arXiv preprint arXiv:2003.12206},
-  year    = {2020}
+  author  = {Pineau, Joelle and Vincent-Lamarre, Philippe and Sinha, Koustuv and Larivi{\`e}re, Vincent and
+             Beygelzimer, Alina and d'Alch{\'e}-Buc, Florence and Fox, Emily and Larochelle, Hugo},
+  journal = {Journal of Machine Learning Research},
+  volume  = {22},
+  number  = {164},
+  pages   = {1--20},
+  year    = {2021},
+  url     = {https://jmlr.org/papers/v22/20-303.html}
 }
 
 %% ---------------------------------------------------------------------------------------------------------------
-%% Toolkits audited in Section 6 [ARXIV]
-@article{ravanelli2021speechbrain,
-  title   = {{SpeechBrain}: A General-Purpose Speech Toolkit},
-  author  = {Ravanelli, Mirco and Parcollet, Titouan and Plantinga, Peter and Rouhe, Aku and Cornell, Samuele and
-             others},
-  journal = {arXiv preprint arXiv:2106.04624},
-  year    = {2021}
+%% Toolkits audited in Section 6
+%% ravanelli2021speechbrain: no peer-reviewed version of this paper exists; cited as the arXiv preprint
+@misc{ravanelli2021speechbrain,
+  title        = {{SpeechBrain}: A General-Purpose Speech Toolkit},
+  author       = {Ravanelli, Mirco and Parcollet, Titouan and Plantinga, Peter and Rouhe, Aku and Cornell, Samuele and
+                  others},
+  howpublished = {arXiv preprint arXiv:2106.04624},
+  year         = {2021},
+  url          = {https://arxiv.org/abs/2106.04624}
 }
 
-@article{watanabe2018espnet,
-  title   = {{ESPnet}: End-to-End Speech Processing Toolkit},
-  author  = {Watanabe, Shinji and Hori, Takaaki and Karita, Shigeki and Hayashi, Tomoki and Nishitoba, Jiro and
-             others},
-  journal = {arXiv preprint arXiv:1804.00015},
-  year    = {2018}
+@inproceedings{watanabe2018espnet,
+  title     = {{ESPnet}: End-to-End Speech Processing Toolkit},
+  author    = {Watanabe, Shinji and Hori, Takaaki and Karita, Shigeki and Hayashi, Tomoki and Nishitoba, Jiro and
+               others},
+  booktitle = {Proc. Interspeech 2018},
+  pages     = {2207--2211},
+  year      = {2018},
+  doi       = {10.21437/Interspeech.2018-1456}
 }
 
-@article{wang2022wespeaker,
-  title   = {Wespeaker: A Research and Production Oriented Speaker Embedding Learning Toolkit},
-  author  = {Wang, Hongji and Liang, Chengdong and Wang, Shuai and Chen, Zhengyang and Zhang, Binbin and others},
-  journal = {arXiv preprint arXiv:2210.17016},
-  year    = {2022}
+@inproceedings{wang2022wespeaker,
+  title     = {Wespeaker: A Research and Production Oriented Speaker Embedding Learning Toolkit},
+  author    = {Wang, Hongji and Liang, Chengdong and Wang, Shuai and Chen, Zhengyang and Zhang, Binbin and others},
+  booktitle = {Proc. IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)},
+  pages     = {1--5},
+  year      = {2023},
+  doi       = {10.1109/ICASSP49357.2023.10096626}
 }
 
 %% ---------------------------------------------------------------------------------------------------------------
 %% Data
-%% panayotov2015librispeech: title, authors, venue, pages and DOI confirmed from the IEEE Xplore listing via web search [WEB]
+%% panayotov2015librispeech: title, authors, venue, pages and DOI confirmed from the IEEE Xplore listing via web search
 @inproceedings{panayotov2015librispeech,
   title     = {{LibriSpeech}: An {ASR} Corpus Based on Public Domain Audio Books},
   author    = {Panayotov, Vassil and Chen, Guoguo and Povey, Daniel and Khudanpur, Sanjeev},
-  booktitle = {Proc. ICASSP},
+  booktitle = {Proc. IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)},
   pages     = {5206--5210},
   year      = {2015},
   doi       = {10.1109/ICASSP.2015.7178964}
 }
-
