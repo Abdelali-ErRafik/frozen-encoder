@@ -4,6 +4,15 @@ Written for the team and the supervisor. This is our own prediction of what a *C
 referee would write about the draft **as it stands today** (every planned run is in). It is not a real review.
 It replaces the 2026-11-27 version, which was written before the audit, the ablation, run 6, run B and the French runs.
 
+> **Update 2026-12-04 (Draft 3).** Stages 7 and 8 answer parts of two objections below. **M2 (thin evidence):** every headline pair now has three
+> training seeds in three settings (rule S1: ROBUST each time; seed-to-seed standard deviation 0.29, 0.20 and 1.21 points) and the
+> direct recipe has three matched pairs instead of one. The training-seed spread is reported next to the bootstrap intervals. Still
+> thin: the ablation (one run per arm, the masking arm on two seeds), the French archive model (one pair), the other encoders (one seed
+> each), and the corpora (read speech, at most about 100 h). **M3 (mechanism):** the minimum number of masked spans was varied, as
+> suggested: removing it removes most of masking's own cost on two seeds (rule M1: PARTLY). Crop length at a fixed architecture was not
+> varied, so the length dependence itself is still a hypothesis. Also new: three other frozen encoders repeat the effect on French (E2 GENERAL),
+> which addresses part of "is this just WavLM-Base+". **M1 (significance in a configuration people use), M4 to M7 are unchanged.**
+
 ## Summary of the submission (as a referee would put it)
 
 The paper reports that a common implementation pattern leaves a frozen self-supervised encoder (WavLM) in

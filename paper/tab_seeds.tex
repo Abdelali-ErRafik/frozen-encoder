@@ -1,0 +1,35 @@
+\begin{table*}[t]
+\centering
+\caption{Three training seeds in three settings. EER (\%) at one second with the frozen encoder left in training mode and kept
+in evaluation mode, and the paired difference (eval minus train mode, percentage points; 95\,\% bootstrap interval of 1{,}000
+resamples of the trials; \textsuperscript{*} marks intervals excluding zero). Every pair differs only in the encoder's mode and
+shares its seed, data and trial list. The seeds 1234 and 4321 of the mixed recipe and seed 1234 of the other two settings repeat
+Tables~\ref{tab:effects} and \ref{tab:french}; the other rows are new runs. The last row of each block
+gives the mean of the three differences and, in brackets, their standard deviation over the seeds, the measured training-seed
+spread.}
+\label{tab:seeds}
+\small\renewcommand{\arraystretch}{1.12}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l c rr rrr}
+\toprule
+ & & \multicolumn{2}{c}{1\,s EER (\%)} & \multicolumn{3}{c}{Eval minus train mode} \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-7}
+Setting & Seed & train mode & eval mode & 1\,s & 2\,s & 3\,s \\
+\midrule
+English, mixed recipe, no archive & 1234 & 7.85 & 6.05 & $-1.80$\textsuperscript{*} $[-2.44,\,-1.21]$ & $-0.55$\textsuperscript{*} $[-0.95,\,-0.13]$ & $-0.43$\textsuperscript{*} $[-0.69,\,-0.03]$ \\
+ & 4321 & 7.51 & 6.29 & $-1.23$\textsuperscript{*} $[-1.96,\,-0.70]$ & $-0.29$\textsuperscript{\phantom{*}} $[-0.69,\,+0.13]$ & $-0.22$\textsuperscript{\phantom{*}} $[-0.55,\,+0.10]$ \\
+ & 2026 & 7.76 & 6.17 & $-1.59$\textsuperscript{*} $[-2.14,\,-0.98]$ & $-0.41$\textsuperscript{*} $[-0.84,\,-0.05]$ & $-0.37$\textsuperscript{*} $[-0.71,\,-0.07]$ \\
+\emph{mean over seeds (SD)} & & 7.71 & 6.17 & \ensuremath{-1.54}\,(0.29) &  &  \\
+\midrule
+English, direct recipe & 1234 & 7.63 & 4.66 & $-2.96$\textsuperscript{*} $[-3.55,\,-2.46]$ & $-1.13$\textsuperscript{*} $[-1.41,\,-0.79]$ & $-0.71$\textsuperscript{*} $[-0.91,\,-0.39]$ \\
+ & 4321 & 7.23 & 4.45 & $-2.78$\textsuperscript{*} $[-3.35,\,-2.23]$ & $-1.18$\textsuperscript{*} $[-1.53,\,-0.86]$ & $-0.64$\textsuperscript{*} $[-0.89,\,-0.39]$ \\
+ & 2026 & 7.47 & 4.30 & $-3.17$\textsuperscript{*} $[-3.66,\,-2.55]$ & $-1.31$\textsuperscript{*} $[-1.61,\,-0.98]$ & $-0.59$\textsuperscript{*} $[-0.84,\,-0.33]$ \\
+\emph{mean over seeds (SD)} & & 7.44 & 4.47 & \ensuremath{-2.97}\,(0.20) &  &  \\
+\midrule
+French, direct model & 1234 & 13.32 & 9.41 & $-3.91$\textsuperscript{*} $[-4.59,\,-3.22]$ & $-1.54$\textsuperscript{*} $[-1.98,\,-1.14]$ & $-1.11$\textsuperscript{*} $[-1.46,\,-0.75]$ \\
+ & 4321 & 12.14 & 10.28 & $-1.86$\textsuperscript{*} $[-2.58,\,-1.22]$ & $-1.14$\textsuperscript{*} $[-1.61,\,-0.74]$ & $-1.02$\textsuperscript{*} $[-1.31,\,-0.65]$ \\
+ & 2026 & 13.06 & 9.05 & $-4.01$\textsuperscript{*} $[-4.61,\,-3.28]$ & $-1.88$\textsuperscript{*} $[-2.30,\,-1.44]$ & $-0.71$\textsuperscript{*} $[-1.06,\,-0.35]$ \\
+\emph{mean over seeds (SD)} & & 12.84 & 9.58 & \ensuremath{-3.26}\,(1.21) &  &  \\
+\bottomrule
+\end{tabular}}
+\end{table*}

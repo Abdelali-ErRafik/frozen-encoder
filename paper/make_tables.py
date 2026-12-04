@@ -136,8 +136,8 @@ def table_effects(found, B):
 \centering
 \caption{{Paired differences in EER (percentage points) with 95\,\% bootstrap confidence intervals
 (1{{,}}000 resamples, identical resamples across systems). Negative favours the first system. Mixed 1--3\,s recipe; the encoder-mode rows use no archive, the archive rows are within one mode.
-\textsuperscript{{*}} marks intervals excluding zero. The direct-recipe row is one matched pair (the train-mode baseline exists for
-seed 1234 only). Differences are computed from unrounded EERs, so they can differ by 0.01 from the difference of the rounded
+\textsuperscript{{*}} marks intervals excluding zero. The direct-recipe row is seed 1234; the third seed of the mixed recipe and the
+further seeds of the direct recipe are in Table~\ref{{tab:seeds}}. Differences are computed from unrounded EERs, so they can differ by 0.01 from the difference of the rounded
 values in Table~\ref{{tab:main}}.}}
 \label{{tab:effects}}
 \small\renewcommand{{\arraystretch}}{{1.12}}
@@ -162,12 +162,14 @@ def main():
             sys.exit(f"{c}: different evaluation protocol; refusing to build tables.")
     B = Boot(ref["labels"])
     import paper_numbers
-    macros, tab_abl, tab_comp, tab_fr = paper_numbers.build(found, B)
+    macros, tab_abl, tab_comp, tab_fr, tab_seeds, tab_enc = paper_numbers.build(found, B)
     for name, text in (("tab_main.tex", table_main(found)),
                        ("tab_effects.tex", table_effects(found, B)),
                        ("tab_ablation.tex", tab_abl),
                        ("tab_completion.tex", tab_comp),
                        ("tab_french.tex", tab_fr if tab_fr else "% French results not found: run scripts/aggregate_french.py\n"),
+                       ("tab_seeds.tex", tab_seeds if tab_seeds else "% Stage 7 results not complete: run scripts/aggregate_stage7.py\n"),
+                       ("tab_encoders.tex", tab_enc if tab_enc else "% Stage 8 results not complete: run scripts/aggregate_stage8.py\n"),
                        ("numbers.tex", macros.text())):
         p = os.path.join(HERE, name)
         open(p, "w", encoding="utf-8", newline="\n").write(text)

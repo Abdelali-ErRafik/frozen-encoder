@@ -22,8 +22,20 @@ FILES = {
     "mask2": S6 + "results_mixed_novam_onlymask_seed4321.json",
 }
 PEND = r"\textsc{pending}"
-FIG = {"fix": [], "abl": [], "dir": {}}     # (label, point, low, high[, seed]) at 1 s, read by make_figures.py; "dir": the
-                                            # direct-recipe repair at each duration, for the row of the effects table
+FIG = {"fix": [], "abl": [], "dir": {}}     # "fix": (label, point, low, high, group) at 1 s, one row per matched pair, read by
+                                            # make_figures.py; "abl": (label, point, low, high, seed); "dir": the direct-recipe
+                                            # repair at each duration (seed 1234), for the row of the effects table
+_OLD = {}                                   # the same pairs as computed by the older code paths, used as a cross-check
+_FIX = {}                                   # (family, seed) -> (point, low, high): the repair at 1 s in every matched pair;
+                                            # assembled into FIG["fix"] at the end of build()
+NUMW = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten",
+        11: "eleven", 12: "twelve", 13: "thirteen"}
+# What the prose of main.tex says about the Stage 7 and 8 verdicts. If a result file changes so that a verdict differs,
+# build() prints a loud warning: the sentences that state the verdict then need to be re-read.
+PROSE_ASSUMES = {"S1 mixed": "ROBUST", "S1 direct": "ROBUST", "S1 French": "ROBUST", "S2": "HEADLINE ROBUST",
+                 "M1 1234": "SUPPORTED", "M1 4321": "PARTLY", "M1": "PARTLY",
+                 "E1 hubert": "REPEATS", "E1 wav2vec2": "REPEATS", "E1 wavlmlarge": "REPEATS", "E2": "GENERAL"}
+VERDICTS = {}                               # filled by stage7() and stage8(), compared with PROSE_ASSUMES at the end of build()
 
 
 def ab(x):
@@ -69,22 +81,26 @@ class Macros:
         return head + "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in sorted(self.m.items()))
 
 
-def mask_fractions():
+def mask_fractions(min_masks=2, with_unmasked=False):
     """Share of the encoder frames covered by WavLM's time masking at 1/2/3 s (config of wavlm-base-plus:
-    mask_time_prob 0.05, length 10, min_masks 2). Spans start at distinct random positions and may overlap,
-    as in transformers' _compute_mask_indices; 2000 draws per length; fixed seed."""
+    mask_time_prob 0.05, length 10, min_masks 2; min_masks=0 is the Stage 7 arm without the forced minimum). Spans start at
+    distinct random positions and may overlap, as in transformers' _compute_mask_indices; 2000 draws per length; fixed seed.
+    Returns {name: (frames, mean share in %)}, or (frames, share, % of crops with no masked span) if with_unmasked."""
     out = {}
     rng = np.random.default_rng(0)
     for sec, name in ((1, "One"), (2, "Two"), (3, "Three")):
         T = (sec * 16000 - 400) // 320 + 1          # WavLM convolutional front-end frame count
-        fr = []
+        fr, none = [], 0
         for _ in range(2000):
-            spans = max(2, int(0.05 * T / 10 + rng.random()))
+            spans = max(min_masks, int(0.05 * T / 10 + rng.random()))
             m = np.zeros(T, bool)
+            none += spans == 0
             for s in rng.choice(T - 9, spans, replace=False):
                 m[s:s + 10] = True
             fr.append(m.mean())
-        out[name] = (T, 100 * float(np.mean(fr)))
+        # exact, not simulated: int(x + U) is 0 with probability 1 - x (x < 1), where x is the expected number of spans
+        exact_none = 100 * max(0.0, 1 - 0.05 * T / 10) if min_masks == 0 else 0.0
+        out[name] = (T, 100 * float(np.mean(fr))) + ((exact_none,) if with_unmasked else ())
     return out
 
 
@@ -95,6 +111,9 @@ def build(found, B):
     FIG["fix"].clear()
     FIG["abl"].clear()
     FIG["dir"].clear()
+    _FIX.clear()
+    _OLD.clear()
+    VERDICTS.clear()
     ref = next(iter(found.values()))
     for k, rel in FILES.items():            # a Stage 6 file from a different exam must never reach the paper
         d = load(rel)
@@ -116,7 +135,7 @@ def build(found, B):
                 M.put(f"FixMix{dn}{tag}Abs", ab(pt))
                 M.put(f"FixMix{dn}{tag}ci", ci(lo, hi))
                 if te == "1.0":
-                    FIG["fix"].append((f"English, mixed recipe, seed {seed}", pt, lo, hi))
+                    _OLD[("Mix", seed)] = (pt, lo, hi)
             a, b = ("on", "eval", seed), ("off", "eval", seed)
             if a in found and b in found:
                 pt, lo, hi = B.diff(a, b, te, found)
@@ -174,7 +193,7 @@ def build(found, B):
             M.put(f"FixDir{dn}ci", ci(lo, hi))
             FIG["dir"][te] = (pt, lo, hi)
             if te == "1.0":
-                FIG["fix"].append(("English, direct recipe (one pair)", pt, lo, hi))
+                _OLD[("Dir", 1234)] = (pt, lo, hi)
         M.put("EerDirTrain", f"{oA['baseline_eer']['1.0']['eer']:.2f}")
         M.put("EerDirEvalA", f"{nA['baseline_eer']['1.0']['eer']:.2f}")
         (s1, e1), (s2, e2) = pick(oA, "comp", "1.0"), pick(oA, "base", "1.0")
@@ -256,7 +275,48 @@ def build(found, B):
     for name, (T, pct) in mask_fractions().items():
         M.put(f"MaskFrames{name}", str(T))
         M.put(f"MaskFrac{name}", f"{pct:.0f}")
-    return M, table_ablation("\n".join(rows), "\n".join(rows2)), table_completion(comp_rows), french(M)
+    # the same simulation without the forced minimum of two spans (the Stage 7 arm): share of frames masked, and the share of
+    # crops that get no masked span at all
+    for name, (T, pct, none) in mask_fractions(0, with_unmasked=True).items():
+        M.put(f"MaskFracZero{name}", f"{pct:.0f}")
+        M.put(f"MaskNoneZero{name}", f"{none:.1f}")
+
+    tab_fr = french(M)
+    import paper_stage78
+    tab_seeds, min0 = paper_stage78.stage7(M)
+    tab_enc = paper_stage78.stage8(M)
+    # the 0-span arm joins the ablation table, right after the time-masking row of its seed block
+    if 1234 in min0:
+        rows.insert(len(rows) - 1, min0[1234][0])
+    if 4321 in min0 and rows2:
+        rows2.insert(len(rows2) - 1, min0[4321][0])
+    new_abl = []
+    for r in FIG["abl"]:
+        new_abl.append(r)
+        if r[0] == "Time masking only" and r[4] in min0:
+            vo = min0[r[4]][1]
+            new_abl.append(("Masking, no minimum", vo[0], vo[1], vo[2], r[4]))
+    FIG["abl"][:] = new_abl
+
+    # Figure 3A: the repair in every matched pair, grouped by corpus and by encoder
+    order = [("Mix", 1234, "English", "Mixed recipe, seed 1234"), ("Mix", 4321, "English", "Mixed recipe, seed 4321"),
+             ("Mix", 2026, "English", "Mixed recipe, seed 2026"), ("Dir", 1234, "English", "Direct recipe, seed 1234"),
+             ("Dir", 4321, "English", "Direct recipe, seed 4321"), ("Dir", 2026, "English", "Direct recipe, seed 2026"),
+             ("Fr", 1234, "French", "Direct model, seed 1234"), ("Fr", 4321, "French", "Direct model, seed 4321"),
+             ("Fr", 2026, "French", "Direct model, seed 2026"), ("FrVam", 1234, "French", "Archive model, seed 1234"),
+             ("EncHub", 1234, "Other encoders", "HuBERT-Base"), ("EncWav", 1234, "Other encoders", "wav2vec 2.0-Base"),
+             ("EncLrg", 1234, "Other encoders", "WavLM-Large")]
+    if ("FrVam", 1234) in _OLD:
+        _FIX[("FrVam", 1234)] = _OLD[("FrVam", 1234)]
+    FIG["fix"][:] = [(lab, *_FIX[(fam, seed)], grp) for fam, seed, grp, lab in order if (fam, seed) in _FIX]
+    if len(FIG["fix"]) != len(order):
+        print("WARNING: Figure 3A has", len(FIG["fix"]), "of", len(order), "matched pairs: some result files are missing")
+    for key, want in PROSE_ASSUMES.items():
+        got = VERDICTS.get(key)
+        if got is not None and got != want:
+            print(f"WARNING: verdict {key} is {got!r} but the prose of main.tex was written for {want!r}: re-read the sentences "
+                  f"that state it.")
+    return M, table_ablation("\n".join(rows), "\n".join(rows2)), table_completion(comp_rows), tab_fr, tab_seeds, tab_enc
 
 
 def french(M):
@@ -287,7 +347,7 @@ def french(M):
             M.put(f"FixFr{key}{dn}Abs", ab(pt))
             M.put(f"FixFr{key}{dn}ci", ci(lo, hi))
             if te == "1.0":
-                FIG["fix"].append(({"Vam": "French, archive model", "Dir": "French, direct model"}[key], pt, lo, hi))
+                _OLD[({"Vam": "FrVam", "Dir": "Fr"}[key], 1234)] = (pt, lo, hi)
             cells.append(cell(pt, lo, hi))
         M.put(f"EerFr{key}TrainOne", f"{tr['eer']['1.0']['eer']:.2f}")
         M.put(f"EerFr{key}EvalOne", f"{ev['eer']['1.0']['eer']:.2f}")
@@ -339,6 +399,8 @@ def table_ablation(body, body2=""):
 \caption{{Which part of WavLM's training mode costs accuracy? The encoder is frozen throughout; only the named
 stochastic mechanism is left active during training (mixed 1--3\,s recipe, no archive, seed 1234, one run per row;
 the lower block repeats the time-masking arm on seed 4321 against that seed's own all-on and all-off runs).
+The no-minimum row is the time-masking arm with the forced minimum of two masked spans removed
+(\texttt{{mask\_time\_min\_masks}}\,=\,0), run on both seeds.
 The difference column compares each row with ``all off'' of the same seed at 1\,s (paired bootstrap, 95\,\% interval);
 \textsuperscript{{*}} marks intervals excluding zero. ``Share'' is the row's 1\,s excess over ``all off'' divided by the
 all-on excess; shares need not sum to 100\,\% because the mechanisms can interact. Shaded rows as in

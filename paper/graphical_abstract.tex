@@ -72,6 +72,6 @@
   \node[anchor=north west, align=left, text width=31.5mm] at (96.5,30)
        {\textbf{Report} the encoder's mode and \textbf{enforce} it with a \texttt{train()} override.};
   \node[anchor=north west, align=left, text width=31.5mm, text=neu] at (96.5,16.8)
-       {Time masking costs accuracy on two seeds, \mbox{LayerDrop} on one; dropout alone does not.};
+       {Holds on three seeds and on three other encoders (one seed each). Without its forced minimum, masking costs far less.};
 \end{tikzpicture}
 \end{document}

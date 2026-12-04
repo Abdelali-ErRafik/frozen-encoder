@@ -2,11 +2,12 @@ Self-supervised encoders such as WavLM are routinely frozen and used as feature 
 verification. We show that a common implementation pattern silently breaks the assumption that a frozen encoder is
 a fixed function. Calling \texttt{train()} on the downstream model also puts the frozen encoder into training mode,
 so its dropout, LayerDrop and time masking stay active while the downstream network learns, and are switched off
-at test time. Keeping the encoder in evaluation mode lowers the one-second equal error rate (EER) on LibriSpeech from
-\EerMixTrainOneA\,\% to \EerMixEvalOneA\,\% and from \EerMixTrainOneB\,\% to \EerMixEvalOneB\,\% for two training
-seeds, and from \EerDirTrain\,\% to \EerDirEvalA\,\% in a direct WavLM--ECAPA recipe (one matched pair). The effect
-repeats on French read speech for two models, by \FixFrVamOne\ and \FixFrDirOne\ points. In an ablation, dropout alone
-costs no measurable accuracy, whereas time masking alone (two seeds) and LayerDrop alone (one seed) do. The mismatch
+at test time. Keeping the encoder in evaluation mode lowers the one-second equal error rate (EER) on every one of three
+training seeds in each of three settings (two recipes on LibriSpeech, one model on French read speech), by
+\SeedAbsMin\ to \SeedAbsMax\ points. The effect repeats with three other
+frozen encoders, HuBERT, wav2vec 2.0 and WavLM-Large (French, one pair each). In an ablation, dropout alone
+costs no measurable accuracy, whereas time masking alone and LayerDrop alone do, and removing time masking's forced minimum of two
+masked spans removes most of its cost on two seeds, which our decision rule rates ``partly supported''. The mismatch
 changes a method comparison: a feature-completion module appears to lower the one-second EER by \CompOldGainAbs\ points
 against a baseline trained in the mismatched mode, but the differences are \CompGainA\ and \CompGainB\ points (intervals
 including zero) against baselines trained correctly. A static audit of four open-source toolkits finds the pattern in three of

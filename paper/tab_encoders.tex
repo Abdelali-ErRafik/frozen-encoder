@@ -1,0 +1,25 @@
+\begin{table*}[t]
+\centering
+\caption{Other frozen encoders, same French protocol, seed and trial list as the WavLM--ECAPA model of Table~\ref{tab:french}
+(direct model, one-second training crops, 12 epochs). One matched pair per encoder; the only difference inside a pair is whether
+\texttt{model.train()} reaches the frozen encoder. ``LayerDrop'' and ``mask $p$'' are the checkpoint configuration's layer-drop
+probability and time-mask probability, the rates that apply in training mode. EER (\%) at one second, then the paired difference
+(eval minus train mode, points; 95\,\% bootstrap interval; \textsuperscript{*} marks intervals excluding zero). The WavLM-Base+ row
+is the reference pair, not one of the three tested encoders. EER only: the minDCF values are in the repository's Stage 8 report.}
+\label{tab:encoders}
+\small\renewcommand{\arraystretch}{1.12}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l cc rr rrr}
+\toprule
+ & \multicolumn{2}{c}{Training mode} & \multicolumn{2}{c}{1\,s EER (\%)} & \multicolumn{3}{c}{Eval minus train mode} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-8}
+Encoder & LayerDrop & mask $p$ & train mode & eval mode & 1\,s & 2\,s & 3\,s \\
+\midrule
+WavLM-Base+ & 0.05 & 0.05 & 13.32 & 9.41 & $-3.91$\textsuperscript{*} $[-4.59,\,-3.22]$ & $-1.54$\textsuperscript{*} $[-1.98,\,-1.14]$ & $-1.11$\textsuperscript{*} $[-1.46,\,-0.75]$ \\
+\midrule
+HuBERT-Base & 0.1 & 0.05 & 15.05 & 13.10 & $-1.95$\textsuperscript{*} $[-2.60,\,-1.30]$ & $-0.60$\textsuperscript{*} $[-1.08,\,-0.20]$ & $+0.26$\textsuperscript{\phantom{*}} $[-0.05,\,+0.59]$ \\
+wav2vec 2.0-Base & 0.0 & 0.05 & 13.64 & 12.60 & $-1.04$\textsuperscript{*} $[-1.66,\,-0.54]$ & $-0.51$\textsuperscript{*} $[-1.15,\,-0.15]$ & $-0.19$\textsuperscript{\phantom{*}} $[-0.55,\,+0.13]$ \\
+WavLM-Large & 0.1 & 0.075 & 10.92 & 9.29 & $-1.64$\textsuperscript{*} $[-2.09,\,-0.94]$ & $-0.14$\textsuperscript{\phantom{*}} $[-0.60,\,+0.20]$ & $-0.26$\textsuperscript{\phantom{*}} $[-0.69,\,+0.00]$ \\
+\bottomrule
+\end{tabular}}
+\end{table*}

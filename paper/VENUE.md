@@ -6,8 +6,9 @@ Written for the team and the supervisor, before effort is spent on the wrong tar
 
 A **reproducibility and methodology finding**, measured carefully:
 
-- A train/test mismatch in the standard frozen-encoder recipe costs **1.2–1.8 EER points at 1 s**,
-  replicated on two seeds, with bootstrap intervals excluding zero.
+- A train/test mismatch in the standard frozen-encoder recipe costs **1.2–4.0 EER points at 1 s** (updated 4 December 2026 with
+  the Stage 7 and 8 results): three training seeds in each of three settings, with bootstrap intervals excluding zero, and three other
+  frozen encoders on French, one matched pair each.
 - Fixing it **changes a method comparison**: a feature-completion module appears to lower the 1 s EER by 1.70
   points against a baseline trained under the mismatch, but the difference is -0.19 and +0.09 (intervals include zero)
   against baselines trained correctly, on two seeds. This is the part with real scientific value: the bug is not merely
