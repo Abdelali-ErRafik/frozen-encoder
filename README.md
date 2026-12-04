@@ -22,7 +22,10 @@ This repository is the evidence. Everything the paper states is traceable to a f
 | Repairing it lowers the error, English (LibriSpeech), two seeds | 7.85 → 6.05 and 7.51 → 6.29 | `results/stage5/STAGE5_RESULTS.md` |
 | ... in a direct WavLM–ECAPA recipe (one matched pair) | 7.63 → 4.66 | `results/stage6/STAGE6_RESULTS.md` |
 | ... on a second corpus, French (MLS), two models | 12.76 → 10.60 and 13.32 → 9.41 | `results/stage5/french/FRENCH_RESULTS.md` |
+| ... on three training seeds in each of three settings (mixed recipe, direct recipe, French; rule S1) | the one-second EER falls on every seed, by 1.23 to 4.01 points; mean change -1.54, -2.97 and -3.26; S1 ROBUST in all three | `results/stage7/STAGE7_RESULTS.md` |
+| ... for three other frozen encoders, French, one seed each (rules E1, E2) | HuBERT-Base -1.95, wav2vec 2.0-Base -1.04, WavLM-Large -1.64 points; E2 GENERAL | `results/stage8/STAGE8_RESULTS.md` |
 | Which part costs accuracy | dropout alone: no measurable cost; LayerDrop alone and time masking alone: both cost | `results/stage6/STAGE6_RESULTS.md` |
+| Why time masking costs (rule M1) | removing its forced minimum of two masked spans lowers its cost by 2.00 and 0.96 points on two seeds; verdict PARTLY (the second seed falls just short of the 1.0-point threshold) | `results/stage7/STAGE7_RESULTS.md` |
 | It changes a method comparison | a feature-completion module's gain is large against a train-mode baseline and not distinguishable from zero against a correctly trained one | `results/stage6/STAGE6_RESULTS.md` |
 | The vector-archive comparison does not depend on the mode | archive hurts at 1 s in both modes (English reproduction) | `results/stage5/STAGE5_RESULTS.md` |
 | Toolkits | the pattern is in 3 of 4 audited toolkits; the two with frozen-WavLM speaker-verification recipes (WeSpeaker, ESPnet) disable the costly mechanisms upstream, so we do not claim they pay our measured cost | `docs/report/audit/TOOLKIT_AUDIT.md` (commits pinned) |
@@ -32,15 +35,19 @@ the decision rules.
 
 ### What this does **not** show
 
-Two corpora of read audiobook speech at reduced scale (about 100 hours, 12 epochs, one GPU), few training seeds, intervals that
+Two corpora of read audiobook speech at reduced scale (about 100 hours, 12 epochs, one GPU), three training seeds in three settings but one for each other encoder, intervals that
 cover trials but not training variance, a static (read-the-source) audit, and no result on in-the-wild speech or at VoxCeleb
 scale. The reproduced paper's own code was not public when we looked (`README` only), so we could not check it. The limitations
 section of the paper (`paper/main.tex`) is the authoritative list, and `paper/REVIEW_SELF.md` is our own referee report of the
 draft.
 
-**Stage 7 (in progress):** notebooks for a third training seed of each headline contrast and for a test of *why* time masking
-hurts (`mask_time_min_masks = 0`) are written and tested (`notebooks/stage7/`), and their decision rules are fixed in
-`scripts/aggregate_stage7.py` before any of them has been run. Their results are not in this repository yet.
+**Stages 7 and 8 (done, 3 December 2026):** 17 further runs (a third training seed of each headline contrast, the no-minimum
+masking arm, and three other frozen encoders on French) are in `results/stage7/` and `results/stage8/`. Their decision rules were
+fixed in `scripts/aggregate_stage7.py` and `scripts/aggregate_stage8.py` before any of the new result files was committed
+(`PROVENANCE.md` has the commits; the older seed pairs and default masking arms they are combined with were already here). Verdicts:
+S1 ROBUST in all three settings, S2 HEADLINE ROBUST, M1 PARTLY, E2 GENERAL. What they do not show: the masking explanation is
+partly shown, not settled, and crop length was never varied at a fixed architecture, so they do not say why short crops are more
+exposed.
 
 ## Reproduce every number without a GPU
 
@@ -60,7 +67,7 @@ Retraining the models needs a GPU: see [REPRODUCE.md](REPRODUCE.md).
 | Folder | What is in it |
 |---|---|
 | `src/` | `vam_ecapa_impl.py`: the model code (WavLM → TVAMSP / vector archive → ECAPA-TDNN, AAM-Softmax) |
-| `notebooks/` | The Kaggle notebooks that produced every result, one folder per stage (`stage3` … `stage7`, `runs/`, `first_run/`); each stage has a README saying which notebook gives which result file. Executed copies sit in `result/` folders |
+| `notebooks/` | The Kaggle notebooks that produced every result, one folder per stage (`stage3` … `stage8`, `colab/` with Google Colab copies of every Stage 7 and 8 run, `runs/`, `first_run/`); each stage has a README saying which notebook gives which result file. Executed copies sit in `result/` folders |
 | `results/` | The raw `results_*.json` files (scores for all 8,000 trials of every run), the per-stage summaries (`STAGE*_RESULTS.md`, `*_summary.json`) and `MANIFEST.sha256` |
 | `scripts/` | `aggregate_*.py`: one per stage, each holds that stage's **decision rules in its docstring**. `reproduce_all.py`, `make_manifest.py`. `build/` regenerates the notebooks |
 | `paper/` | LaTeX source of the manuscript, generated tables and number macros, Figures 1-5 and the graphical abstract, `REVIEW_SELF.md` (our referee report), `VENUE.md` |
@@ -72,8 +79,8 @@ Retraining the models needs a GPU: see [REPRODUCE.md](REPRODUCE.md).
 ## How we worked
 
 * **Decision rules before results.** Each stage's rules were written into its aggregation script and committed before the result
-  files they judge; the git history is the timestamp. `scripts/aggregate_stage6.py`, `aggregate_french.py` and
-  `aggregate_stage7.py` state theirs at the top.
+  files they judge; the git history is the timestamp. `scripts/aggregate_stage6.py`, `aggregate_french.py`,
+  `aggregate_stage7.py` and `aggregate_stage8.py` state theirs at the top.
 * **One exam for every run.** The speaker split and the 8,000 trials are fixed by seed 1234 and fingerprinted
   (`5d7e7a109892`, `d3cf7dfe856e` for English); every notebook asserts the fingerprints and every aggregator refuses files that
   carry different ones. Training seeds change only the weights and the batch order.

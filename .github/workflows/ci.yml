@@ -1,6 +1,6 @@
 name: reproduce
 # Re-applies every decision rule to the committed raw results and rebuilds the paper's tables. No GPU, no data download.
-# NOTE: written 2026-12-02 and not yet run on GitHub; check the first run.
+# Green on GitHub since its first runs (2026-12-02). It also verifies results/MANIFEST.sha256, so a new raw result file must be added there.
 on: [push, pull_request]
 jobs:
   reproduce:
